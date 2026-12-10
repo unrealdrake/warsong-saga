@@ -261,7 +261,7 @@ tp_no:  movem.l (sp)+,d0-d3
     # of 33 classes) or $32 (the engine's own spell sound).
     SND_CRIT, SND_DEADLY, SND_CAST = 0x3B, 0x23, 0x39
     IMPACT = {'bolt': (4, 0x2A), 'fire': (16, 0x29), 'ice': (6, 0x29), 'holy': (4, 0x3B), 'dark': (4, 0x24),
-              'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A)}
+              'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A), 'flame': (6, 0x29)}
     a_snd = r.add(b''.join(struct.pack('>HH', *IMPACT[k]) for k in fx.KINDS))
     # A1: while one of our sounds plays, the engine's clash / death cries on the same driver channel are skipped
     # (dc.w sound, frames, window offset: 0 channel A, 8 channel B = the class cries $21 $22 $25 $34 $35)
@@ -1230,6 +1230,8 @@ mg_ok:  move.l  $ffffe3fa.l,d0
         cmp.w   ${KEY + 8:x}.l,d0
         beq.w   mg_no
 mg_new: cmpi.b  #92,(a1)                ; 2026-12-10: the High King strikes with lightning in every battle he fights
+        beq.w   mg_yes
+        cmpi.b  #94,(a1)                ; and the Star Ranger with a pillar of fire
         beq.w   mg_yes
         jsr     $6722.l
         andi.l  #$ffff,d0

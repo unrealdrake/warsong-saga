@@ -215,6 +215,26 @@ def pillar32(seed, core=W_, mid=GOLD, edge=ORANGE):
 GREY, DGREY, DBLUE = 1, 2, 13
 
 
+def flame32(seed):
+    """2026-12-10 Star Ranger: a pillar of fire from the sky - white-hot core, gold, orange, red tongues licking out,
+    the edges wavering row by row; about as wide as the lightning"""
+    c = canvas(32, 32)
+    rnd = random.Random(seed + 11)
+    for y in range(32):
+        wob = math.sin((y + seed) / 3.0) * 1.5
+        flick = rnd.choice((0, 0, 1, 2))
+        for x in range(32):
+            d = abs(x - 15.5 - wob)
+            if d < 1.5: c[y][x] = W_
+            elif d < 3: c[y][x] = GOLD
+            elif d < 5: c[y][x] = ORANGE if (x + y) % 4 else GOLD
+            elif d < 6.5 + flick: c[y][x] = RED
+            elif d < 8 + flick and (x + y + seed) % 3 == 0: c[y][x] = DRED
+    for k in range(8):                                    # sparks flying off
+        put(c, rnd.choice((4, 5, 6, 25, 26, 27)), rnd.randint(0, 31), rnd.choice((GOLD, ORANGE)))
+    return c
+
+
 def dark32(seed):
     """UI-14: a pillar of darkness, not a neon bar: a thin magenta core in purple, eaten by black dithering,
     dark blue smoke at the edges"""
@@ -278,15 +298,16 @@ SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 1
     'earth': lambda: tiles(earth32(2)) + tiles(star_q((GOLD, ORANGE, DRED, DGREY), 9, 17, 8)),
     'wind': lambda: tiles(wind32(1)) + tiles(star_q((W_, W_, LBLUE, GREY), 14, 19, 6)),
     'arcane': lambda: tiles(bolt32(9, W_, MAG, PURP)) + tiles(star_q((W_, MAG, MAG, PURP), 12, 23)),
+    'flame': lambda: tiles(flame32(3)) + tiles(star_q((W_, GOLD, ORANGE, RED), 11, 5, 10)),     # 2026-12-10
 }
-KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane']
+KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame']
 # the strike looks like the caster's first spell (UI-13: Earthquake -> rocks, Tornado -> wind, Magic Arrows -> purple
 # bolts, Doom -> darkness), unless the class has its own look in CLASS_KIND
 SPELL_KIND = {4: 'bolt', 5: 'bolt', 21: 'bolt', 22: 'dark', 2: 'fire', 8: 'fire', 17: 'fire', 3: 'ice', 18: 'ice',
               9: 'holy', 10: 'holy', 11: 'holy', 19: 'holy', 1: 'arcane', 6: 'earth', 7: 'wind', 12: 'dark', 13: 'dark',
               20: 'dark', 16: 'dark'}
 CLASS_KIND = {104: 'dark', 111: 'dark', 112: 'dark', 106: 'ice', 105: 'dark', 108: 'fire',   # Revenant, Dark Bishop, Grave Lord, Lich, Death Knight, Ash Wyrm
-              92: 'bolt'}   # 2026-12-10 High King: the huge lightning from the sky (user's wish), not the holy pillar of his first spell
+              92: 'bolt', 94: 'flame'}   # 94 Star Ranger: a pillar of fire from the sky   # 2026-12-10 High King: the huge lightning from the sky (user's wish), not the holy pillar of his first spell
 
 
 def mirror4(q):

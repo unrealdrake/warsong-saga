@@ -19,19 +19,19 @@ S, A, B = arch_all.BIG
 HX, HY = 12, 26                                   # hero top-left (logical)
 PX, PY = HX + 23, HY + 9                          # the palms
 ENEMIES = [(170, 22), (200, 30), (176, 40), (214, 44)]
-def bolt(seed, y1):
-    """a jagged horizontal bolt from the palms to the field's right edge, ending at height y1; forks"""
+def bolt(seed, tx, ty):
+    """a jagged bolt from the palms to its target (tx, ty) - every seed a different line, with forks"""
     rnd = random.Random(seed)
     pts = [(PX, PY)]
-    x, y = PX, PY
-    while x < W:
+    x = PX
+    while True:
         x += rnd.randint(5, 11)
-        t = min(1, (x - PX) / (W - PX))
-        y = int(round(PY + (y1 - PY) * t + rnd.randint(-4, 4)))
-        pts.append((x, y))
+        if x >= tx: pts.append((tx, ty)); break
+        t = (x - PX) / (tx - PX)
+        pts.append((x, int(round(PY + (ty - PY) * t + rnd.randint(-4, 4)))))
     forks = []
     for _ in range(rnd.randint(2, 4)):
-        k = rnd.randrange(1, len(pts) - 1)
+        k = rnd.randrange(1, max(2, len(pts) - 1))
         fx, fy = pts[k]; d = rnd.choice((-1, 1))
         f = [(fx, fy)]
         for _ in range(rnd.randint(1, 3)):
@@ -50,7 +50,7 @@ def draw_bolt(im, b, reach=1.0, glow=True):
     fk = set()
     for f in forks:
         for p, q in zip(f, f[1:]): line(fk, p, q)
-    xmax = PX + (W - PX) * reach
+    xmax = PX + (max(x for x, y in pts) - PX) * reach
     d = ImageDraw.Draw(im)
     def px(x, y, c):
         if 0 <= x < W and 0 <= y < H and x <= xmax: d.rectangle([x * Z, y * Z, x * Z + Z - 1, y * Z + Z - 1], fill=c)
@@ -59,42 +59,65 @@ def draw_bolt(im, b, reach=1.0, glow=True):
             for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)): px(x + dx, y + dy, RGB0[5])
         for x, y in fk: px(x, y, RGB0[5])
     for x, y in core: px(x, y, RGB0[15])
-def scene(hero, enemies, hit=()):
+W0 = orig.frames(orig.tiles(2))[:2]
+KING = orig.frames(orig.tiles(8))
+def scene(hero, units, hit=None):
+    """units: list of (frame, x, y) or None"""
     im = Image.new('RGB', (W * Z, H * Z), SKY)
     ImageDraw.Draw(im).rectangle([0, 34 * Z, W * Z, H * Z], fill=GRASS)
-    for i, (ex, ey) in enumerate(ENEMIES):
-        f = enemies[i]
-        if f is None: continue
+    for u in sorted([u for u in units if u], key=lambda u: u[2]):
+        f, ex, ey = u
         paste(im, [r[::-1] for r in f], ex * Z, ey * Z, Z)
-        if i in hit:
-            dd = ImageDraw.Draw(im)
-            for k in range(5):
-                x, y = ex + 3 + (k * 5) % 10, ey + 2 + (k * 7) % 12
-                dd.rectangle([x * Z, y * Z, x * Z + Z - 1, y * Z + Z - 1], fill=RGB0[15])
+    if hit:
+        ex, ey = hit; dd = ImageDraw.Draw(im)
+        for k in range(5):
+            x, y = ex - 4 + (k * 5) % 9, ey - 5 + (k * 7) % 10
+            dd.rectangle([x * Z, y * Z, x * Z + Z - 1, y * Z + Z - 1], fill=RGB0[15])
     paste(im, hero, HX * Z, HY * Z, Z)
     return im
 frames, dur, thunder = [], [], []
 t = [0]
 def add(im, ms): frames.append(im); dur.append(ms); t[0] += ms
-alive = [E0] * 4
-for _ in range(2): add(scene(S, alive), 300)
-add(scene(B, alive), 250)
-for i in range(10):
-    tgt = i % 4
-    ty = ENEMIES[tgt][1] + 7
-    b = bolt(100 + 17 * i, ty)
+MODE = sys.argv[2] if len(sys.argv) > 2 else 'squad'
+if MODE == 'squad':
+    # ten soldiers running in, two ranks; each bolt picks its own soldier, he drops where he was struck
+    pos = [[150 + 14 * (i % 5) + 7 * (i // 5), 24 + 11 * (i // 5) + 2 * (i % 2)] for i in range(10)]
+    down = [False] * 10
+    step = [0]
+    def units():
+        out = []
+        for i, (x, y) in enumerate(pos):
+            out.append((orig.frames(orig.tiles(2))[5] if down[i] else W0[step[0] // 2 % 2], x, y))
+        return out
+    def run(n=1):
+        for _ in range(n):
+            step[0] += 1
+            for i in range(10):
+                if not down[i]: pos[i][0] -= 1
+    order = [0, 5, 2, 7, 4, 9, 1, 6, 3, 8]
+else:
+    # the lone enemy commander: all ten bolts into him
+    pos = [[180, 28]]; down = [False]; step = [0]
+    def units(): return [(KING[5] if down[0] else KING[3], pos[0][0], pos[0][1])]
+    def run(n=1): pass
+    order = [0] * 10
+for _ in range(4): run(); add(scene(S, units()), 120)
+add(scene(B, units()), 250); run(2)
+for i, k in enumerate(order):
+    tx, ty = pos[k][0] + 8, pos[k][1] + 8
+    b = bolt(100 + 17 * i, tx, ty)
     thunder.append(t[0])
-    hero = A
-    for reach in (0.35, 1.0):
-        im = scene(hero, alive); draw_bolt(im, b, reach); add(im, 40)
-    im = scene(hero, alive, hit=[tgt]); draw_bolt(im, b)
-    im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.35); add(im, 40)
-    im = scene(hero, alive, hit=[tgt]); draw_bolt(im, b, glow=False); add(im, 40)
-    add(scene(B if i % 2 else A, alive), 60)
-fallen = [EF] * 4
-add(scene(S, fallen), 400)
-add(scene(S, [None] * 4), 600)
-out = ROOT + '/out/review/hero/arch_battle'
+    for reach in (0.4, 1.0):
+        im = scene(A, units()); draw_bolt(im, b, reach); add(im, 40); run()
+    im = scene(A, units(), hit=(tx, ty)); draw_bolt(im, b)
+    im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.35); add(im, 40); run()
+    if MODE == 'squad': down[k] = True
+    im = scene(A, units(), hit=(tx, ty)); draw_bolt(im, b, glow=False); add(im, 40); run()
+    add(scene(B if i % 2 else A, units()), 60); run()
+if MODE != 'squad': down[0] = True
+add(scene(S, units()), 600)
+add(scene(S, units()), 600)
+out = ROOT + '/out/review/hero/arch_battle' + ('' if MODE == 'squad' else '_hero')
 frames[0].save(out + '.gif', save_all=True, append_images=frames[1:], duration=dur, loop=0)
 # MP4 with the thunder restarted at every bolt (the sound driver cuts the previous one), like in the game
 tmp = ROOT + '/out/review/hero/_arch_tmp'

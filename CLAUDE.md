@@ -55,8 +55,9 @@ ROM-хак Warsong (USA, Mega Drive): **Warsong Saga**, 40 сценариев, �
 - `pip install -r requirements.txt` (Pillow, numpy, capstone, unicorn).
 - Скрипты не завязаны на `C:/dev/p/warsong`: корень вычисляется от `__file__`. Старые одноразовые скрипты в
   неотслеживаемых папках `out/` могут ещё содержать абсолютные пути.
-- Настоящий эмулятор (`tools/retro.py`, `tools/play.py`) использует ядро libretro Genesis Plus GX:
-  в репозитории только Windows-версия `tools/bin/genesis_plus_gx_libretro.dll`. В облаке (Linux) нужна
-  `genesis_plus_gx_libretro.so` с buildbot.libretro.com и переменная `WARSONG_CORE`; без неё рисование, листы,
-  GIF и сборка работают, а тесты в эмуляторе — нет (их делать на Windows-машине).
+- Настоящий эмулятор (`tools/retro.py`, `tools/play.py`, `saga/harness.py`) — ядро libretro Genesis Plus GX.
+  В `tools/bin/` два ядра: `genesis_plus_gx_libretro.dll` (Windows) и `genesis_plus_gx_libretro.so`
+  (Linux x86-64, nightly buildbot.libretro.com от 2026-12-10); скрипты сами берут нужное по `os.name`,
+  `WARSONG_CORE` переопределяет. Проверено в Docker `python:3.12-slim`: сборка + загрузка ROM + меню новой игры.
+  Сохранённые состояния эмулятора с Windows-ядра на Linux-ядре могут не загрузиться — тесты начинать с новой игры.
 - Репозиторий должен оставаться **приватным**: в `rom/` лежит оригинальный ROM.

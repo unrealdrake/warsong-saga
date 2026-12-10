@@ -8,7 +8,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from retro import Retro
 
-CORE = os.environ.get('WARSONG_CORE')
+CORE = os.environ.get('WARSONG_CORE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin', 'genesis_plus_gx_libretro.' + ('dll' if os.name == 'nt' else 'so'))
 rom, sin, sout, shot, script = sys.argv[1:6]
 r = Retro(CORE, rom)
 if sin != '-':

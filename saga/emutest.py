@@ -4,7 +4,7 @@ python saga/emutest.py ROM STATE_IN STATE_OUT SHOT "tokens"   tokens as tools/pl
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
 from retro import Retro
-core = os.environ.get('WARSONG_CORE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'bin', 'genesis_plus_gx_libretro.dll')
+core = os.environ.get('WARSONG_CORE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'bin', 'genesis_plus_gx_libretro.' + ('dll' if os.name == 'nt' else 'so'))
 rom, sin, sout, shot, script = sys.argv[1:6]
 r = Retro(core, rom)
 if sin != '-': r.load(sin)

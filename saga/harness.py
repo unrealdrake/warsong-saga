@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
 from retro import Retro
 
-CORE = os.environ.get('WARSONG_CORE') or os.path.join(HERE, '..', 'tools', 'bin', 'genesis_plus_gx_libretro.dll')
+CORE = os.environ.get('WARSONG_CORE') or os.path.join(HERE, '..', 'tools', 'bin', 'genesis_plus_gx_libretro.' + ('dll' if os.name == 'nt' else 'so'))
 BOOT = ("C w300 C w200 C w200 C w200 C w30 C w30 C w30 C w30 C w30 B w30 B w30 C w20 C w20 C w20 C w20 "
         "DOWN w20 C w120 RIGHT w30 C w20 C w20 C w20 START w200")
 HIRE_DEPLOY = ("C w40 C w40 C w40 DOWN w20 DOWN w20 DOWN w20 C w120 START w60 hUP:10 w30 C w400 "

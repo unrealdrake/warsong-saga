@@ -49,4 +49,4 @@ if __name__ == '__main__':
     n = len(fr); im = Image.new('RGB', (n*(16*Z+16) + n*44, 16*Z+30), (74,110,60)); d = ImageDraw.Draw(im)
     for i, (f, t) in enumerate(fr):
         paste(im, f, i*(16*Z+16), 24, Z); d.text((i*(16*Z+16)+4, 6), t, fill=(255,255,255)); paste(im, f, n*(16*Z+16) + i*44, 24, 2)
-    im.save(ROOT + '/out/review/hero/seraph5' + os.environ.get('W','E')[0] + '.png')
+    im.save(ROOT + '/out/review/hero/seraph5' + ('' if os.environ.get('W','E') == 'E' else os.environ['W'][0]) + '.png')

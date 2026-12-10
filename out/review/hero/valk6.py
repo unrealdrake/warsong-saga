@@ -12,6 +12,20 @@ L = '.ldsbcuyrgGmpnkw'
 # (valk4 = orig 23 rider head, blonde, winged helm) sits on its back at the top left, in front of the crest's
 # left end. Variant 'dark' recolours the dragon towards black: white -> grey, grey -> dark grey, dark -> navy.
 D = [list(''.join(L[v] for v in r)) for r in orig.frames(orig.tiles(59))[0]]
+SMALLER = False
+RIDER = {
+0:  "w.kkkk..",
+1:  "lkwlllk.",
+2:  "ykylwlk.",
+3:  "bkyyssk.",
+4:  "bkybksk.",
+5:  "bkyysk..",
+6:  "bkuullk.",
+7:  "bkuuwlk.",
+8:  "bkkkkk..",
+9:  "bk......",
+10: "k.......",
+}
 def build(dark):
     G = [r[:] for r in D]
     if dark:
@@ -23,6 +37,11 @@ def build(dark):
                 if c == 'w': G[y][x] = 'w' if lit else 'l'
                 elif c == 'l': G[y][x] = 'd'
                 elif c == 'd': G[y][x] = 'n'
+    if SMALLER:                                        # user: Vesna smaller + a spear. Hand-drawn 4px head:
+        for y, r in RIDER.items():                     # winged steel helm, blonde hair, one eye, blue cape,
+            for x, c in enumerate(r):                  # steel cuirass; spear upright at the left edge
+                if c != '.': G[y][x] = c
+        return [''.join(r) for r in G]
     for y in range(7):                                 # Vesna's head, shifted 1 px left
         for x in range(9):
             c = valk4.G[y][x + 1]
@@ -30,6 +49,9 @@ def build(dark):
     for x in range(1, 8): G[7][x] = 'k' if G[7][x] in '.k' else G[7][x]
     return [''.join(r) for r in G]
 VARS = [(build(False), 'E boss dragon 59'), (build(True), 'F boss dragon, dark')]
+SMALLER = True
+G = build(True)                                         # main frame: F + smaller Vesna + spear (valk7)
+VARS.append((G, 'G dark, small Vesna, spear'))
 if __name__ == '__main__':
     for g, t in VARS: print(t); print('\n'.join(g))
     os.chdir(ROOT)
@@ -39,4 +61,4 @@ if __name__ == '__main__':
         paste(im, f0, 10, 30, Z); d.text((10, 8), 'orig 59', fill=(255,255,255))
         paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), t, fill=(255,255,255))
         paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
-        im.save(ROOT + '/out/review/hero/valk6_' + 'EF'[i] + '.png')
+        im.save(ROOT + '/out/review/hero/valk6_' + 'EFG'[i] + '.png')

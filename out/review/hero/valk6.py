@@ -70,6 +70,21 @@ RIDER = {
 }
 G = build(True)
 VARS.append((G, 'H clean dark, bright Vesna'))
+# I: spear moved to the right of her (in front of the crest's left end), bigger face: 3 px of skin, eye in the
+# middle, chin; head moved to the left edge where the spear was; the shaft ends at her hand (row 7)
+RIDER = {
+0:  ".kkkk.wk",
+1:  "kwwwlklk",
+2:  "kylldkbk",
+3:  "kyssskbk",
+4:  "kyskskbk",
+5:  "kysskkbk",
+6:  "kcuulkbk",
+7:  "kculdkk.",
+8:  ".kkkk...",
+}
+G = build(True)
+VARS.append((G, 'I spear right, bigger face'))
 if __name__ == '__main__':
     for g, t in VARS: print(t); print('\n'.join(g))
     os.chdir(ROOT)
@@ -79,4 +94,4 @@ if __name__ == '__main__':
         paste(im, f0, 10, 30, Z); d.text((10, 8), 'orig 59', fill=(255,255,255))
         paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), t, fill=(255,255,255))
         paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
-        im.save(ROOT + '/out/review/hero/valk6_' + 'EFGH'[i] + '.png')
+        im.save(ROOT + '/out/review/hero/valk6_' + 'EFGHI'[i] + '.png')

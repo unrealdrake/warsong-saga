@@ -145,3 +145,31 @@ if __name__ == '__main__':
     paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), 'K young, long hair', fill=(255,255,255))
     paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
     im.save(ROOT + '/out/review/hero/valk6_K.png')
+
+# L: user - "stupid yellow head, make the head in Tiberon's style". Head = orig 22 (Tiberon) walk1 rows 0-8,
+# cols 0-10 pixel for pixel: closed steel helm, gold rim, small face below. Horns -> white wings (w lit, l shade),
+# a blonde braid falls from under the helm at the back. Lance lowered to row 10 under her.
+T = [''.join(L[v] for v in r) for r in orig.frames(orig.tiles(22))[0]]
+G = [list(r) for r in build(True)]
+WINGS = {(1, 0): 'w', (8, 0): 'w', (9, 0): 'w', (10, 0): 'l'}   # his horn (row 0, cols 8-10) -> white wing
+for y in range(8):                                                # helm, visor, face, shoulders: cols 0-8 only
+    for x in range(11 if y == 0 else 9):                          # (cols 9+ are his sea serpent)
+        c = T[y][x]
+        if c != '.' or x < 9: G[y][x] = WINGS.get((x, y), c)
+for y, x, c in ((4, 1, 'y'), (5, 1, 'y'), (6, 1, 'b')):           # blonde lock from under the helm at the back
+    G[y][x] = c
+below = G[9][:]
+drag_all.lance(G, 8, 16)                                          # lance where his trident was
+for x in range(16):
+    G[9][x] = 'k' if below[x] in 'wl' else below[x]
+G = [''.join(r) for r in G]
+VARS.append((G, 'L Tiberon-style helm'))
+if __name__ == '__main__':
+    print('\n'.join(G))
+    os.chdir(ROOT)
+    Z = 20; f0 = orig.frames(orig.tiles(59))[0]; f = grid(G, 16)
+    im = Image.new('RGB', (2*16*Z + 140, 16*Z + 40), (74,110,60)); d = ImageDraw.Draw(im)
+    paste(im, f0, 10, 30, Z); d.text((10, 8), 'orig 59', fill=(255,255,255))
+    paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), 'L Tiberon-style helm', fill=(255,255,255))
+    paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
+    im.save(ROOT + '/out/review/hero/valk6_L.png')

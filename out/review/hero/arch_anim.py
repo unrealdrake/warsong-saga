@@ -147,7 +147,8 @@ if len(sys.argv) > 1:
             end = int(events[k + 1][0] / 1000 * rate) if k + 1 < len(events) else len(au)
             n = min(end - a, len(snd), len(au) - a); au[a:a + n] += snd[:n]
     th, cr = ld(0x2a), ld(0x21)
-    play([(charge, ld(0x24))] + [(x, th) for x in thunder])          # channel A: the charge, then the thunder
+    CH = [0, 260, 450, 590, 690, 760, 810, 850, 880]        # the charge restarted faster and faster: rising alarm
+    play([(charge + c, ld(0x24)) for c in CH] + [(x, th) for x in thunder])          # channel A: the charge, then the thunder
     play([(x, cr) for x in cries])                                    # channel B: the class cries
     w = wave.open(tmp + '/a.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate)
     w.writeframes(np.clip(au, -32768, 32767).astype(np.int16).tobytes()); w.close()

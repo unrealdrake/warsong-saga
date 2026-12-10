@@ -374,6 +374,7 @@ def resource(cid):
 
 
 def anim_handler(cid):
+    if cid == 94: return ANIM['cmd_holy']           # 2026-12-10 Star Ranger: Ganelon's sweeping column, of fire (mechanics)
     import sprites2_classes
     if cid in sprites2_classes.BIG: return 0x1DAA if cid < 113 else 0x488     # 37-tile riders / beasts
     kind, look = DESIGNS[cid]

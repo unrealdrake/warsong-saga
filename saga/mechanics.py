@@ -699,6 +699,62 @@ es_x:   rts
 """, a)
     r.put(a, code); assert len(code) <= SIZE[0], len(code)
 
+    # ---- 2026-12-10 Star Ranger (94): Ganelon's sweeping column, of fire ----
+    # Classes 32 / 54 (Saint, Wight = Ganelon) attack with handler $22E4: at the strike $23F4..$2545 spawns an unseen
+    # hitter ($2560, 3 px a frame across the field, burning trail $1954, hits everyone on its way) and the four
+    # pieces of a thin lightning ($2654, tiles $28A-$28E). The Star Ranger gets that handler (pixelart.anim_handler);
+    # for him the pieces are three 32x32 sprites of the 'flame' effect set uploaded to FXV. The engine keeps
+    # frame routines and sprite lists as words, so they sit in 80 unused bytes at $44B0 ($FF padding).
+    LOW = 0x44B0
+    i_flame = fx.KINDS.index('flame')
+    SIZE[0] = 0x320; a = r.alloc(0x320)
+    blk0 = bytes(r.orig[0x23F4:0x2546])
+    fire = bytearray(blk0)
+    def sub(old, new):
+        k = fire.find(old); assert k >= 0 and fire.find(old, k + 1) < 0, old.hex()
+        fire[k:k + len(old)] = new
+    sub(bytes.fromhex('337c27080002'), bytes.fromhex('337c') + LOW.to_bytes(2, 'big') + bytes.fromhex('0002'))
+    sub(bytes.fromhex('337c271a0004'), bytes.fromhex('337c') + (LOW + 6).to_bytes(2, 'big') + bytes.fromhex('0004'))
+    sub(bytes.fromhex('337c271e0002'), bytes.fromhex('337c') + LOW.to_bytes(2, 'big') + bytes.fromhex('0002'))
+    sub(bytes.fromhex('363c0002'), bytes.fromhex('363c0001'))                     # two more pieces, not three
+    src = lambda fire_at: f"""
+SWEEP:  lea     $ffffe3da.l,a0
+        btst.b  #0,$22(a6)
+        beq.w   sw_s
+        lea     $ffffe422.l,a0
+sw_s:   cmpi.w  #94,(a0)
+        beq.w   sw_f
+        bra.w   ORIG
+sw_f:   moveq   #{i_flame},d0
+        jsr     ${LF['FXUP']:x}.l
+        jmp     ${fire_at:x}.l
+; piece frame: the flame tiles, flipped by turns as the column runs
+FTILE:  move.l  d1,-(sp)
+        move.w  $e(a6),d0
+        lsr.w   #3,d0
+        move.w  $4(a6),d1
+        lsr.w   #2,d1
+        add.w   d1,d0
+        andi.w  #1,d0
+        moveq   #11,d1
+        lsl.w   d1,d0
+        ori.w   #${FT:x},d0
+        move.l  (sp)+,d1
+        rts
+PLIST:  dc.w    ${LOW + 10:x},${LOW + 14:x},${LOW + 14:x},${LOW + 14:x}
+ORIG:
+"""
+    code, LS = assemble(src(a), a)
+    code, LS = assemble(src(LS['ORIG'] + len(blk0) + 2), a)
+    k = fire.find(bytes.fromhex('45f90000255a')); assert k >= 0
+    fire[k + 2:k + 6] = LS['PLIST'].to_bytes(4, 'big')
+    code = code + blk0 + bytes.fromhex('4e75') + bytes(fire) + bytes.fromhex('4e75')
+    r.put(a, code); assert len(code) <= SIZE[0], len(code)
+    r.patch(LOW, bytes.fromhex('4ef9') + LS['FTILE'].to_bytes(4, 'big') +
+            bytes([0xE0, 0x0F, 0xF0, 0, 0xC0, 0x0F, 0xF0, 0, 0xA0, 0x0F, 0xF0, 0]), b'\xff' * 18, 'Star Ranger fire column: frame + sprite lists')
+    r.patch(0x23F4, bytes.fromhex('4eb9') + LS['SWEEP'].to_bytes(4, 'big') + bytes.fromhex('6000') +
+            (0x2546 - 0x23FA - 2).to_bytes(2, 'big'), r.orig[0x23F4:0x23FE], 'sweeping column: fire for the Star Ranger')
+
     # ---- 2. status spells made visible ----
     SIZE[0] = 0x300; a = r.alloc(0x300)
     src2 = lambda wrun: f'''
@@ -1230,8 +1286,6 @@ mg_ok:  move.l  $ffffe3fa.l,d0
         cmp.w   ${KEY + 8:x}.l,d0
         beq.w   mg_no
 mg_new: cmpi.b  #92,(a1)                ; 2026-12-10: the High King strikes with lightning in every battle he fights
-        beq.w   mg_yes
-        cmpi.b  #94,(a1)                ; and the Star Ranger with a pillar of fire
         beq.w   mg_yes
         jsr     $6722.l
         andi.l  #$ffff,d0

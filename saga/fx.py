@@ -221,7 +221,7 @@ def flame32(seed):
     c = canvas(32, 32)
     rnd = random.Random(seed + 11)
     for y in range(32):
-        wob = math.sin((y + seed) / 3.0) * 1.5
+        wob = math.sin((y + seed) * math.pi / 8) * 1.5         # period 16: stacks into a seamless column
         flick = rnd.choice((0, 0, 1, 2))
         for x in range(32):
             d = abs(x - 15.5 - wob)

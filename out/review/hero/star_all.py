@@ -4,42 +4,45 @@ import io, contextlib
 import orig
 os.chdir(_H)
 with contextlib.redirect_stdout(io.StringIO()):
-    import star4
+    import star4, star5
 from draw import *
 from PIL import Image, ImageDraw
 # Star Ranger 94 - all frames. Big class: battle 24x24 [stand, strike, rear], map 16x16 walk1/walk2, projectile 16x8.
-# Attack in the game: Ganelon's sweeping column, of fire (mechanics.py) - so the star is thrown white-hot.
+# Attack in the game: Ganelon's sweeping column, of fire (mechanics.py). v5 (user): a five-pointed star of fire
+# instead of the steel shuriken - he hurls it and the column rises.
 L = '.ldsbcuyrgGmpnkw'
 def cp(g): return [list(r) for r in g]
 def put(g, y, x, t):
     assert x + len(t) <= len(g[0]), (y, x, t)
     for i, c in enumerate(t):
         if c != ' ': g[y][x + i] = c
-S = cp(star4.S)                                     # approved stand v4
+S = cp(star5.S)                                     # approved stand v5 (v4 body, star of fire)
 def no_star(g):
     h = cp(g)
     for y in range(0, 14):
         for x in range(15, 24):
             if not (x == 15 and y > 10): h[y][x] = '.'
     return h
-# ---- strike: the arm flung forward, the star leaving the hand white-hot, fire licking its blades
+FSTAR = star5.STAR                                   # 9x9: white heart, gold, red rim
+def star_at(g, x0, y0, rows=FSTAR):
+    for dy, row in enumerate(rows):
+        for dx, c in enumerate(row):
+            if c != '.' and 0 <= y0 + dy < 24 and 0 <= x0 + dx < 24: g[y0 + dy][x0 + dx] = c
+# ---- strike: the arm flung forward, the star leaving the open hand up and ahead, sparks behind it
 A = no_star(S)
-put(A, 9, 15, 'kkkkk'); put(A, 10, 15, 'dddds'); put(A, 11, 16, 'kkkk')
-for (x, y), c in {(20, 6): 'w', (21, 6): 'w', (20, 7): 'w', (21, 7): 'y',
-                  (19, 5): 'y', (22, 5): 'y', (19, 8): 'y', (22, 8): 'r',
-                  (18, 4): 'r', (23, 4): 'r', (18, 9): 'r', (23, 9): 'r'}.items(): A[y][x] = c
-for x, y in ((17, 3), (21, 3), (16, 6), (23, 11)): A[y][x] = '*'
-# ---- rear: the arm raised, the big star of the stand held high over the shoulder (moved 5 rows up)
+put(A, 9, 16, 'dddddd'); put(A, 10, 15, 'ddddddds')            # the arm flung straight out, the hand open
+SMALLSTAR = ["...r...", "..ryr..", "ryywyyr", ".rywyr.", ".yyryy.", "ry...yr"]
+star_at(A, 17, 1, SMALLSTAR)                                     # the star flying off, already smaller
+for x, y in ((15, 4), (16, 7), (14, 2), (23, 8)): A[y][x] = '*'
+# ---- rear: the star held up and blazing brighter - flame tongues licking off its points
 B = no_star(S)
-STAR = {(18, 4): 'y', (19, 4): 'y', (18, 5): 'y', (19, 5): 'b'}
-for (bx, by), cols, tip in (((16, 2), 'wwwl', (15, 1)), ((20, 2), 'wlld', (22, 1)), ((16, 6), 'lldd', (15, 8)),
-                            ((20, 6), 'lddd', (22, 8))):
-    for i, (dx, dy) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))): STAR[(bx + dx, by + dy)] = cols[i]
-    STAR[tip] = cols[0]
-for (x, y), c in STAR.items(): B[y][x] = c
-for x, y in ((15, 10), (16, 10), (16, 9), (17, 9)): B[y][x] = 'd'
-B[8][17] = 's'; B[8][18] = 's'
-B[0][17] = '*'; B[3][23] = '*'
+for x, y in ((15, 10), (16, 10), (16, 11)): B[y][x] = 'd'
+B[11][17] = 's'; B[11][18] = 's'
+star_at(B, 15, 2)
+for (x, y), c in {(19, 1): 'r', (18, 0): 'r', (20, 1): 'y', (15, 4): 'r', (23, 4): 'r', (16, 11): 'd',
+                  (14, 5): 'r', (22, 9): 'r', (16, 9): 'r'}.items():
+    if B[y][x] == '.' or c == 'd': B[y][x] = c
+for x, y in ((14, 1), (23, 0), (23, 7), (13, 7)): B[y][x] = '*'
 BIG = [grid([''.join(r) for r in g], 24) for g in (S, A, B)]
 # ---- walk 16x16: the ancestor's walk head rows 0-5 pixel for pixel, the v4 body: black cloak flaring behind,
 # red scarf, black jerkin with red lacing, gold belt, cloak wrapped in front with a red edge, the star in the hand
@@ -50,26 +53,28 @@ def walk(k, legs, dy=0):
     for y in range(5):
         for x, c in enumerate(o[y][:13]):
             if c != '.': g[y + dy][x] = c
-    body = {5: ".kkkkdksykkk", 6: "krrrkrrrrrrk", 7: "krkkdkkdkkdds", 8: "..kddkkdkrkk",
+    body = {5: ".kkkkdksykkk", 6: "krrrkrrrrrrk", 7: "krkkdkkdkkdd", 8: "..kddkkdkrkk",
             9: "..kddkyyykk", 10: "..kdkkdkdrk", 11: ".kddkkdkdrk", 12: ".kddkkdkdrk"}
     body.update(legs)
     for y, r in sorted(body.items()):
         Y = y + dy if y < 13 else y                  # the legs stay on the ground, the body bobs
         if Y < 16: put(g, Y, 0, r)
-    for (x, y), c in {(14, 7): 'y', (13, 7): 'y', (13, 6): 'w', (15, 6): 'l', (13, 8): 'l', (15, 8): 'd',
-                      (12, 5): 'w'}.items():
+    for (x, y), c in {(13, 5): 'r', (13, 6): 'y', (11, 7): 'y', (12, 7): 'y', (13, 7): 'w', (14, 7): 'y', (15, 7): 'y',
+                      (12, 8): 'y', (13, 8): 'w', (14, 8): 'y', (12, 9): 'y', (14, 9): 'y', (11, 9): 'r', (15, 9): 'r',
+                      (12, 10): 's', (13, 10): 's'}.items():
         if 0 <= y + dy < 16: g[y + dy][x] = c
     return [''.join(r) for r in g]
 W1 = walk(0, {13: ".kddkdkkdrk", 14: "..kdk...kdk", 15: ".kddk...kddk"})
-W2 = walk(1, {7: "krr.dkkdkkdds", 12: ".kdddkkdrk", 13: "..kddkdrk", 14: "...kdkdk", 15: "..kddkddk"}, 1)
+W2 = walk(1, {7: "krr.dkkdkkdd", 12: ".kdddkkdrk", 13: "..kddkdrk", 14: "...kdkdk", 15: "..kddkddk"}, 1)
 SMALL = [grid(W1, 16), grid(W2, 16)]
 # ---- projectile: the star spinning white-hot, a tail of fire behind it (no outline, like the original projectiles)
 _P = [['.'] * 16 for _ in range(8)]
-for (x, y), c in {(12, 3): 'w', (13, 3): 'w', (12, 4): 'w', (13, 4): 'y', (11, 2): 'y', (14, 2): 'l', (11, 5): 'l',
-                  (14, 5): 'y', (10, 1): 'w', (15, 1): 'l', (10, 6): 'd', (15, 6): 'w'}.items(): _P[y][x] = c
-for y, t in ((2, "....r.rrr"), (3, ".r.rryyywwww"), (4, "..r.rrryyyww"), (5, ".....r.rr")):
+for dy, row in enumerate(["...r...", "..ryr..", "ryywyyr", ".rywyr.", ".yyryy.", "ry...yr"]):
+    for dx, c in enumerate(row):
+        if c != '.': _P[1 + dy][9 + dx] = c
+for y, t in ((2, "...r.r.rr"), (3, ".r.rryyyyw"), (4, "..r.rryyyw"), (5, "....r.rr")):
     for x, c in enumerate(t):
-        if c != '.': _P[y][x] = c
+        if c != '.' and _P[y][x] == '.': _P[y][x] = c
 PROJ_R = [''.join(r) for r in _P]
 _M = dict(zip(L, range(16)))
 PROJ = [[_M[c] for c in r] for r in PROJ_R]

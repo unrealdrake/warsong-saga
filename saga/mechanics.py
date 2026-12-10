@@ -515,8 +515,11 @@ mf_lp:  move.w  (a0)+,d0
         move.b  (a2,d0.w),d1
         bra.w   mf_k
 mf_nx:  dbra    d2,mf_lp
-mf_k:   moveq   #{SND_CAST},d0
+mf_k:   tst.w   d1                      ; 2026-12-10: lightning = thunder only (its impact sound), no chime
+        beq.w   mf_ks
+        moveq   #{SND_CAST},d0
         bsr.w   SFX
+mf_ks:
         move.w  d1,d0
         bsr.w   FXUP
         lea     ${FXR:x}.l,a0
@@ -1226,7 +1229,9 @@ mg_ok:  move.l  $ffffe3fa.l,d0
         move.w  $ffffaeb2.l,d0
         cmp.w   ${KEY + 8:x}.l,d0
         beq.w   mg_no
-mg_new: jsr     $6722.l
+mg_new: cmpi.b  #92,(a1)                ; 2026-12-10: the High King strikes with lightning in every battle he fights
+        beq.w   mg_yes
+        jsr     $6722.l
         andi.l  #$ffff,d0
         divu.w  #1000,d0
         swap    d0
@@ -1235,7 +1240,7 @@ mg_new: jsr     $6722.l
         addi.w  #{MBASE},d1                  ; 2.5% .. 5.2% per blow of a spellcaster
         cmp.w   d1,d0
         bcc.w   mg_no
-        move.l  $ffffe3fa.l,${KEY:x}.l
+mg_yes: move.l  $ffffe3fa.l,${KEY:x}.l
         move.l  $ffffe442.l,${KEY + 4:x}.l
         move.w  $ffffaeb2.l,${KEY + 8:x}.l
         jsr     ${LF['MAGFX']:x}.l

@@ -126,19 +126,19 @@ def pillar(seed, core=W_, mid=GOLD, edge=ORANGE):
 
 
 def bolt32(seed, core=W_, glow=LBLUE, edge=BLUE):
-    """32x32 lightning piece, ends at x=16 so pieces stack; thick core"""
+    """32x32 lightning piece, ends at x=16 so pieces stack; 2026-12-10 narrower: core 1-2 px, glow 2, edge 1"""
     rnd = random.Random(seed)
     c = canvas(32, 32)
     pts, x = [], 16.0
     for y in range(32):
         if y in (0, 31): x = 16
-        elif y % 5 == 0: x = max(8, min(24, x + rnd.choice((-6, -4, 4, 6))))
+        elif y % 5 == 0: x = max(10, min(22, x + rnd.choice((-5, -3, 3, 5))))   # 2026-12-10: narrower (user)
         pts.append(int(x))
     for y in range(32):
         x0, x1 = sorted((pts[y], pts[min(31, y + 1)]))
-        for x in range(x0 - 5, x1 + 6):
+        for x in range(x0 - 3, x1 + 4):
             d = min(abs(x - x0), abs(x - x1)) if not (x0 <= x <= x1) else 0
-            col = core if d <= 1 else glow if d <= 3 else edge
+            col = core if d <= 0 else glow if d <= 2 else edge
             if c[y][x] == 0 or col == core or (col == glow and c[y][x] == edge): put(c, x, y, col)
     for k in range(2):                                    # side branches
         y0 = rnd.randint(4, 20); x = pts[y0]; dx = rnd.choice((-1, 1))

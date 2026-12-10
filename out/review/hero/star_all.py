@@ -44,6 +44,14 @@ for (x, y), c in {(19, 1): 'r', (18, 0): 'r', (20, 1): 'y', (15, 4): 'r', (23, 4
     if B[y][x] == '.' or c == 'd': B[y][x] = c
 for x, y in ((14, 1), (23, 0), (23, 7), (13, 7)): B[y][x] = '*'
 BIG = [grid([''.join(r) for r in g], 24) for g in (S, A, B)]
+# not a game frame: the stand with the hand empty, for the animation while the thrown star burns
+S0 = no_star(S)
+for x, y in ((15, 10), (16, 10), (16, 11)): S0[y][x] = 'd'
+S0[11][17] = 's'; S0[11][18] = 's'
+EMPTY = grid([''.join(r) for r in S0], 24)
+A0 = no_star(A)                                      # the arm still out, the star already gone (animation only)
+put(A0, 9, 16, 'dddddd'); put(A0, 10, 15, 'ddddddds')
+THROWN = grid([''.join(r) for r in A0], 24)
 # ---- walk 16x16: the ancestor's walk head rows 0-5 pixel for pixel, the v4 body: black cloak flaring behind,
 # red scarf, black jerkin with red lacing, gold belt, cloak wrapped in front with a red edge, the star in the hand
 OW = [[''.join(L[v] for v in r) for r in orig.frames(orig.tiles(9))[k]] for k in (0, 1)]

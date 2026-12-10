@@ -22,12 +22,14 @@ for y in (10, 12, 13): G[y][3] = 'k'              # keep the robe's back outline
 W2 = st(G)
 # battle stand = main frame
 STAND = W1
-# attack: the staff's tines turn white-hot, a spark and blue glow at its head, wing stays raised
+# attack: the trident head glows - white-hot tines, gold light between them instead of black, white sparks
+# over the tips and a blue glow at its back (no outline on light); wing raised
 G = ed(W1)
-for y in range(0, 3):
-    for x in range(12, 16):
-        if G[y][x] == 'y': G[y][x] = 'w'
-G[0][12] = '*'; G[5][12] = '+'; G[3][11] = '+' if G[3][11] == '.' else G[3][11]
+for y in range(0, 5):
+    for x in range(12, 16): G[y][x] = '.'
+for y, r in ((0, '.*+*'), (1, '+wyw'), (2, '+wyw'), (3, 'kkwk'), (4, 'kywy')):
+    for i, c in enumerate(r):
+        if c != '.': G[y][12+i] = c
 ATK = st(G)
 # fallen: her own fallen head (orig 32 frame 5), white robe lying out to the right (gold belt, gold hem),
 # the wing folded on top of her
@@ -46,11 +48,11 @@ for y, r in LWING.items():
     for i, c in enumerate(r):
         if c != '.': G[y][6+i] = c
 ROBE = {
-11: "kkkkkkkkkk",
-12: "kwwwywwyk.",
+11: "kkkkkkkk..",                                  # skirt flares down to the ground, gold hem on a diagonal
+12: "kwwwywyk..",
 13: "kwcwywcyk.",
-14: "kcccyccyk.",
-15: ".kkkkkkk..",
+14: "kcccyccuyk",
+15: ".kkkkkkkkk",
 }
 for y, r in ROBE.items():
     for i, c in enumerate(r):

@@ -280,7 +280,7 @@ tp_no:  movem.l (sp)+,d0-d3
     # of 33 classes) or $32 (the engine's own spell sound).
     SND_CRIT, SND_DEADLY, SND_CAST = 0x3B, 0x23, 0x39
     IMPACT = {'bolt': (4, 0x2A), 'fire': (16, 0x29), 'ice': (6, 0x29), 'holy': (4, 0x3B), 'dark': (4, 0x24),
-              'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A), 'flame': (6, 0x29)}
+              'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A), 'flame': (6, 0x29), 'arch': (4, 0x2A)}
     a_snd = r.add(b''.join(struct.pack('>HH', *IMPACT[k]) for k in fx.KINDS))
     # A1: while one of our sounds plays, the engine's clash / death cries on the same driver channel are skipped
     # (dc.w sound, frames, window offset: 0 channel A, 8 channel B = the class cries $21 $22 $25 $34 $35)
@@ -291,6 +291,7 @@ tp_no:  movem.l (sp)+,d0-d3
     a_win = r.add(b''.join(struct.pack('>HHH', *w) for w in SNDWIN) + bytes(2))
     SNDW, SNDQ, SNDL, SNDT = 0xFF0E96, 0xFF0E98, 0xFF0E9A, 0xFF0E9C     # window A (+8: window B), queue, last, age
     SNDD, SNDM = 0xFF0E8C, 0xFF0E8E     # a music track to start after a delay (frames)
+    SIRT, CASTP = 0xFF0EA0, 0xFF0EA2    # Archsage: siren watchdog (frames), his bolt caster object (0: none)
     STR = os.environ.get('SAGA_SNDSTRESS')        # test builds: count SFX calls ($FF0E88) and deliberate skips ($FF0E8A)
     SC_CALL = (chr(10) + '        addq.w  #1,$ff0e88.l') if STR else ''
     SC_SKIP = (chr(10) + '        addq.w  #1,$ff0e8a.l') if STR else ''
@@ -302,7 +303,7 @@ tp_no:  movem.l (sp)+,d0-d3
                '        bsr.w   SFX' + chr(10) + 'tk2_x:  ' + chr(10)) if __import__('os').environ.get('SAGA_SFXTEST') else ''
     FXK = os.environ.get('SAGA_FXKIND', '')      # test builds: every magic strike of this kind (0-8, fx.KINDS)
     FXKIND = (f'moveq   #{int(FXK)},d1' + chr(10) + '        ') if FXK else ''
-    SIZE[0] = 0x600; a = r.alloc(0x600)
+    SIZE[0] = 0x700; a = r.alloc(0x700)
     code, LF = assemble(f"""
 ; d0 = effect kind: its 32 tiles to VRAM
 FXUP:   movem.l d0-d1/a0,-(sp)
@@ -583,7 +584,18 @@ cf_go:  bsr.w   FLASH
 TICK2:  jsr     ${L['TICK']:x}.l
         bsr.w   FXTICK
         bsr.w   SNDTK
+        bsr.w   SIRTK
 {SFXTEST}        rts
+; 2026-12-10 Archsage: his charge's siren is written to the PSG by the 68000 every frame (mechanics ATKST); if it
+; stops being fed (the charge ended or was cut short), silence the noise channel and tones 2-3 after 3 frames
+SIRTK:  tst.w   ${SIRT:x}.l
+        beq.w   sr_x
+        subq.w  #1,${SIRT:x}.l
+        bne.w   sr_x
+        move.b  #$ff,$c00011.l
+        move.b  #$bf,$c00011.l
+        move.b  #$df,$c00011.l
+sr_x:   rts
 ; every frame: the sound windows run down, a command that found the mailbox busy is sent now (A2)
 SNDTK:  movem.l d0/a0,-(sp)
         lea     ${SNDW:x}.l,a0
@@ -895,6 +907,313 @@ ORIG:
     r.patch(D, low2, r.orig[D:D + len(low2)], 'Star Ranger: big-class table with Ganelon attack, trampolines, lists')
     r.patch(0x23F4, bytes.fromhex('4eb9') + LS['SWEEP'].to_bytes(4, 'big') + bytes.fromhex('6000') +
             (0x2546 - 0x23FA - 2).to_bytes(2, 'big'), r.orig[0x23F4:0x23FE], 'sweeping column: fire for the Star Ranger')
+
+    # ---- 2026-12-10 Archsage (100): a charge with a siren, then ten bolts, each into its own target ----
+    # A big class like the Star Ranger: INIT100 is the riders' handler $1DAA with a table T100 (= $2094 with his own
+    # attack state and frames). The attack (ATK100) holds the rear frame CHG frames: the rumble $24 starts and the
+    # siren rises (SIREN writes the PSG every frame: the noise channel in the periodic mode clocked by tone 3 - a harsh
+    # buzz - and tone 2 just off it, louder as it rises; SIRTK silences it if it stops being fed). Then ARCHGO spawns
+    # the caster CAST: every PER frames a bolt - it lists the enemies like Ganelon's hitter ($E7CC), takes the next
+    # one, thunder $2A (restarted every bolt) and a white flash; HITF frames later one roll $ED54 against that target
+    # (a kill: his falling handler, $F4D4 - as $2564 does). Ten bolts, then the commander's strike is over.
+    # The bolts are drawn last of all sprites (BDRAW, at the end of the battle draw $EBE6), so if a line is too
+    # crowded the VDP drops a piece of a bolt, never a fighter: a chain of 16x16 pieces (fx.archbolt_set) chosen by a
+    # random walk to the target - every bolt a different line.
+    D2 = 0x24B6
+    assert FL2 + 4 <= D2
+    T100, A_INIT100, A_ATK, A_ATKST, A_CAST, A_ARFA, A_ARFI = (D2, D2 + 0x36, D2 + 0x3C, D2 + 0x42, D2 + 0x48,
+                                                               D2 + 0x4E, D2 + 0x54)
+    assert pixelart.ARCH_HANDLER == A_INIT100 and A_ARFI + 6 <= 0x2546
+    i_arch = fx.KINDS.index('arch')
+    CHG, PER, HITF, NB = 54, 13, 2, 10
+    PALMX, PALMY = 10, 14
+    sir = b''
+    for i in range(CHG):
+        u = i / CHG
+        N = max(1, int(63 / (6.3 ** u))); N2 = min(1023, round(N * 16 / 1.06)); att = round((1 - u) * 5)
+        sir += bytes([0xC0 | (N & 15), (N >> 4) & 0x3F, 0xDF, 0xA0 | (N2 & 15), (N2 >> 4) & 0x3F, 0xF0 | att,
+                      0xB0 | min(15, att + 2), 0])
+    a_sir = r.add(sir)
+    a_l16 = r.add(bytes([0, 0x05, 0, 0]))
+    SIZE[0] = 0x500; a = r.alloc(0x500)
+    src = f"""
+; attack state: the charge - his rear frame, the rumble $24, the siren - CHG frames, then the bolts
+ATK100: movea.w $36(a6),a0
+        move.w  $8(a0),$2(a6)
+        move.w  $a(a0),$4(a6)
+        move.w  #{CHG},$1e(a6)
+        move.w  #${A_ATKST:x},(a6)
+        move.w  d0,-(sp)
+        moveq   #$24,d0
+        jsr     ${LF['SFX']:x}.l
+        move.w  (sp)+,d0
+ATKST:  tst.w   $1e(a6)
+        beq.w   at_go
+        bsr.w   SIREN
+        jmp     $23ac.l
+at_go:  movem.l d1-d7/a1-a6,-(sp)
+        addq.w  #1,$20(a6)
+        bsr.w   ARCHGO
+        jmp     $2546.l
+SIREN:  movem.l d0/a0,-(sp)
+        move.w  #{CHG},d0
+        sub.w   $1e(a6),d0
+        lsl.w   #3,d0
+        lea     ${a_sir:x}.l,a0
+        adda.w  d0,a0
+        move.b  #$e3,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.w  #3,${SIRT:x}.l
+        movem.l (sp)+,d0/a0
+        rts
+; the charge is done: the siren off, his bolt tiles up, the caster spawned at his palms (the hand flag: bit 15 of $20)
+ARCHGO: bset.b  #7,$20(a6)
+        clr.w   ${SIRT:x}.l
+        move.b  #$ff,$c00011.l
+        move.b  #$bf,$c00011.l
+        move.b  #$df,$c00011.l
+        moveq   #{i_arch},d0
+        jsr     ${LF['FXUP']:x}.l
+        clr.w   $2e(a6)
+        jsr     $6544.l
+        bne.w   ag_x
+        movea.l a0,a1
+        move.w  #${A_CAST:x},(a1)
+        move.w  a6,$34(a1)
+        move.w  $30(a6),$30(a1)
+        clr.w   $22(a1)
+        move.b  $22(a6),d0
+        andi.b  #1,d0
+        move.b  d0,$22(a1)
+        bset.b  #5,$22(a1)
+        bset.b  #3,$23(a1)
+        clr.w   $20(a1)
+        clr.w   $28(a1)
+        move.w  #{NB},$2e(a1)
+        jsr     $f4c2.l
+        muls.w  #-{PALMX},d0
+        add.w   $e(a6),d0
+        move.w  d0,$e(a1)
+        move.w  d0,$38(a1)
+        move.w  $12(a6),d0
+        subi.w  #{PALMY},d0
+        move.w  d0,$12(a1)
+        move.w  d0,$3a(a1)
+        move.w  #-1,$44(a1)
+        rts
+ag_x:   bset.b  #4,$22(a6)
+        bclr.b  #7,$20(a6)
+        rts
+; the caster (object handler): a bolt every PER frames, its roll HITF frames later; NB bolts
+CAST:   movem.l d1-d7/a1-a6,-(sp)
+        move.w  a6,${CASTP:x}.l
+        moveq   #0,d0
+        move.w  $20(a6),d0
+        addq.w  #1,$20(a6)
+        divu.w  #{PER},d0
+        swap    d0
+        move.w  d0,$44(a6)
+        bne.w   cs_hit
+        tst.w   $2e(a6)
+        beq.w   cs_end
+        movea.w $34(a6),a0
+        exg     a0,a6
+        jsr     $f4c2.l
+        exg     a0,a6
+        muls.w  #-{PALMX},d0
+        add.w   $e(a0),d0
+        move.w  d0,$38(a6)
+        move.w  $12(a0),d0
+        subi.w  #{PALMY},d0
+        move.w  d0,$3a(a6)
+        lea     $ffffe6e0.l,a1
+        jsr     $e7cc.l
+        lea     $ffffe6e0.l,a2
+        moveq   #0,d1
+cs_cnt: cmpi.w  #-1,(a2)+
+        beq.w   cs_n
+        addq.w  #1,d1
+        bra.w   cs_cnt
+cs_n:   tst.w   d1
+        beq.w   cs_end
+        moveq   #0,d0
+        move.w  #{NB},d0
+        sub.w   $2e(a6),d0
+        subq.w  #1,$2e(a6)
+        divu.w  d1,d0
+        swap    d0
+        add.w   d0,d0
+        lea     $ffffe6e0.l,a2
+        movea.w 0(a2,d0.w),a1
+        move.w  a1,$28(a6)
+        move.w  $e(a1),$3c(a6)
+        move.w  $12(a1),d0
+        subq.w  #8,d0
+        move.w  d0,$3e(a6)
+        jsr     $6722.l
+        move.w  d0,$40(a6)
+        clr.w   ${SNDT:x}.l
+        moveq   #$2a,d0
+        jsr     ${LF['SFX']:x}.l
+        moveq   #1,d0
+        moveq   #2,d1
+        moveq   #-1,d2
+        moveq   #0,d3
+        jsr     ${LF['FLASH']:x}.l
+        bra.w   cs_x
+cs_hit: cmpi.w  #{HITF},d0
+        bne.w   cs_x
+        movea.w $28(a6),a1
+        tst.w   (a1)
+        beq.w   cs_x
+        btst.b  #2,$22(a1)
+        bne.w   cs_x
+        jsr     $ed54.l
+        tst.w   d2
+        beq.w   cs_x
+        movea.w $28(a6),a1
+        movea.w $36(a1),a0
+        move.w  $18(a0),(a1)
+        exg     a1,a6
+        jsr     $f4d4.l
+        exg     a1,a6
+        move.w  $30(a6),$32(a1)
+        bra.w   cs_x
+cs_end: movea.w $34(a6),a1
+        bset.b  #4,$22(a1)
+        bclr.b  #7,$20(a1)
+        clr.w   ${CASTP:x}.l
+        clr.w   (a6)
+cs_x:   movem.l (sp)+,d1-d7/a1-a6
+        rts
+; the end of the battle draw: the current bolt, last of all sprites (phases 0-4: growing, full, flickering out)
+BDRAW:  move.w  ${CASTP:x}.l,d0
+        beq.w   bd_x
+        movea.w d0,a6
+        cmpi.w  #${A_CAST:x},(a6)
+        bne.w   bd_x
+        move.w  $44(a6),d7
+        bmi.w   bd_x
+        cmpi.w  #4,d7
+        bhi.w   bd_x
+        jsr     $f4c2.l
+        move.w  d0,d6
+        muls.w  #-16,d6
+        cmpi.w  #1,d7
+        beq.w   bd_sp
+        cmpi.w  #2,d7
+        bne.w   bd_0
+bd_sp:  move.w  $3c(a6),d1
+        jsr     $ea7a.l
+        move.w  $3e(a6),d2
+        subq.w  #8,d2
+        add.w   d0,d2
+        subq.w  #8,d1
+        move.w  #${FT + 28:x},d3
+        moveq   #0,d4
+        lea     ${a_l16:x}.l,a1
+        jsr     $50ca.l
+bd_0:   move.w  $3c(a6),d0
+        sub.w   $38(a6),d0
+        bpl.w   bd_1
+        neg.w   d0
+bd_1:   lsr.w   #4,d0
+        addq.w  #1,d0
+        cmpi.w  #19,d0
+        bls.w   bd_2
+        moveq   #19,d0
+bd_2:   move.w  d0,d5
+        tst.w   d7
+        bne.w   bd_3
+        mulu.w  #2,d0
+        divu.w  #5,d0
+        addq.w  #1,d0
+bd_3:   movea.w d0,a3
+        move.w  $38(a6),d1
+        move.w  $3a(a6),$46(a6)
+        move.w  $40(a6),$48(a6)
+bd_lp:  tst.w   d1
+        bmi.w   bd_x
+        cmpi.w  #336,d1
+        bgt.w   bd_x
+        move.w  $3e(a6),d0
+        sub.w   $46(a6),d0
+        ext.l   d0
+        divs.w  d5,d0
+        move.w  $48(a6),d2
+        mulu.w  #41,d2
+        addi.w  #$3b,d2
+        move.w  d2,$48(a6)
+        lsr.w   #8,d2
+        andi.w  #7,d2
+        subq.w  #3,d2
+        add.w   d2,d0
+        cmpi.w  #-6,d0
+        bge.w   bd_4
+        moveq   #-6,d0
+bd_4:   cmpi.w  #6,d0
+        ble.w   bd_5
+        moveq   #6,d0
+bd_5:   addq.w  #6,d0
+        lsr.w   #1,d0
+        cmpi.w  #4,d7
+        bne.w   bd_d
+        btst    #0,d5
+        bne.w   bd_s
+bd_d:   move.w  d0,d3
+        lsl.w   #2,d3
+        addi.w  #${FT:x},d3
+        tst.w   d6
+        bpl.w   bd_r
+        ori.w   #$800,d3
+bd_r:   move.w  d0,-(sp)
+        jsr     $ea7a.l
+        move.w  $46(a6),d2
+        subq.w  #8,d2
+        add.w   d0,d2
+        moveq   #0,d4
+        lea     ${a_l16:x}.l,a1
+        jsr     $50ca.l
+        move.w  (sp)+,d0
+bd_s:   add.w   d0,d0
+        subq.w  #6,d0
+        add.w   d0,$46(a6)
+        add.w   d6,d1
+        subq.w  #1,d5
+        beq.w   bd_x
+        subq.w  #1,a3
+        cmpa.w  #0,a3
+        bne.w   bd_lp
+bd_x:   movem.l (sp)+,d1-d7/a1-a6
+        rts
+; his frames: the attack state is the charge (rear); once the bolts fly his arms stay out (strike) until they end
+ARFA:   moveq   #$1c,d0
+        rts
+ARFI:   moveq   #$a,d0
+        tst.b   $20(a6)
+        bpl.w   ar_x
+        moveq   #$13,d0
+ar_x:   rts
+"""
+    code, LS = assemble(src, a)
+    init100 = bytearray(r.orig[0x1DAA:0x1E58])
+    sub(init100, bytes.fromhex('337c20940036'), bytes.fromhex('337c') + w(T100) + bytes.fromhex('0036'))
+    a_init100 = a + len(code)
+    code = code + bytes(init100)
+    r.put(a, code); assert len(code) <= SIZE[0], len(code)
+    t100 = bytearray(r.orig[0x2094:0x2094 + 54])
+    t100[2:4] = w(A_ARFI); t100[6:8] = w(A_ATK); t100[8:10] = w(A_ARFA)
+    low3 = bytes(t100) + b''.join(jmp(x) for x in (a_init100, LS['ATK100'], LS['ATKST'], LS['CAST'], LS['ARFA'],
+                                                   LS['ARFI']))
+    assert D2 + len(low3) == A_ARFI + 6
+    r.patch(D2, low3, r.orig[D2:D2 + len(low3)], 'Archsage: big-class table, his attack, trampolines')
+    r.patch(0xEC90, jmp(LS['BDRAW']), bytes.fromhex('4cdf7efe4e75'), 'battle draw: the Archsage bolts last')
 
     # ---- 2. status spells made visible ----
     SIZE[0] = 0x300; a = r.alloc(0x300)

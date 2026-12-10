@@ -141,7 +141,7 @@ if __name__ == '__main__':
 
 # 2026-12-08: riders and monsters get the 37-tile format of the original cavalry and dragons: three 24x24 combat
 # frames drawn in sprites3 (stand, strike, rear / wings up) instead of the small 16x16 ones
-BIG = {91, 92, 93, 94, 95, 96, 97, 98, 99, 105, 108, 115, 118, 121, 123, 124}     # 97 Bastion, 91 Sword Saint, 92 High King, 94 Star Ranger: hero art has 24x24 frames (2026-12-10)
+BIG = {91, 92, 93, 94, 95, 100, 96, 97, 98, 99, 105, 108, 115, 118, 121, 123, 124}     # 97 Bastion, 91 Sword Saint, 92 High King, 94 Star Ranger: hero art has 24x24 frames (2026-12-10)
 # not 122 Drake: no flying mercenary uses the 37-tile handler ($0488 hung S22)
 
 

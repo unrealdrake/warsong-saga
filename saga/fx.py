@@ -352,6 +352,48 @@ def wind32(seed):
     return c
 
 
+ARCH_E = (-6, -4, -2, 0, 2, 4, 6)
+
+
+def archbolt_set():
+    """2026-12-10 Archsage (100): 32 tiles - seven 16x16 pieces of a horizontal lightning bolt (tiles 4v..4v+3,
+    column-major), each entering at the left edge on row 8 and leaving the right edge on row 8+ARCH_E[v], jagged inside;
+    a bolt is a chain of them (mechanics.py picks every piece by a random walk to its target, so no two bolts are alike);
+    28-31 a white spark (16x16) where the bolt strikes"""
+    out = b''
+    for v, e in enumerate(ARCH_E):
+        rnd = random.Random(70 + v)
+        c = canvas(16, 16)
+        pts = [(0, 8), (4, 8 + rnd.randint(-3, 3)), (8, 8 + e // 2 + rnd.randint(-3, 3)),
+               (12, 8 + e + rnd.randint(-2, 2)), (15, 8 + e)]
+        pts = [(x, max(2, min(13, y))) for x, y in pts]
+        pts[0], pts[-1] = (0, 8), (15, 8 + e)
+        core = set()
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = max(abs(x1 - x0), abs(y1 - y0), 1)
+            prev = None
+            for k in range(n + 1):
+                p = (round(x0 + (x1 - x0) * k / n), round(y0 + (y1 - y0) * k / n))
+                if prev and abs(p[0] - prev[0]) + abs(p[1] - prev[1]) > 1: core.add((p[0], prev[1]))   # no diagonal gaps
+                core.add(p); prev = p
+        for x, y in core:
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                if 0 <= x + dx < 16 and 0 <= y + dy < 16 and (x + dx, y + dy) not in core: c[y + dy][x + dx] = LBLUE
+        for x, y in core: c[y][x] = W_
+        for _ in range(3):                                 # a few blue sparks off the bolt
+            x, y = rnd.choice(sorted(core))
+            yy = y + rnd.choice((-3, 3))
+            if 0 <= yy < 16 and c[yy][x] == 0: c[yy][x] = BLUE
+        out += tiles(c)
+    c = canvas(16, 16)
+    for (x, y), col in {(7, 7): W_, (8, 7): W_, (7, 8): W_, (8, 8): W_, (6, 7): LBLUE, (9, 8): LBLUE, (7, 6): LBLUE,
+                        (8, 9): LBLUE, (4, 4): W_, (11, 11): W_, (11, 4): W_, (4, 11): W_, (5, 5): LBLUE,
+                        (10, 10): LBLUE, (10, 5): LBLUE, (5, 10): LBLUE, (7, 2): BLUE, (13, 8): BLUE, (2, 8): BLUE,
+                        (8, 13): BLUE}.items():
+        c[y][x] = col
+    return out + tiles(c)
+
+
 SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 16-31 a quarter of the burst
     'bolt': lambda: tiles(bolt32(5)) + tiles(star_q((W_, W_, LBLUE, BLUE), 12, 3)),
     'fire': lambda: tiles(ball_q()) + tiles(star_q((W_, GOLD, ORANGE, RED), 11, 5, 10)),
@@ -363,8 +405,9 @@ SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 1
     'wind': lambda: tiles(wind32(1)) + tiles(star_q((W_, W_, LBLUE, GREY), 14, 19, 6)),
     'arcane': lambda: tiles(bolt32(9, W_, MAG, PURP)) + tiles(star_q((W_, MAG, MAG, PURP), 12, 23)),
     'flame': flame_set,                      # Star Ranger's column (its magic strike's burst shows these bits)     # 2026-12-10
+    'arch': archbolt_set,                    # Archsage's bolts                                                       # 2026-12-10
 }
-KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame']
+KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame', 'arch']
 # the strike looks like the caster's first spell (UI-13: Earthquake -> rocks, Tornado -> wind, Magic Arrows -> purple
 # bolts, Doom -> darkness), unless the class has its own look in CLASS_KIND
 SPELL_KIND = {4: 'bolt', 5: 'bolt', 21: 'bolt', 22: 'dark', 2: 'fire', 8: 'fire', 17: 'fire', 3: 'ice', 18: 'ice',

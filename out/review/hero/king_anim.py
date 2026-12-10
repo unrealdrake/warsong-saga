@@ -33,6 +33,24 @@ add(scene(A), 150)                               # strike
 for x in range(38, 156, 8): add(scene(A if x < 70 else S, proj_x=x), 45)
 add(scene(S, hit=True, enemy=EH), 200)
 add(scene(S, enemy=EH), 300)
+add(scene(S), 400)
+# MAGIC STRIKE (High King: fx.CLASS_KIND[92] = 'bolt'): the 32 px lightning from the sky onto the enemy, white flash
+sys.path.insert(0, ROOT + '/saga')
+import fx
+BOLT = fx.bolt32(5) + fx.bolt32(6)                  # two 32x32 pieces stacked = the whole 64 px height
+def strike(hero, k, flash=False):
+    im = scene(hero, enemy=EH if k > 1 else ENEMY)
+    rows = BOLT[:min(64, 16 * (k + 1))]
+    paste(im, rows, 152 * Z, 0, Z)
+    if flash:
+        im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.55)
+    return im
+add(scene(B), 300)
+add(scene(A), 120)
+for k in range(4): add(strike(A, k), 60)
+add(strike(A, 3, flash=True), 80)
+for k in range(3): add(strike(S, 3), 90)
+add(scene(S, hit=True, enemy=EH), 200)
 add(scene(S), 500)
 frames[0].save(ROOT + '/out/review/hero/king_battle.gif', save_all=True, append_images=frames[1:], duration=dur, loop=0)
 # map: walk cycle on terrain, game scale x4

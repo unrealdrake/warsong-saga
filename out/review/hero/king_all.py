@@ -66,18 +66,22 @@ def walk(legs):
 W1 = walk({11: "kuunkunnykldk", 12: "kuunkunnykldk", 13: "kunnkunnykwdk", 14: "kyyykunnykldk", 15: ".....kddkkddd"})
 W2 = walk({11: "kuunkunnykld", 12: "kuunkunnykld", 13: "kunnkunnykwd", 14: "kyyykunnykld", 15: ".....kddkddk."})
 SMALL = [grid(W1, 16), grid(W2, 16)]
-# ---- projectile: a royal orb bolt - blue sphere with a white core, a trail of blue glow
-PROJ_ROWS = [
-"..........kkk...",
-".........kcwck..",
-"..+..+..kcwwwuk.",
-"+.++++++kcwwcuk.",
-"..+..+..kccuunk.",
-".........kuunk..",
-"..........kkk...",
-"................",
-]
-PROJ = grid(PROJ_ROWS, 16)
+# ---- projectile: a huge lightning bolt across the whole 16x8 box - thick white core, light blue glow, blue edge,
+# no outline (like the original projectiles and the Valkyrie's bolt)
+CORE = [(0, 3), (1, 3), (2, 3), (3, 3), (4, 4), (5, 5), (6, 5), (7, 5), (7, 4), (8, 3), (8, 2), (9, 1), (10, 1),
+        (11, 1), (12, 2), (13, 3), (14, 4), (15, 4), (15, 3),
+        (6, 6), (5, 7),                                   # a fork down from the low corner
+        (10, 2), (11, 3)]                                 # a short fork off the high corner
+_P = [['.'] * 16 for _ in range(8)]
+for x, y in CORE: _P[y][x] = 'w'
+for x, y in CORE:
+    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        X, Y = x + dx, y + dy
+        if 0 <= X < 16 and 0 <= Y < 8 and _P[Y][X] == '.': _P[Y][X] = 'c'
+for x, y in ((4, 7), (12, 4), (0, 2)): _P[y][x] = 'u'
+PROJ_R = [''.join(r) for r in _P]
+_M = dict(zip(L, range(16)))
+PROJ = [[_M[c] for c in r] for r in PROJ_R]
 if __name__ == '__main__':
     for g in (A, B): print('\n'.join(''.join(r) for r in g)); print()
     print('\n'.join(W1)); print(); print('\n'.join(W2))

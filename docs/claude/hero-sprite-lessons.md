@@ -27,3 +27,6 @@ User asked (2026-12-09, after Rune Knight approval): "сделай выводы 
 16. 16x16 small classes have no room for effects (aura dots read as noise); offer 24x24 battle frames instead of cramming.
 10. Don't mis-scope: "доведи основной кадр" = finish the main 24x24 frame first, then the other frames.
 Workflow: main frame -> user OK -> strike/rear 24x24 -> walk 16x16 + projectile + sheet + battle/map GIFs -> user OK -> next hero; insert into ROM only after the whole hero group. See [[sprites-no-recolor]], [[sprite-review-workflow]].
+17. Final-tier classes (2026-12-10, Sword Saint): "на последнюю степень всё должно быть максимально серьёзно, величественно,
+    воинственно, опасно". No pale/white robes for warriors (the white cuirass of saint2 read as "белая ряса"): dark armour in the
+    ancestor's colours, gold trim, a big cape, a long weapon held ready. Offer 24x24 battle frames for small classes.

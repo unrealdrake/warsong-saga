@@ -2,7 +2,7 @@ import sys, os; sys.path.insert(0, '.'); _H = os.getcwd()
 sys.path[:0] = ['../spr', '../../../tools', '../../../saga']
 import io, contextlib
 with contextlib.redirect_stdout(io.StringIO()):
-    import orig, valk4
+    import orig, valk4, drag_all
 os.chdir(_H)
 from draw import *
 from PIL import Image, ImageDraw
@@ -85,6 +85,27 @@ RIDER = {
 }
 G = build(True)
 VARS.append((G, 'I spear right, bigger face'))
+# J: user - "the spear is not vertical but long, across the whole dragon" + "the flat head is still ugly".
+# Round head: helm dome (narrow top, widest at the brim), blonde hair falling behind onto the shoulders,
+# profile face (3 px skin, eye, chin narrower), cape + cuirass. Long lance on row 8 across the frame,
+# drawn with Dragon Lord's lance() (gold butt, brown shaft, gold collar, steel point).
+RIDER = {
+0:  "..kkkk..",
+1:  ".kwwwlk.",
+2:  "kwwllldk",
+3:  "kyysssk.",
+4:  "kyysksk.",
+5:  "kyybsk..",
+6:  "kyyuwk..",
+7:  "kuuulk..",
+}
+G = [list(r) for r in build(True)]
+below = G[9][:]
+drag_all.lance(G, 8, 16)
+for x in range(16):                    # no black band under the lance: keep the dragon's row 9, black only next to light
+    G[9][x] = 'k' if below[x] in 'wl' else below[x]
+G = [''.join(r) for r in G]
+VARS.append((G, 'J round head, long lance'))
 if __name__ == '__main__':
     for g, t in VARS: print(t); print('\n'.join(g))
     os.chdir(ROOT)
@@ -94,4 +115,4 @@ if __name__ == '__main__':
         paste(im, f0, 10, 30, Z); d.text((10, 8), 'orig 59', fill=(255,255,255))
         paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), t, fill=(255,255,255))
         paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
-        im.save(ROOT + '/out/review/hero/valk6_' + 'EFGHI'[i] + '.png')
+        im.save(ROOT + '/out/review/hero/valk6_' + 'EFGHIJ'[i] + '.png')

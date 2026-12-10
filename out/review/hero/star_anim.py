@@ -22,6 +22,23 @@ def column(im, x, flip):
     for y, r in enumerate(COL):
         for i, v in enumerate(r[::-1] if flip else r):
             if v: ImageDraw.Draw(im).rectangle([(x + i)*Z, (GROUND - 96 + y)*Z, (x + i)*Z + Z - 1, (GROUND - 96 + y)*Z + Z - 1], fill=FPAL[v])
+import random, math
+def flame(im, x0, h, seed):
+    """a small tongue of fire h px tall standing on the ground: white-hot base, gold, orange, red tip"""
+    if h < 2: return
+    rnd = random.Random(seed)
+    d = ImageDraw.Draw(im)
+    for y in range(h):
+        t = y / h                                          # 0 at the ground, 1 at the tip
+        half = 4.0 * (1 - t) ** 0.8 + 0.5
+        cx = x0 + 4 + math.sin(y / 2.0 + seed) * 0.8 * t
+        for x in range(int(cx - half - 1), int(cx + half + 2)):
+            dd = abs(x + 0.5 - cx) / half
+            if dd > 1: continue
+            heat = (1 - dd) * (1 - 0.6 * t) + rnd.uniform(-0.08, 0.08)
+            col = (252, 252, 252) if heat > 0.75 else (252, 216, 72) if heat > 0.5 else (252, 144, 36) if heat > 0.28 else (216, 36, 36)
+            gy = GROUND - 1 - y
+            d.rectangle([x*Z, gy*Z, x*Z + Z - 1, gy*Z + Z - 1], fill=col)
 def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False):
     im = Image.new('RGB', (W*Z, H*Z), SKY)
     d = ImageDraw.Draw(im)
@@ -39,12 +56,29 @@ def run_scene(hero, hx, **kw):
     im = scene(None, **kw)
     paste(im, hero, hx*Z, (GROUND - 24)*Z, Z)
     return im
+import random, math
+def flame(im, x0, h, seed):
+    """a small tongue of fire h px tall standing on the ground: white-hot base, gold, orange, red tip"""
+    if h < 2: return
+    rnd = random.Random(seed)
+    d = ImageDraw.Draw(im)
+    for y in range(h):
+        t = y / h                                          # 0 at the ground, 1 at the tip
+        half = 4.0 * (1 - t) ** 0.8 + 0.5
+        cx = x0 + 4 + math.sin(y / 2.0 + seed) * 0.8 * t
+        for x in range(int(cx - half - 1), int(cx + half + 2)):
+            dd = abs(x + 0.5 - cx) / half
+            if dd > 1: continue
+            heat = (1 - dd) * (1 - 0.6 * t) + rnd.uniform(-0.08, 0.08)
+            col = (252, 252, 252) if heat > 0.75 else (252, 216, 72) if heat > 0.5 else (252, 144, 36) if heat > 0.28 else (216, 36, 36)
+            gy = GROUND - 1 - y
+            d.rectangle([x*Z, gy*Z, x*Z + Z - 1, gy*Z + Z - 1], fill=col)
 def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False, ey=0):
     im = Image.new('RGB', (W*Z, H*Z), SKY)
     d = ImageDraw.Draw(im)
     d.rectangle([0, (GROUND - 8)*Z, W*Z, H*Z], fill=GRASS)
-    for k, bx in enumerate(burnt):                           # the burning trail on the ground
-        d.rectangle([bx*Z, (GROUND - 2)*Z, (bx + 4)*Z, GROUND*Z], fill=(232, 120, 36) if k % 2 else (150, 40, 20))
+    for bx, h, seed in burnt:                              # flames left burning on the ground behind the column
+        flame(im, bx, h, seed)
     if hero is not None: paste(im, hero, 40*Z, (GROUND - 24)*Z, Z)
     paste(im, [r[::-1] for r in enemy], 160*Z, (GROUND - 16 + ey)*Z, Z)
     if col_x is not None: column(im, col_x, flip)
@@ -53,13 +87,22 @@ for i, hx in enumerate(range(0, 41, 4)): add(run_scene(CYC[i % 4], hx), 90)     
 add(scene(S), 250)
 add(scene(B), 300)                                          # wind-up
 add(scene(A), 120)                                          # throw
-burnt = []
+spots = []                                                  # (x, frame it was lit)
+def fires(f):
+    out = []
+    for i, (bx, f0) in enumerate(spots):
+        age = f - f0
+        h = int(17 - age * 0.6) + (f + i) % 3 - 1          # burns down, flickering
+        if age >= 0 and h >= 2: out.append((bx, h, f * 7 + i))
+    return out
+f = 0
 for k, x in enumerate(range(58, 176, 5)):
-    burnt.append(x + 12)
+    if k % 2 == 0: spots.append((x + 10, f))
     hit = x >= 146
-    add(scene(A if k < 4 else S, col_x=x, burnt=burnt[:-1], enemy=EH if hit else ENEMY, flip=(k // 2) % 2), 55)
-add(scene(S, burnt=burnt, enemy=EH), 200)
-add(scene(S, burnt=burnt, enemy=orig.frames(orig.tiles(2))[5], ey=0), 600)       # the soldier falls
+    add(scene(A if k < 4 else S, col_x=x, burnt=fires(f), enemy=EH if hit else ENEMY, flip=(k // 2) % 2), 55); f += 1
+add(scene(S, burnt=fires(f), enemy=EH), 200); f += 1
+for k in range(14):                                         # the soldier lies, the flames burn down
+    add(scene(S, burnt=fires(f), enemy=orig.frames(orig.tiles(2))[5]), 90); f += 1
 add(scene(S), 500)
 def save(path, fr, du):
     pal = [f.convert('P', palette=Image.ADAPTIVE, colors=64) for f in fr]

@@ -34,22 +34,44 @@ def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False):
     return im
 frames, dur = [], []
 def add(im, ms): frames.append(im); dur.append(ms)
-for _ in range(2): add(scene(S), 300)
-add(scene(B), 350)
-add(scene(A), 150)
+CYC = [S, A, B, A]                                          # in combat the engine cycles the three frames as he runs
+def run_scene(hero, hx, **kw):
+    im = scene(None, **kw)
+    paste(im, hero, hx*Z, (GROUND - 24)*Z, Z)
+    return im
+def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False, ey=0):
+    im = Image.new('RGB', (W*Z, H*Z), SKY)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, (GROUND - 8)*Z, W*Z, H*Z], fill=GRASS)
+    for k, bx in enumerate(burnt):                           # the burning trail on the ground
+        d.rectangle([bx*Z, (GROUND - 2)*Z, (bx + 4)*Z, GROUND*Z], fill=(232, 120, 36) if k % 2 else (150, 40, 20))
+    if hero is not None: paste(im, hero, 40*Z, (GROUND - 24)*Z, Z)
+    paste(im, [r[::-1] for r in enemy], 160*Z, (GROUND - 16 + ey)*Z, Z)
+    if col_x is not None: column(im, col_x, flip)
+    return im
+for i, hx in enumerate(range(0, 41, 4)): add(run_scene(CYC[i % 4], hx), 90)      # runs in
+add(scene(S), 250)
+add(scene(B), 300)                                          # wind-up
+add(scene(A), 120)                                          # throw
 burnt = []
-for k, x in enumerate(range(30, 172, 6)):
-    burnt.append(x - 2)
-    hit = x >= 148
-    add(scene(A if x < 60 else S, col_x=x, burnt=burnt[:-3], enemy=EH if hit else ENEMY, flip=(x // 8) % 2), 60)
-add(scene(S, burnt=burnt, enemy=EH), 250)
-add(scene(S, enemy=EH), 300)
-add(scene(S), 400)
-frames[0].save(ROOT + '/out/review/hero/star_battle.gif', save_all=True, append_images=frames[1:], duration=dur, loop=0)
-mf = []
-for i in range(8):
-    im = Image.new('RGB', (64*Z, 24*Z), (36, 108, 36))
-    paste(im, star_all.SMALL[i % 2], (8 + i*4)*Z, 4*Z, Z)
-    mf.append(im)
-mf[0].save(ROOT + '/out/review/hero/star_map.gif', save_all=True, append_images=mf[1:], duration=220, loop=0)
+for k, x in enumerate(range(58, 176, 5)):
+    burnt.append(x + 12)
+    hit = x >= 146
+    add(scene(A if k < 4 else S, col_x=x, burnt=burnt[:-1], enemy=EH if hit else ENEMY, flip=(k // 2) % 2), 55)
+add(scene(S, burnt=burnt, enemy=EH), 200)
+add(scene(S, burnt=burnt, enemy=orig.frames(orig.tiles(2))[5], ey=0), 600)       # the soldier falls
+add(scene(S), 500)
+def save(path, fr, du):
+    pal = [f.convert('P', palette=Image.ADAPTIVE, colors=64) for f in fr]
+    pal[0].save(path, save_all=True, append_images=pal[1:], duration=du, loop=0, disposal=1, optimize=False)
+save(ROOT + '/out/review/hero/star_battle.gif', frames, dur)
+# map: walking in place on a tile, as the units do on the map (walk1 / walk2), and walking along
+mf, md = [], []
+for i in range(12):
+    im = Image.new('RGB', (96*Z, 28*Z), (36, 108, 36))
+    ImageDraw.Draw(im).rectangle([4*Z, 4*Z, 22*Z, 22*Z], outline=(30, 90, 30))
+    paste(im, star_all.SMALL[i % 2], 5*Z, 5*Z, Z)                       # in place
+    paste(im, star_all.SMALL[i % 2], (36 + i*4)*Z, 5*Z, Z)              # walking
+    mf.append(im); md.append(250)
+save(ROOT + '/out/review/hero/star_map.gif', mf, md)
 print(len(frames))

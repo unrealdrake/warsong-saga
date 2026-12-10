@@ -53,14 +53,15 @@ def walk(k, legs, dy=0):
     body = {5: ".kkkkdksykkk", 6: "krrrkrrrrrrk", 7: "krkkdkkdkkdds", 8: "..kddkkdkrkk",
             9: "..kddkyyykk", 10: "..kdkkdkdrk", 11: ".kddkkdkdrk", 12: ".kddkkdkdrk"}
     body.update(legs)
-    for y, r in body.items():
-        if y + dy < 16: put(g, y + dy, 0, r)
+    for y, r in sorted(body.items()):
+        Y = y + dy if y < 13 else y                  # the legs stay on the ground, the body bobs
+        if Y < 16: put(g, Y, 0, r)
     for (x, y), c in {(14, 7): 'y', (13, 7): 'y', (13, 6): 'w', (15, 6): 'l', (13, 8): 'l', (15, 8): 'd',
                       (12, 5): 'w'}.items():
         if 0 <= y + dy < 16: g[y + dy][x] = c
     return [''.join(r) for r in g]
 W1 = walk(0, {13: ".kddkdkkdrk", 14: "..kdk...kdk", 15: ".kddk...kddk"})
-W2 = walk(1, {7: "krr.dkkdkkdds", 12: ".kdddkkdrk", 13: "..kddkdrk", 14: "...kdkdk", 15: "..kddkddk"})
+W2 = walk(1, {7: "krr.dkkdkkdds", 12: ".kdddkkdrk", 13: "..kddkdrk", 14: "...kdkdk", 15: "..kddkddk"}, 1)
 SMALL = [grid(W1, 16), grid(W2, 16)]
 # ---- projectile: the star spinning white-hot, a tail of fire behind it (no outline, like the original projectiles)
 _P = [['.'] * 16 for _ in range(8)]

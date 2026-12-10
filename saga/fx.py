@@ -235,6 +235,37 @@ def flame32(seed):
     return c
 
 
+def flamecap32(seed):
+    """top of the fire column: the pillar breaks into three tongues (white-hot middle one, two lower ones
+    leaning out), heat fading to red at the tips; its bottom row joins the pillar's top row"""
+    c = canvas(32, 32)
+    rnd = random.Random(seed + 23)
+    # (base x, base height, tip height, half-width at the base, lean to the tip)
+    T = [(15.5, -1, 31, 9.0, 0.0), (9.5, 6, 24, 4.2, -3.5), (21.5, 4, 21, 4.0, 3.5)]
+    for y in range(32):
+        up = 31 - y
+        wob = math.sin((y + seed) * math.pi / 8) * 1.5
+        flick = rnd.choice((0, 0, 0.06, 0.1))
+        for x in range(32):
+            heat = 0
+            for k, (bx, b0, b1, hw, lean) in enumerate(T):
+                if not b0 <= up <= b1: continue
+                t = (up - max(b0, 0)) / (b1 - max(b0, 0))
+                cx = bx + lean * t * t + (wob * (1 - t) if k == 0 else math.sin(up / 2.5 + k) * 0.6)
+                w = hw * (1 - t) ** (0.55 if k == 0 else 0.8) + 0.6
+                heat = max(heat, (1 - abs(x - cx) / w) * (1 - 0.35 * t) * (1 if k == 0 else 0.78))
+            if heat <= 0: continue
+            heat -= flick
+            if heat > 0.81: c[y][x] = W_
+            elif heat > 0.62: c[y][x] = GOLD
+            elif heat > 0.38: c[y][x] = ORANGE if (x + y) % 4 else GOLD
+            elif heat > 0.17: c[y][x] = RED
+            elif (x + y + seed) % 3 == 0: c[y][x] = DRED
+    for k in range(6):
+        put(c, rnd.randint(5, 26), rnd.randint(0, 10), rnd.choice((GOLD, ORANGE)))
+    return c
+
+
 def dark32(seed):
     """UI-14: a pillar of darkness, not a neon bar: a thin magenta core in purple, eaten by black dithering,
     dark blue smoke at the edges"""
@@ -298,7 +329,7 @@ SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 1
     'earth': lambda: tiles(earth32(2)) + tiles(star_q((GOLD, ORANGE, DRED, DGREY), 9, 17, 8)),
     'wind': lambda: tiles(wind32(1)) + tiles(star_q((W_, W_, LBLUE, GREY), 14, 19, 6)),
     'arcane': lambda: tiles(bolt32(9, W_, MAG, PURP)) + tiles(star_q((W_, MAG, MAG, PURP), 12, 23)),
-    'flame': lambda: tiles(flame32(3)) + tiles(star_q((W_, GOLD, ORANGE, RED), 11, 5, 10)),     # 2026-12-10
+    'flame': lambda: tiles(flame32(3)) + tiles(flamecap32(3)),   # the burst is the column's top (tongues), mirrored     # 2026-12-10
 }
 KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame']
 # the strike looks like the caster's first spell (UI-13: Earthquake -> rocks, Tornado -> wind, Magic Arrows -> purple

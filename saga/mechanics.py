@@ -703,7 +703,8 @@ es_x:   rts
     # Classes 32 / 54 (Saint, Wight = Ganelon) attack with handler $22E4: at the strike $23F4..$2545 spawns an unseen
     # hitter ($2560, 3 px a frame across the field, burning trail $1954, hits everyone on its way) and the four
     # pieces of a thin lightning ($2654, tiles $28A-$28E). The Star Ranger gets that handler (pixelart.anim_handler);
-    # for him the pieces are three 32x32 sprites of the 'flame' effect set uploaded to FXV. The engine keeps
+    # for him the pieces are three 32x32 sprites of the 'flame' effect set uploaded to FXV: two of the pillar
+    # (tiles 0-15) and on top the tongues (tiles 16-31, frame FTILE2). The engine keeps
     # frame routines and sprite lists as words, so they sit in 80 unused bytes at $44B0 ($FF padding).
     LOW = 0x44B0
     i_flame = fx.KINDS.index('flame')
@@ -713,8 +714,8 @@ es_x:   rts
     def sub(old, new):
         k = fire.find(old); assert k >= 0 and fire.find(old, k + 1) < 0, old.hex()
         fire[k:k + len(old)] = new
-    sub(bytes.fromhex('337c27080002'), bytes.fromhex('337c') + LOW.to_bytes(2, 'big') + bytes.fromhex('0002'))
-    sub(bytes.fromhex('337c271a0004'), bytes.fromhex('337c') + (LOW + 6).to_bytes(2, 'big') + bytes.fromhex('0004'))
+    sub(bytes.fromhex('337c27080002'), bytes.fromhex('337c') + (LOW + 18).to_bytes(2, 'big') + bytes.fromhex('0002'))   # top: tongues
+    sub(bytes.fromhex('337c271a0004'), bytes.fromhex('337c') + (LOW + 14).to_bytes(2, 'big') + bytes.fromhex('0004'))
     sub(bytes.fromhex('337c271e0002'), bytes.fromhex('337c') + LOW.to_bytes(2, 'big') + bytes.fromhex('0002'))
     sub(bytes.fromhex('363c0002'), bytes.fromhex('363c0001'))                     # two more pieces, not three
     src = lambda fire_at: f"""
@@ -741,7 +742,10 @@ FTILE:  move.l  d1,-(sp)
         ori.w   #${FT:x},d0
         move.l  (sp)+,d1
         rts
-PLIST:  dc.w    ${LOW + 10:x},${LOW + 14:x},${LOW + 14:x},${LOW + 14:x}
+FTILE2: bsr.w   FTILE
+        addi.w  #16,d0
+        rts
+PLIST:  dc.w    ${LOW + 6:x},${LOW + 10:x},${LOW + 10:x},${LOW + 10:x}
 ORIG:
 """
     code, LS = assemble(src(a), a)
@@ -751,7 +755,8 @@ ORIG:
     code = code + blk0 + bytes.fromhex('4e75') + bytes(fire) + bytes.fromhex('4e75')
     r.put(a, code); assert len(code) <= SIZE[0], len(code)
     r.patch(LOW, bytes.fromhex('4ef9') + LS['FTILE'].to_bytes(4, 'big') +
-            bytes([0xE0, 0x0F, 0xF0, 0, 0xC0, 0x0F, 0xF0, 0, 0xA0, 0x0F, 0xF0, 0]), b'\xff' * 18, 'Star Ranger fire column: frame + sprite lists')
+            bytes([0xE0, 0x0F, 0xF0, 0, 0xC0, 0x0F, 0xF0, 0, 0xA0, 0x0F, 0xF0, 0]) +
+            bytes.fromhex('4ef9') + LS['FTILE2'].to_bytes(4, 'big'), b'\xff' * 24, 'Star Ranger fire column: frame + sprite lists')
     r.patch(0x23F4, bytes.fromhex('4eb9') + LS['SWEEP'].to_bytes(4, 'big') + bytes.fromhex('6000') +
             (0x2546 - 0x23FA - 2).to_bytes(2, 'big'), r.orig[0x23F4:0x23FE], 'sweeping column: fire for the Star Ranger')
 

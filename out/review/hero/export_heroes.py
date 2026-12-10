@@ -1,0 +1,43 @@
+"""Collect the approved hero frames (out/review/hero/*) into saga/hero_art.json for the build.
+
+  python out/review/hero/export_heroes.py
+
+For every hero class: 'small' = [walk1, walk2] 16x16; small classes add 'battle' = [stand, attack, fallen] 16x16
+(the original's combat frames 3-5); big classes add 'big' = [stand, strike, rear] 24x24; 'proj' = 16x8 projectile.
+Pixels are palette line-0 indices 0..15. saga/sprites2_classes.py reads this file before any older art.
+"""
+import sys, os, io, json, contextlib
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'spr')]
+import importlib
+NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all'.split()
+for n in NAMES:                       # some scripts read files relative to the cwd at import time
+    os.chdir(HERE)
+    with contextlib.redirect_stdout(io.StringIO()): globals()[n] = importlib.import_module(n)
+os.chdir(HERE)
+HEROES = {
+    93: (rune_sheet, rune_sheet.PROJ),
+    95: (cav_all, cav_all.PROJ),
+    96: (spell_all, spell_all.PROJ),
+    97: (bast_all, bast_all.PROJ),
+    98: (tide_sheet, tide_proj2.PXS['wave']),
+    99: (drag_all, drag_all.PROJ),
+    102: (song_all, song_all.PROJ),
+    103: (seraph_all, seraph_all.PROJ),
+    109: (valk_all, valk_all.PROJ),
+}
+def px(f, w, h):
+    f = [[int(v) for v in r] for r in f]
+    assert len(f) == h and all(len(r) == w for r in f), (len(f), [len(r) for r in f])
+    assert all(0 <= v <= 15 for r in f for v in r), sorted({v for r in f for v in r})
+    return f
+out = {}
+for cid, (m, proj) in HEROES.items():
+    e = {'small': [px(f, 16, 16) for f in m.SMALL], 'proj': px(proj, 16, 8)}
+    if hasattr(m, 'BATTLE'): e['battle'] = [px(f, 16, 16) for f in m.BATTLE]
+    else: e['big'] = [px(f, 24, 24) for f in m.BIG]
+    out[str(cid)] = e
+path = os.path.join(HERE, '..', '..', '..', 'saga', 'hero_art.json')
+with open(path, 'w') as fh:
+    fh.write('{\n' + ',\n'.join('"%s": %s' % (k, json.dumps(v, separators=(',', ':'))) for k, v in out.items()) + '\n}\n')
+print('wrote', os.path.normpath(path), {k: sorted(v) for k, v in out.items()})

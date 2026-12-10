@@ -36,30 +36,37 @@ for y in range(11, 16):
     G[y-1][9:15] = G[y][9:15]
 G[15][9:15] = list('......')
 ATK = st(G)
-# fallen: the dragon lies on its belly, its head (walk1 rows 1-6, cols 8-15: crest, red eye, snout) resting on
-# the ground at the right; body a low dark hump with the folded wing; Vesna's helm (Tiberon's) slumped on its back,
-# blue shoulder, braid; the lance dropped along the ground
+# fallen: the dragon lies on its belly, its head (walk1 rows 1-6, cols 8-15: crest, red eye, snout) low at the
+# right; body a low dark hump with the folded wing; Vesna slumped forward on its back (Tiberon's helm, braid, blue
+# shoulder) - low, part of the pile; her lance dropped on the ground in front, across the frame
 G = [list('.' * 16) for _ in range(16)]
 for y in range(1, 7):
-    for x in range(8, 16): G[y + 8][x] = W1[y][x]
+    for x in range(8, 16): G[y + 6][x] = W1[y][x]
 BODY = {
-8:  "....kkkkk.......",
-9:  "..kkdddddkk.....",
-10: ".kdwwdddddk.....",
-11: "kdwddlddddk.....",
-12: "kdddllldddk.....",
-13: "kddddddddddk....",
-14: "kddkdddkdddkk...",
-15: "kkkkkkkkkkkkkkkk",
+7:  "...........",
+8:  "....kkkkk..",
+9:  "..kkdddddk.",
+10: ".kdwwddddk.",
+11: "kdwddlddddk",
+12: "kddddllddd.",
 }
 for y, r in BODY.items():
     for x, c in enumerate(r):
-        if c != '.' and (G[y][x] == '.' or x < 10): G[y][x] = c
+        if c != '.' and (G[y][x] == '.' or x < 9): G[y][x] = c
 T = [''.join(L[v] for v in r) for r in orig.frames(orig.tiles(22))[0]]
-for y in range(0, 5):                                 # her helm and face, two rows lower, on the dragon's back
+for y in range(0, 5):                                 # her helm and face on the dragon's back
     for x in range(0, 9):
-        if T[y][x] != '.': G[y + 3][x] = T[y][x]
-G[3][1] = 'l'; G[3][7] = 'l'; G[3][8] = 'w'; G[7][1] = 'y'; G[8][1] = 'y'; G[8][2] = 'c'; G[8][3] = 'u'
+        if T[y][x] != '.': G[y + 5][x] = T[y][x]
+G[5][1] = 'l'; G[5][7] = 'l'; G[5][8] = 'w'
+G[9][1] = 'y'; G[10][1] = 'y'; G[10][2] = 'c'; G[10][3] = 'u'; G[10][4] = 'c'; G[11][1] = 'b'
+for x in range(16):                                   # black line between the pile and the lance on the ground
+    G[13][x] = 'k' if G[12][x] != '.' else G[13][x]
+drag_all.lance(G, 14, 16)
+for x in range(16):
+    if G[13][x] == 'k' and G[12][x] == '.': G[13][x] = '.'
+G[15] = list('.' * 16)
+for x in range(16):
+    G[15][x] = 'k' if G[14][x] != '.' else '.'
 FALL = st(G)
 # projectile: a blue lightning bolt from the boss dragon (its crest's colours) - white core, light blue glow,
 # blue edge, zigzag, no outline (like the original projectiles)

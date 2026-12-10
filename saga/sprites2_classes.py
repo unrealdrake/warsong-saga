@@ -109,8 +109,23 @@ def mirrored(base):
     return out
 
 
+def hero_art():
+    """2026-12-10: the approved hero sprites (out/review/hero, exported by out/review/hero/export_heroes.py):
+    {cid: {'small': [walk1, walk2], 'battle': [stand, attack, fallen] | 'big': [3 x 24x24], 'proj': 16x8}}"""
+    import json, os
+    global _HERO_ART
+    try: return _HERO_ART
+    except NameError: pass
+    _HERO_ART = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hero_art.json'))).items()}
+    return _HERO_ART
+
+
 def pixels(cid):
     import sprites10                                    # 2026-12-09: foot units after Wesnoth poses, hand-drawn (round 8)
+    h = hero_art().get(cid)
+    if h:                                               # hero: its own walk frames (+ 16x16 combat frames if small)
+        rest = h.get('battle') or (sprites10.PIX[cid][2:5] if cid in sprites10.PIX else [colour(f, C[cid][4]) for f in material_frames(cid)][2:5])
+        return [[r[:] for r in f] for f in h['small'] + rest]
     if cid in sprites10.PIX: return [[r[:] for r in f] for f in sprites10.PIX[cid]]
     return [colour(f, C[cid][4]) for f in material_frames(cid)]
 
@@ -126,10 +141,13 @@ if __name__ == '__main__':
 
 # 2026-12-08: riders and monsters get the 37-tile format of the original cavalry and dragons: three 24x24 combat
 # frames drawn in sprites3 (stand, strike, rear / wings up) instead of the small 16x16 ones
-BIG = {93, 95, 96, 98, 99, 105, 108, 115, 118, 121, 123, 124}     # not 122 Drake: no flying mercenary uses the 37-tile handler ($0488 hung S22)
+BIG = {93, 95, 96, 97, 98, 99, 105, 108, 115, 118, 121, 123, 124}     # 97 Bastion: hero art has 24x24 frames (2026-12-10)
+# not 122 Drake: no flying mercenary uses the 37-tile handler ($0488 hung S22)
 
 
 def big_frames(cid):
+    if cid in hero_art() and 'big' in hero_art()[cid]:  # 2026-12-10: approved hero art first
+        return [[r[:] for r in f] for f in hero_art()[cid]['big']]
     import json, os                                     # 2026-12-09: user's atlas first
     ga = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gpt_atlas.json')))
     if str(cid) in ga and ga[str(cid)]['big']: return [[r[:] for r in f] for f in ga[str(cid)]['big']]
@@ -159,6 +177,7 @@ def resource(cid):
     wpx = [[pixelart.HW[v] for v in row] for row in w.p]
     import sprites6                                     # 2026-12-09: each class throws its own thing
     if sprites6.proj(cid): wpx = sprites6.proj(cid)
+    if cid in hero_art(): wpx = [r[:] for r in hero_art()[cid]['proj']]
 
     def tile(px, tx, ty):
         out = bytearray()

@@ -87,8 +87,7 @@ def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False, ey=0, win=(0, 96)
     if col_x is not None: column(im, col_x, flip, win)
     if extra: extra(im)
     return im
-for i, hx in enumerate(range(0, 41, 4)): add(run_scene(CYC[i % 4], hx), 90)      # runs in
-add(scene(S), 250)
+for _ in range(3): add(scene(S), 300)
 add(scene(B), 300)                                          # wind-up
 add(scene(A), 120)                                          # throw
 # the star shoots straight ahead, fast, and at once tears open into the column - up and down from its centre

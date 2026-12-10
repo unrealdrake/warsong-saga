@@ -75,7 +75,7 @@ def scene(hero, units, hit=None):
             dd.rectangle([x * Z, y * Z, x * Z + Z - 1, y * Z + Z - 1], fill=RGB0[15])
     paste(im, hero, HX * Z, HY * Z, Z)
     return im
-frames, dur, thunder = [], [], []
+frames, dur, thunder, cries = [], [], [], []
 t = [0]
 def add(im, ms): frames.append(im); dur.append(ms); t[0] += ms
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'squad'
@@ -102,7 +102,11 @@ else:
     def run(n=1): pass
     order = [0] * 10
 for _ in range(4): run(); add(scene(S, units()), 120)
-add(scene(B, units()), 250); run(2)
+charge = t[0]
+B2 = [r[:] for r in B]
+for x, y in ((19, 2), (23, 4), (17, 8), (23, 12), (18, 13), (21, 1)):
+    B2[y][x] = 15 if (x + y) % 2 else 5
+for k in range(10): add(scene(B if k % 2 else B2, units()), 60); run()
 for i, k in enumerate(order):
     tx, ty = pos[k][0] + 8, pos[k][1] + 8
     b = bolt(100 + 17 * i, tx, ty)
@@ -111,10 +115,10 @@ for i, k in enumerate(order):
         im = scene(A, units()); draw_bolt(im, b, reach); add(im, 40); run()
     im = scene(A, units(), hit=(tx, ty)); draw_bolt(im, b)
     im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.35); add(im, 40); run()
-    if MODE == 'squad': down[k] = True
+    if MODE == 'squad': down[k] = True; cries.append(t[0] - 40)
     im = scene(A, units(), hit=(tx, ty)); draw_bolt(im, b, glow=False); add(im, 40); run()
     add(scene(B if i % 2 else A, units()), 60); run()
-if MODE != 'squad': down[0] = True
+if MODE != 'squad': down[0] = True; cries.append(t[0])
 add(scene(S, units()), 600)
 add(scene(S, units()), 600)
 out = ROOT + '/out/review/hero/arch_battle' + ('' if MODE == 'squad' else '_hero')
@@ -127,13 +131,23 @@ with open(tmp + '/list.txt', 'w') as fl:
         im.save('%s/f%03d.png' % (tmp, k)); fl.write("file 'f%03d.png'\nduration %.3f\n" % (k, ms / 1000))
     fl.write("file 'f%03d.png'\n" % (len(frames) - 1))
 if len(sys.argv) > 1:
-    w = wave.open(sys.argv[1]); th = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(float)
+    # the game's sounds, recorded one by one from the emulator (music stopped): argv[1] = their folder
+    def ld(n):
+        w = wave.open('%s/s%02x.wav' % (sys.argv[1], n))
+        a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(float)
+        nz = np.nonzero(np.abs(a).sum(1) > 0)[0]
+        return a[:nz[-1] + 1] if len(nz) else a
     rate = 44100
     au = np.zeros((int(t[0] / 1000 * rate) + rate, 2))
-    for k, st in enumerate(thunder):
-        a = int(st / 1000 * rate)
-        end = int(thunder[k + 1] / 1000 * rate) if k + 1 < len(thunder) else len(au)
-        n = min(end - a, len(th)); au[a:a + n] = th[:n]
+    def play(ch, events, snd):
+        # one driver channel: a new sound cuts the one still playing
+        for k, st in enumerate(events):
+            a = int(st / 1000 * rate)
+            end = int(events[k + 1] / 1000 * rate) if k + 1 < len(events) else len(au)
+            n = min(end - a, len(snd), len(au) - a); au[a:a + n] += snd[:n]
+    play('A', [charge], ld(0x2d))
+    play('A', thunder, ld(0x2a))
+    play('B', cries, ld(0x21))
     w = wave.open(tmp + '/a.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate)
     w.writeframes(np.clip(au, -32768, 32767).astype(np.int16).tobytes()); w.close()
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-i', tmp + '/list.txt', '-i', tmp + '/a.wav',

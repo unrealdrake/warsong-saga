@@ -17,16 +17,18 @@ def put(g, y, x, t):
 S = cp(saint10.S)                                   # approved stand v10
 # armoured legs (user: the grey legs read as trousers): a lamellar armour skirt (kusazuri) with red lacing and a
 # gold hem down to the knees, gold knee plates, steel greaves, dark sabatons
-LOW = {13: "klddkldddk", 14: "krrrkrrrrk", 15: "klddkldddk", 16: "kyyykyyyyk",
-       17: ".kldk.klldk", 18: ".kldk.kwldk", 19: ".kldk.klldk", 20: ".kldk.klldk", 21: ".kldk.klldk",
-       22: ".kddk.kddddk", 23: ".kkkk.kkkkkk"}
+LOW = {13: "klddkldddk", 14: "krrrkrrrrk", 15: "kyyykyyyyk"}
 for y, r in LOW.items():
-    for x in range(6, 16):
-        if not (x == 16 and y == 13): S[y][x] = '.'
-    for i, c in enumerate(r):
-        x = 6 + i
-        if x >= 16 and S[y][x] in 'wly': continue     # the sword
-        S[y][x] = c
+    for i, c in enumerate(r): S[y][6 + i] = c
+# legs (v1 read as straight pillars): far leg dark, angled back under the skirt; near leg lit, knee forward,
+# tapered shin, sabatons pointing ahead. Outline is automatic.
+for y in range(16, 24):
+    for x in range(6, 19):
+        if S[y][x] not in 'wl' or x < 16: S[y][x] = '.'
+LEGS = [(16, 8, 'ld'), (17, 8, 'ld'), (18, 8, 'ld'), (19, 7, 'ld'), (20, 7, 'ld'), (21, 7, 'dd'), (22, 7, 'dddd'),
+        (16, 12, 'lld'), (17, 12, 'lld'), (18, 13, 'wld'), (19, 13, 'lld'), (20, 13, 'ld'), (21, 13, 'ld'),
+        (22, 13, 'ddddd')]
+for y, x, t in LEGS: put(S, y, x, t)
 def no_sword(g):
     h = cp(g)
     for y in range(9, 24):

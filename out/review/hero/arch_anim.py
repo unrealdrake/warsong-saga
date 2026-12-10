@@ -147,8 +147,20 @@ if len(sys.argv) > 1:
             end = int(events[k + 1][0] / 1000 * rate) if k + 1 < len(events) else len(au)
             n = min(end - a, len(snd), len(au) - a); au[a:a + n] += snd[:n]
     th, cr = ld(0x2a), ld(0x21)
-    CH = [0, 260, 450, 590, 690, 760, 810, 850, 880]        # the charge restarted faster and faster: rising alarm
-    play([(charge + c, ld(0x24)) for c in CH] + [(x, th) for x in thunder])          # channel A: the charge, then the thunder
+    # the charge: the rumble $24 and a siren - a PSG square tone written by the 68000 every frame (60 Hz), its period
+    # N falling (f = 3579545 / 32 / N) from about 330 Hz to 1700 Hz, louder as it rises; cut at the first bolt
+    play([(charge, ld(0x24))] + [(x, th) for x in thunder])
+    a0, a1 = int(charge / 1000 * rate), int(thunder[0] / 1000 * rate)
+    ph, sir = 0.0, np.zeros(a1 - a0)
+    for i in range(len(sir)):
+        fr = i * 60 // rate; T = max(1, (a1 - a0) * 60 // rate)
+        u = fr / T
+        N = int(340 / (5.2 ** u))                       # PSG period register, quantised per frame
+        f = 3579545 / 32 / N
+        ph += f / rate
+        att = int(round((1 - u) * 6)) * 2               # attenuation in 2 dB steps, falling to 0 dB
+        sir[i] = (1 if ph % 1 < 0.5 else -1) * 5000 * 10 ** (-att / 20)
+    au[a0:a1, 0] += sir; au[a0:a1, 1] += sir          # channel A: the charge, then the thunder
     play([(x, cr) for x in cries])                                    # channel B: the class cries
     w = wave.open(tmp + '/a.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate)
     w.writeframes(np.clip(au, -32768, 32767).astype(np.int16).tobytes()); w.close()

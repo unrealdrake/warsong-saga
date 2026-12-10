@@ -260,7 +260,7 @@ tp_no:  movem.l (sp)+,d0-d3
     # B, like the class cries), $24 a low boom. Not $2C (the engine plays it after every combat), $35 (the death cry
     # of 33 classes) or $32 (the engine's own spell sound).
     SND_CRIT, SND_DEADLY, SND_CAST = 0x3B, 0x23, 0x39
-    IMPACT = {'bolt': (4, 0x2A), 'fire': (16, 0x29), 'ice': (6, 0x29), 'holy': (4, 0x22), 'dark': (4, 0x24),
+    IMPACT = {'bolt': (4, 0x2A), 'fire': (16, 0x29), 'ice': (6, 0x29), 'holy': (4, 0x3B), 'dark': (4, 0x24),
               'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A)}
     a_snd = r.add(b''.join(struct.pack('>HH', *IMPACT[k]) for k in fx.KINDS))
     # A1: while one of our sounds plays, the engine's clash / death cries on the same driver channel are skipped

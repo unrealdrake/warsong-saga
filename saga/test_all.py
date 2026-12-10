@@ -31,10 +31,10 @@ def run_one(rom, n, outdir):
     from harness import Harness
     res = dict(n=n, ok=False, notes=[])
     h = Harness(rom)
-    # story heroes (also as guests: Calais S29, Lance S39) lose the game when they fall; the test player only
+    # story heroes (also as guests: Tiberon S6, Calais S29, Lance S39) lose the game when they fall; the test player only
     # waits, so keep them alive like Garett (not the guests of S1: reviving them mid-combat stalls the enemy phase)
     h.protect_heroes = True
-    h.protect_guests = n in (29, 39)
+    h.protect_guests = n in (6, 29, 39)
     h.start_scenario(n)
     h.r.run(300)
     res['intro_done'] = h.finish_dialogs()

@@ -702,22 +702,36 @@ es_x:   rts
     # ---- 2026-12-10 Star Ranger (94): Ganelon's sweeping column, of fire ----
     # Classes 32 / 54 (Saint, Wight = Ganelon) attack with handler $22E4: at the strike $23F4..$2545 spawns an unseen
     # hitter ($2560, 3 px a frame across the field, burning trail $1954, hits everyone on its way) and the four
-    # pieces of a thin lightning ($2654, tiles $28A-$28E). The Star Ranger gets that handler (pixelart.anim_handler);
-    # for him the pieces are three 32x32 sprites of the 'flame' effect set uploaded to FXV: two of the pillar
-    # (tiles 0-15) and on top the tongues (tiles 16-31, frame FTILE2). The engine keeps
-    # frame routines and sprite lists as words, so they sit in 80 unused bytes at $44B0 ($FF padding).
-    LOW = 0x44B0
+    # pieces of a thin lightning ($2654, tiles $28A-$28E). The Star Ranger is a big class (24x24, table $2094 of the
+    # riders' handler $1DAA): his handler INIT94 is $1DAA with a table T94 = $2094 whose attack state is Ganelon's
+    # $2392. At $23F4 his strike uploads the 'flame' set (fx.flame_set) to FXV and spawns three pieces - two 32x32
+    # of the pillar, the top as three sprites (its empty corners hold two small flames) - which open from the
+    # middle up and down over 4 frames (STAGE switches their sprite lists), and his own hitter HITL (a copy of
+    # $2564) leaves tongues of fire (FLOBJ, one 8x16 sprite, 28 frames) instead of the puffs $1954.
+    # The engine keeps handlers, frame routines and sprite lists as words: they sit in 24 unused bytes at $44B0
+    # and in $2400.. (the original $23FE-$2545 is dead code after the hook at $23F4).
+    LOW, D = 0x44B0, 0x2400
+    T94, A_INIT, A_HIT, A_FLO, A_FLF = D, D + 0x36, D + 0x3C, D + 0x42, D + 0x48
+    L48, CAP96, CAP80, CAP64, FL1, FL2 = D + 0x4E, D + 0x52, D + 0x5E, D + 0x6A, D + 0x76, D + 0x7E
+    import pixelart
+    assert pixelart.STAR_HANDLER == A_INIT
     i_flame = fx.KINDS.index('flame')
-    SIZE[0] = 0x320; a = r.alloc(0x320)
+    SIZE[0] = 0x600; a = r.alloc(0x600)
     blk0 = bytes(r.orig[0x23F4:0x2546])
     fire = bytearray(blk0)
-    def sub(old, new):
-        k = fire.find(old); assert k >= 0 and fire.find(old, k + 1) < 0, old.hex()
-        fire[k:k + len(old)] = new
-    sub(bytes.fromhex('337c27080002'), bytes.fromhex('337c') + (LOW + 18).to_bytes(2, 'big') + bytes.fromhex('0002'))   # top: tongues
-    sub(bytes.fromhex('337c271a0004'), bytes.fromhex('337c') + (LOW + 14).to_bytes(2, 'big') + bytes.fromhex('0004'))
-    sub(bytes.fromhex('337c271e0002'), bytes.fromhex('337c') + LOW.to_bytes(2, 'big') + bytes.fromhex('0002'))
-    sub(bytes.fromhex('363c0002'), bytes.fromhex('363c0001'))                     # two more pieces, not three
+    def sub(buf, old, new):
+        k = buf.find(old); assert k >= 0 and buf.find(old, k + 1) < 0, old.hex()
+        buf[k:k + len(old)] = new
+    w = lambda v: v.to_bytes(2, 'big')
+    sub(fire, bytes.fromhex('32bc2560'), bytes.fromhex('32bc') + w(A_HIT))                     # his own hitter
+    sub(fire, bytes.fromhex('337c27080002'), bytes.fromhex('337c') + w(LOW + 18) + bytes.fromhex('0002'))   # top
+    sub(fire, bytes.fromhex('337c271a0004'), bytes.fromhex('337c') + w(CAP96) + bytes.fromhex('0004'))
+    sub(fire, bytes.fromhex('337c271e0002'), bytes.fromhex('337c') + w(LOW) + bytes.fromhex('0002'))
+    sub(fire, bytes.fromhex('363c0002'), bytes.fromhex('363c0001'))                     # two more pieces, not three
+    hitl = bytearray(r.orig[0x2564:0x2654])                                              # the hitter's loop
+    sub(hitl, bytes.fromhex('32bc1954'), bytes.fromhex('32bc') + w(A_FLO))               # tongues of fire behind
+    init = bytearray(r.orig[0x1DAA:0x1E58])                                              # big class, table T94
+    sub(init, bytes.fromhex('337c20940036'), bytes.fromhex('337c') + w(T94) + bytes.fromhex('0036'))
     src = lambda fire_at: f"""
 SWEEP:  lea     $ffffe3da.l,a0
         btst.b  #0,$22(a6)
@@ -730,21 +744,67 @@ sw_f:   moveq   #{i_flame},d0
         jsr     ${LF['FXUP']:x}.l
         jmp     ${fire_at:x}.l
 ; piece frame: the flame tiles, flipped by turns as the column runs
-FTILE:  move.l  d1,-(sp)
+FTILE:  movem.l d1/a0,-(sp)
+        bsr.w   STAGE
         move.w  $e(a6),d0
         lsr.w   #3,d0
-        move.w  $4(a6),d1
+        move.w  $1e(a6),d1
         lsr.w   #2,d1
         add.w   d1,d0
         andi.w  #1,d0
         moveq   #11,d1
         lsl.w   d1,d0
         ori.w   #${FT:x},d0
-        move.l  (sp)+,d1
+        movem.l (sp)+,d1/a0
         rts
 FTILE2: bsr.w   FTILE
         addi.w  #16,d0
         rts
+; the column opens from the middle: frames 0-1 all at the middle, 2-3 half way, then the final lists
+STAGE:  move.w  $20(a6),d1
+        bne.w   st_1
+        move.w  $4(a6),$1e(a6)
+st_1:   addq.w  #1,$20(a6)
+        lsr.w   #1,d1
+        cmpi.w  #2,d1
+        bls.w   st_2
+        moveq   #2,d1
+st_2:   add.w   d1,d1
+        lea     BOTL,a0
+        move.w  $1e(a6),d0
+        cmpi.w  #${LOW + 6:x},d0
+        beq.w   st_3
+        lea     CAPL,a0
+        cmpi.w  #${CAP96:x},d0
+        bne.w   st_x
+st_3:   move.w  0(a0,d1.w),$4(a6)
+st_x:   rts
+; a tongue of fire left on the ground (object handler): 28 frames like the engine's puffs, then gone. ONE sprite
+; each: more would pass the VDP's 20 sprites on a line and cut the fighters standing on those lines
+FLOBJ:  addq.w  #1,$20(a6)
+        cmpi.w  #28,$20(a6)
+        blt.w   fo_d
+        clr.w   (a6)
+        rts
+fo_d:   move.w  #${A_FLF:x},$2(a6)
+        jsr     $ebd6.l
+        rts
+; its frame: tall or low by where it burns, burning down to low; flickering
+FLF:    move.w  #${FL1:x},$4(a6)
+        move.w  $20(a6),d0
+        lsr.w   #2,d0
+        andi.w  #1,d0
+        lsl.w   #8,d0
+        lsl.w   #3,d0
+        ori.w   #${FT + 28:x},d0
+        cmpi.w  #14,$20(a6)
+        bge.w   fl_b
+        btst.b  #3,$f(a6)
+        beq.w   fl_x
+fl_b:   addq.w  #2,d0
+fl_x:   rts
+BOTL:   dc.w    ${LOW + 10:x},${L48:x},${LOW + 6:x}
+CAPL:   dc.w    ${CAP64:x},${CAP80:x},${CAP96:x}
 PLIST:  dc.w    ${LOW + 6:x},${LOW + 10:x},${LOW + 10:x},${LOW + 10:x}
 ORIG:
 """
@@ -752,11 +812,20 @@ ORIG:
     code, LS = assemble(src(LS['ORIG'] + len(blk0) + 2), a)
     k = fire.find(bytes.fromhex('45f90000255a')); assert k >= 0
     fire[k + 2:k + 6] = LS['PLIST'].to_bytes(4, 'big')
-    code = code + blk0 + bytes.fromhex('4e75') + bytes(fire) + bytes.fromhex('4e75')
+    a_hit = LS['ORIG'] + 2 * len(blk0) + 4
+    a_init = a_hit + len(hitl)
+    code = code + blk0 + bytes.fromhex('4e75') + bytes(fire) + bytes.fromhex('4e75') + bytes(hitl) + bytes(init)
     r.put(a, code); assert len(code) <= SIZE[0], len(code)
-    r.patch(LOW, bytes.fromhex('4ef9') + LS['FTILE'].to_bytes(4, 'big') +
-            bytes([0xE0, 0x0F, 0xF0, 0, 0xC0, 0x0F, 0xF0, 0, 0xA0, 0x0F, 0xF0, 0]) +
-            bytes.fromhex('4ef9') + LS['FTILE2'].to_bytes(4, 'big'), b'\xff' * 24, 'Star Ranger fire column: frame + sprite lists')
+    jmp = lambda t: bytes.fromhex('4ef9') + t.to_bytes(4, 'big')
+    r.patch(LOW, jmp(LS['FTILE']) + bytes([0xE0, 0x0F, 0xF0, 0, 0xC0, 0x0F, 0xF0, 0, 0xA0, 0x0F, 0xF0, 0]) +
+            jmp(LS['FTILE2']), b'\xff' * 24, 'Star Ranger fire column: frames + sprite lists')
+    t94 = bytearray(r.orig[0x2094:0x2094 + 54]); t94[6:8] = w(0x2392)                 # attack: Ganelon's
+    def lst(*e): return b''.join(bytes([y & 255, s, x & 255, 1]) for y, s, x in e)[:-1] + b'\0'
+    cap = lambda top: lst((top + 16, 1, -16), (top, 7, -8), (top + 16, 1, 8))
+    low2 = (bytes(t94) + jmp(a_init) + jmp(a_hit) + jmp(LS['FLOBJ']) + jmp(LS['FLF']) + lst((-48, 15, -16)) +
+            cap(-96) + cap(-80) + cap(-64) + lst((-16, 1, -4)) + bytes(8))
+    assert D + len(low2) == FL2 + 4 <= 0x2546, hex(D + len(low2))
+    r.patch(D, low2, r.orig[D:D + len(low2)], 'Star Ranger: big-class table with Ganelon attack, trampolines, lists')
     r.patch(0x23F4, bytes.fromhex('4eb9') + LS['SWEEP'].to_bytes(4, 'big') + bytes.fromhex('6000') +
             (0x2546 - 0x23FA - 2).to_bytes(2, 'big'), r.orig[0x23F4:0x23FE], 'sweeping column: fire for the Star Ranger')
 

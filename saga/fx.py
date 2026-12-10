@@ -241,7 +241,7 @@ def flamecap32(seed):
     c = canvas(32, 32)
     rnd = random.Random(seed + 23)
     # (base x, base height, tip height, half-width at the base, lean to the tip)
-    T = [(15.5, -1, 31, 9.0, 0.0), (9.5, 6, 24, 4.2, -3.5), (21.5, 4, 21, 4.0, 3.5)]
+    T = [(15.5, -1, 31, 9.0, 0.0), (11.0, 6, 24, 4.2, -2.0), (20.5, 4, 21, 4.0, 2.0)]   # side tongues inside x 8-23 up top
     for y in range(32):
         up = 31 - y
         wob = math.sin((y + seed) * math.pi / 8) * 1.5
@@ -262,8 +262,36 @@ def flamecap32(seed):
             elif heat > 0.17: c[y][x] = RED
             elif (x + y + seed) % 3 == 0: c[y][x] = DRED
     for k in range(6):
-        put(c, rnd.randint(5, 26), rnd.randint(0, 10), rnd.choice((GOLD, ORANGE)))
+        put(c, rnd.randint(9, 22), rnd.randint(0, 10), rnd.choice((GOLD, ORANGE)))
+    for y in range(16):                                   # the top corners stay empty: their tiles hold the small flames
+        for x in list(range(8)) + list(range(24, 32)): c[y][x] = 0
     return c
+
+
+def smallflame(h, seed):
+    """8x16: one tongue of fire h px tall standing on the bottom row - white-hot base, gold, orange, red tip"""
+    c = canvas(8, 16)
+    rnd = random.Random(seed)
+    for y in range(h):
+        t = y / h
+        half = 3.4 * (1 - t) ** 0.8 + 0.4
+        cx = 3.5 + math.sin(y / 2.0 + seed) * 0.8 * t
+        for x in range(8):
+            dd = abs(x + 0.5 - cx - 0.5) / half
+            if dd > 1: continue
+            heat = (1 - dd) * (1 - 0.6 * t) + rnd.uniform(-0.08, 0.08)
+            c[15 - y][x] = W_ if heat > 0.75 else GOLD if heat > 0.5 else ORANGE if heat > 0.28 else RED
+    return c
+
+
+def flame_set():
+    """the Star Ranger's 32 tiles: 0-15 the 32x32 pillar; 16-27 the 32x32 top without its empty upper corners
+    (col 0 rows 2-3, cols 1-2, col 3 rows 2-3 - three sprites, mechanics.py); 28-29 a tall tongue and 30-31 a low one
+    (8x16 each, the flames left burning on the ground)"""
+    cap = tiles(flamecap32(3))
+    T = [cap[32 * i:32 * i + 32] for i in range(16)]
+    return (tiles(flame32(3)) + b''.join(T[i] for i in [2, 3] + list(range(4, 12)) + [14, 15]) +
+            tiles(smallflame(15, 2)) + tiles(smallflame(9, 5)))
 
 
 def dark32(seed):
@@ -329,7 +357,7 @@ SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 1
     'earth': lambda: tiles(earth32(2)) + tiles(star_q((GOLD, ORANGE, DRED, DGREY), 9, 17, 8)),
     'wind': lambda: tiles(wind32(1)) + tiles(star_q((W_, W_, LBLUE, GREY), 14, 19, 6)),
     'arcane': lambda: tiles(bolt32(9, W_, MAG, PURP)) + tiles(star_q((W_, MAG, MAG, PURP), 12, 23)),
-    'flame': lambda: tiles(flame32(3)) + tiles(flamecap32(3)),   # the burst is the column's top (tongues), mirrored     # 2026-12-10
+    'flame': flame_set,                      # Star Ranger's column (its magic strike's burst shows these bits)     # 2026-12-10
 }
 KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame']
 # the strike looks like the caster's first spell (UI-13: Earthquake -> rocks, Tornado -> wind, Magic Arrows -> purple

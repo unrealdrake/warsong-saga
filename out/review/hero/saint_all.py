@@ -17,18 +17,23 @@ def put(g, y, x, t):
 S = cp(saint10.S)                                   # approved stand v10
 # armoured legs (user: the grey legs read as trousers): a lamellar armour skirt (kusazuri) with red lacing and a
 # gold hem down to the knees, gold knee plates, steel greaves, dark sabatons
-LOW = {13: "klddkldddk", 14: "krrrkrrrrk", 15: "kyyykyyyyk"}
-for y, r in LOW.items():
-    for i, c in enumerate(r): S[y][6 + i] = c
-# legs (v1 read as straight pillars): far leg dark, angled back under the skirt; near leg lit, knee forward,
-# tapered shin, sabatons pointing ahead. Outline is automatic.
-for y in range(16, 24):
+# long armoured coat over the legs (user: the legs looked like felt boots): dark steel plates hanging to the ankles
+# in three panels (lit edge l, body d, black fold lines), flaring slightly, gold hem, only the sabaton toes show
+for y in range(13, 24):
     for x in range(6, 19):
         if S[y][x] not in 'wl' or x < 16: S[y][x] = '.'
-LEGS = [(16, 8, 'ld'), (17, 8, 'ld'), (18, 8, 'ld'), (19, 7, 'ld'), (20, 7, 'ld'), (21, 7, 'dd'), (22, 7, 'dddd'),
-        (16, 12, 'lld'), (17, 12, 'lld'), (18, 13, 'wld'), (19, 13, 'lld'), (20, 13, 'ld'), (21, 13, 'ld'),
-        (22, 13, 'ddddd')]
-for y, x, t in LEGS: put(S, y, x, t)
+for y in range(13, 21):
+    w = 10 + (y - 13) // 3                         # 10..12 wide from col 6
+    row = ''
+    for i in range(w):
+        if i == 0 or i == w - 1 or i in (3, 7): row += 'k'
+        elif i in (1, 4, 8): row += 'l'
+        else: row += 'd'
+    put(S, y, 6, row)
+put(S, 13, 6, 'krrrkrrrkk')                         # red lacing under the sash
+put(S, 21, 6, 'kyyyyyyyyyyk')                      # gold hem
+put(S, 22, 7, 'dd'); put(S, 22, 13, 'dddd')          # sabaton toes
+S[13][16] = 'y'                                    # the sword's guard
 for y in range(12, 24):                                # stand: the lowered nodachi ends in a tip at (22,18)
     for x in range(16, 24):
         if S[y][x] in 'wl': S[y][x] = '.'
@@ -61,13 +66,13 @@ BODY1 = {
 9:  ".krkldddkssk....",
 10: ".krkrryrkkssy...",
 11: ".krkldkldk..yw...",
-12: ".kbkyykyyyk..lw..",
-13: "kbbkldk.kwdk..lw.",
-14: "kyykldk.klldk..l.",
-15: ".kkkkkk.kkkkk....",
+12: ".kbkldkldkk..lw..",
+13: "kbbkldkldddk..lw.",
+14: "kyykyyyyyyyk..l..",
+15: ".kkkkddkkdddk.....",
 }
 BODY2 = dict(BODY1)
-BODY2.update({13: "kbbkldkkwdk...lw.", 14: "kyykldklldk....l.", 15: ".kkkkkkkkkk......"})
+BODY2.update({15: ".kkkkkddddkk....."})
 def walk(head, body, dy=0):
     g = [list('.' * 16) for _ in range(16)]
     for y in range(6):

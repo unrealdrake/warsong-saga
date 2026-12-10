@@ -116,3 +116,32 @@ if __name__ == '__main__':
         paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), t, fill=(255,255,255))
         paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
         im.save(ROOT + '/out/review/hero/valk6_' + 'EFGHIJ'[i] + '.png')
+
+# K: user - "looks like an old man" (white helm dome read as grey hair). Young woman: no helm dome; long blonde
+# hair (gold, brown strands below) from the crown down to the shoulders, a small white wing at the temple,
+# small profile face (forehead, eye, cheek, chin); hair 3 tones: white glint on the crown, gold, brown at the back.
+RIDER = {
+0:  ".kkkk...",
+1:  "kwywyk..",
+2:  "kwyyyyk.",
+3:  "kyyyssk.",
+4:  "kbybksk.",
+5:  "kbyysk..",
+6:  "kbyuuk..",
+7:  "kbuuwk..",
+}
+G = [list(r) for r in build(True)]
+below = G[9][:]
+drag_all.lance(G, 8, 16)
+for x in range(16):
+    G[9][x] = 'k' if below[x] in 'wl' else below[x]
+G = [''.join(r) for r in G]
+VARS.append((G, 'K young, long hair'))
+if __name__ == '__main__':
+    os.chdir(ROOT)
+    Z = 20; f0 = orig.frames(orig.tiles(59))[0]; f = grid(G, 16)
+    im = Image.new('RGB', (2*16*Z + 140, 16*Z + 40), (74,110,60)); d = ImageDraw.Draw(im)
+    paste(im, f0, 10, 30, Z); d.text((10, 8), 'orig 59', fill=(255,255,255))
+    paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), 'K young, long hair', fill=(255,255,255))
+    paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
+    im.save(ROOT + '/out/review/hero/valk6_K.png')

@@ -90,7 +90,10 @@ def apply(b):
         assert len(text) <= MAXCH and len(text) * 2 <= 32
         wtab += struct.pack('>IHH', r.add(word_tiles(text, style)), len(text), dur)
     a_wtab = r.add(wtab)
-    a_spr = r.add(bytes([0, 1, 0, 0]))           # one 8x16 sprite: dy, size (1x2 tiles), dx
+    # 2026-12-10: up to 4 letters in one 32x16 sprite (their tiles are already top/bottom per column = column-major):
+    # one sprite a letter put 13 sprites on a line ('MAGIC STRIKE!') and with the fighters there passed the VDP's
+    # 20 sprites a line - parts of the fighters vanished (saga/spritecheck.py)
+    a_spr = r.add(b''.join(bytes([0, (n - 1) << 2 | 1, 0, 0]) for n in (1, 2, 3, 4)))   # 8x16 .. 32x16 sprites
     vcmd = (((VRAM & 0x3FFF) | 0x4000) << 16) | (VRAM >> 14)
     tile0 = 0x8000 | (VRAM // 32)                # priority, palette line 0
     # pop-ups are records in RAM (the effect object slots are often all taken by spell effects), drawn by the
@@ -207,13 +210,29 @@ pp_r:   lsr.w   #1,d0
         sub.w   $ffff8cbe.l,d4
         sub.w   $ffff8cc0.l,d5
 pp_w:   move.w  #${tile0:x},d3
-pp_lp:  move.w  d4,d1
+        addq.w  #1,d6                   ; letters left
+pp_lp:  move.w  d6,d7
+        cmpi.w  #4,d7
+        bls.w   pp_n
+        moveq   #4,d7
+pp_n:   sub.w   d7,d6
+        subq.w  #1,d7                   ; letters in this sprite - 1 ($4FDA uses d0 / a0)
+        move.w  d4,d1
         move.w  d5,d2
         lea     ${a_spr:x}.l,a1
+        move.w  d7,d0
+        lsl.w   #2,d0
+        adda.w  d0,a1                   ; the list of a sprite d7+1 letters wide
         jsr     $4fda.l
+        move.w  d7,d0
+        lsl.w   #3,d0
+        add.w   d0,d4
         addq.w  #8,d4
+        add.w   d7,d3
+        add.w   d7,d3
         addq.w  #2,d3
-        dbra    d6,pp_lp
+        tst.w   d6
+        bne.w   pp_lp
 pp_x:   rts
 ; $1C914, Treat command (a0 = the commander): show RESTING over him, the HP come at the start of the next turn
 TREATP: move.w  #$ffff,$fffff190.l
@@ -281,6 +300,8 @@ tp_no:  movem.l (sp)+,d0-d3
     FXR, FLS, SAVE, FLASHED = 0xFF0E70, 0xFF0E80, 0xFF0800, 0xFF0880
     SFXTEST = ('        move.w  $ff0e90.l,d0' + chr(10) + '        beq.w   tk2_x' + chr(10) + '        clr.w   $ff0e90.l' + chr(10) +
                '        bsr.w   SFX' + chr(10) + 'tk2_x:  ' + chr(10)) if __import__('os').environ.get('SAGA_SFXTEST') else ''
+    FXK = os.environ.get('SAGA_FXKIND', '')      # test builds: every magic strike of this kind (0-8, fx.KINDS)
+    FXKIND = (f'moveq   #{int(FXK)},d1' + chr(10) + '        ') if FXK else ''
     SIZE[0] = 0x600; a = r.alloc(0x600)
     code, LF = assemble(f"""
 ; d0 = effect kind: its 32 tiles to VRAM
@@ -515,7 +536,7 @@ mf_lp:  move.w  (a0)+,d0
         move.b  (a2,d0.w),d1
         bra.w   mf_k
 mf_nx:  dbra    d2,mf_lp
-mf_k:   tst.w   d1                      ; 2026-12-10: lightning = thunder only (its impact sound), no chime
+mf_k:   {FXKIND}tst.w   d1                      ; 2026-12-10: lightning = thunder only (its impact sound), no chime
         beq.w   mf_ks
         moveq   #{SND_CAST},d0
         bsr.w   SFX
@@ -710,9 +731,21 @@ es_x:   rts
     # $2564) leaves tongues of fire (FLOBJ, one 8x16 sprite, 28 frames) instead of the puffs $1954.
     # The engine keeps handlers, frame routines and sprite lists as words: they sit in 24 unused bytes at $44B0
     # and in $2400.. (the original $23FE-$2545 is dead code after the hook at $23F4).
+    # 2026-12-10: the star leaves his hand (strike frame = empty-handed throw, idle frame SRFI shows the empty hand
+    # until his column has run out, HEND) and flies TS frames as the pieces' one sprite before the column tears
+    # open, 3 frames a stage, from about his chest up and down (STAGE: per piece a table of four sprite lists).
     LOW, D = 0x44B0, 0x2400
-    T94, A_INIT, A_HIT, A_FLO, A_FLF = D, D + 0x36, D + 0x3C, D + 0x42, D + 0x48
-    L48, CAP96, CAP80, CAP64, FL1, FL2 = D + 0x4E, D + 0x52, D + 0x5E, D + 0x6A, D + 0x76, D + 0x7E
+    TS = 8
+    T94, A_INIT, A_HIT, A_FLO, A_FLF, A_SRI, A_SRA = (D, D + 0x36, D + 0x3C, D + 0x42, D + 0x48, D + 0x4E,
+                                                      D + 0x54)
+    PY = (-32, -34, -36, -52, -60, -64)                 # pillar tops (32x32)
+    CY = (-52, -72, -86, -96)                           # cap tops (three sprites)
+    BOTS, MIDS, TOPS = (-36, -34, -32, -32), (-36, -52, -60, -64), (-52, -72, -86, -96)
+    LP = {y: D + 0x5A + 4 * i for i, y in enumerate(PY)}
+    LC = {y: D + 0x5A + 4 * len(PY) + 12 * i for i, y in enumerate(CY)}
+    STARL = D + 0x5A + 4 * len(PY) + 12 * len(CY)
+    FL1, FL2 = STARL + 4, STARL + 8
+    CAP96 = LC[-96]
     import pixelart
     assert pixelart.STAR_HANDLER == A_INIT
     i_flame = fx.KINDS.index('flame')
@@ -730,6 +763,7 @@ es_x:   rts
     sub(fire, bytes.fromhex('363c0002'), bytes.fromhex('363c0001'))                     # two more pieces, not three
     hitl = bytearray(r.orig[0x2564:0x2654])                                              # the hitter's loop
     sub(hitl, bytes.fromhex('32bc1954'), bytes.fromhex('32bc') + w(A_FLO))               # tongues of fire behind
+    hend = hitl.find(bytes.fromhex('08e900040022')); assert hend >= 0
     init = bytearray(r.orig[0x1DAA:0x1E58])                                              # big class, table T94
     sub(init, bytes.fromhex('337c20940036'), bytes.fromhex('337c') + w(T94) + bytes.fromhex('0036'))
     src = lambda fire_at: f"""
@@ -740,12 +774,20 @@ SWEEP:  lea     $ffffe3da.l,a0
 sw_s:   cmpi.w  #94,(a0)
         beq.w   sw_f
         bra.w   ORIG
-sw_f:   moveq   #{i_flame},d0
+sw_f:   bset.b  #7,$20(a6)
+        moveq   #{i_flame},d0
         jsr     ${LF['FXUP']:x}.l
         jmp     ${fire_at:x}.l
-; piece frame: the flame tiles, flipped by turns as the column runs
-FTILE:  movem.l d1/a0,-(sp)
+; piece frame: the star in flight, then the flame tiles, flipped by turns as the column runs
+FTILE:  moveq   #0,d0
+        bra.w   ft_go
+FTILE2: moveq   #16,d0
+ft_go:  movem.l d1-d2/a0,-(sp)
+        move.w  d0,d2
         bsr.w   STAGE
+        move.w  #${FT + 31:x},d0
+        tst.w   d1
+        bmi.w   ft_x
         move.w  $e(a6),d0
         lsr.w   #3,d0
         move.w  $1e(a6),d1
@@ -755,30 +797,50 @@ FTILE:  movem.l d1/a0,-(sp)
         moveq   #11,d1
         lsl.w   d1,d0
         ori.w   #${FT:x},d0
-        movem.l (sp)+,d1/a0
+        add.w   d2,d0
+ft_x:   movem.l (sp)+,d1-d2/a0
         rts
-FTILE2: bsr.w   FTILE
-        addi.w  #16,d0
-        rts
-; the column opens from the middle: frames 0-1 all at the middle, 2-3 half way, then the final lists
+; the piece's sprite list by its age: TS frames the star (d1 = -1), then the column opens, 3 frames a stage
 STAGE:  move.w  $20(a6),d1
         bne.w   st_1
         move.w  $4(a6),$1e(a6)
 st_1:   addq.w  #1,$20(a6)
-        lsr.w   #1,d1
-        cmpi.w  #2,d1
-        bls.w   st_2
-        moveq   #2,d1
-st_2:   add.w   d1,d1
+        subi.w  #{TS},d1
+        bcc.w   st_2
+        move.w  #${STARL:x},$4(a6)
+        moveq   #-1,d1
+        rts
+st_2:   ext.l   d1
+        divu.w  #3,d1
+        cmpi.w  #3,d1
+        bls.w   st_3
+        moveq   #3,d1
+st_3:   add.w   d1,d1
         lea     BOTL,a0
         move.w  $1e(a6),d0
         cmpi.w  #${LOW + 6:x},d0
-        beq.w   st_3
+        beq.w   st_4
+        lea     MIDL,a0
+        cmpi.w  #${LOW + 10:x},d0
+        beq.w   st_4
         lea     CAPL,a0
-        cmpi.w  #${CAP96:x},d0
-        bne.w   st_x
-st_3:   move.w  0(a0,d1.w),$4(a6)
-st_x:   rts
+st_4:   move.w  0(a0,d1.w),$4(a6)
+        rts
+; his frames: the strike state holds the star 8 frames, then raises it blazing; once thrown the hand stays empty
+SRFA:   moveq   #$a,d0
+        cmpi.w  #8,$1e(a6)
+        bgt.w   sa_x
+        moveq   #$1c,d0
+sa_x:   rts
+SRFI:   moveq   #$a,d0
+        tst.b   $20(a6)
+        bpl.w   si_x
+        moveq   #$13,d0
+si_x:   rts
+; the column has run out: the commander's strike is over and a new star is in his hand
+HEND:   bset.b  #4,$22(a1)
+        bclr.b  #7,$20(a1)
+        rts
 ; a tongue of fire left on the ground (object handler): 28 frames like the engine's puffs, then gone. ONE sprite
 ; each: more would pass the VDP's 20 sprites on a line and cut the fighters standing on those lines
 FLOBJ:  addq.w  #1,$20(a6)
@@ -801,10 +863,12 @@ FLF:    move.w  #${FL1:x},$4(a6)
         bge.w   fl_b
         btst.b  #3,$f(a6)
         beq.w   fl_x
-fl_b:   addq.w  #2,d0
+fl_b:   move.w  #${FL2:x},$4(a6)
+        addq.w  #2,d0
 fl_x:   rts
-BOTL:   dc.w    ${LOW + 10:x},${L48:x},${LOW + 6:x}
-CAPL:   dc.w    ${CAP64:x},${CAP80:x},${CAP96:x}
+BOTL:   dc.w    {','.join('$%x' % LP[y] for y in BOTS)}
+MIDL:   dc.w    {','.join('$%x' % LP[y] for y in MIDS)}
+CAPL:   dc.w    {','.join('$%x' % LC[y] for y in TOPS)}
 PLIST:  dc.w    ${LOW + 6:x},${LOW + 10:x},${LOW + 10:x},${LOW + 10:x}
 ORIG:
 """
@@ -814,16 +878,19 @@ ORIG:
     fire[k + 2:k + 6] = LS['PLIST'].to_bytes(4, 'big')
     a_hit = LS['ORIG'] + 2 * len(blk0) + 4
     a_init = a_hit + len(hitl)
+    hitl[hend:hend + 6] = bytes.fromhex('4eb9') + LS['HEND'].to_bytes(4, 'big')        # ... and the hand fills
     code = code + blk0 + bytes.fromhex('4e75') + bytes(fire) + bytes.fromhex('4e75') + bytes(hitl) + bytes(init)
     r.put(a, code); assert len(code) <= SIZE[0], len(code)
     jmp = lambda t: bytes.fromhex('4ef9') + t.to_bytes(4, 'big')
     r.patch(LOW, jmp(LS['FTILE']) + bytes([0xE0, 0x0F, 0xF0, 0, 0xC0, 0x0F, 0xF0, 0, 0xA0, 0x0F, 0xF0, 0]) +
             jmp(LS['FTILE2']), b'\xff' * 24, 'Star Ranger fire column: frames + sprite lists')
     t94 = bytearray(r.orig[0x2094:0x2094 + 54]); t94[6:8] = w(0x2392)                 # attack: Ganelon's
+    t94[2:4] = w(A_SRI); t94[8:10] = w(A_SRA)                                          # his own frames
     def lst(*e): return b''.join(bytes([y & 255, s, x & 255, 1]) for y, s, x in e)[:-1] + b'\0'
     cap = lambda top: lst((top + 16, 1, -16), (top, 7, -8), (top + 16, 1, 8))
-    low2 = (bytes(t94) + jmp(a_init) + jmp(a_hit) + jmp(LS['FLOBJ']) + jmp(LS['FLF']) + lst((-48, 15, -16)) +
-            cap(-96) + cap(-80) + cap(-64) + lst((-16, 1, -4)) + bytes(8))
+    low2 = (bytes(t94) + jmp(a_init) + jmp(a_hit) + jmp(LS['FLOBJ']) + jmp(LS['FLF']) + jmp(LS['SRFI']) +
+            jmp(LS['SRFA']) + b''.join(lst((y, 15, -16)) for y in PY) + b''.join(cap(y) for y in CY) +
+            lst((-22, 0, -4)) + lst((-16, 1, -4)) + lst((-8, 0, -4)))
     assert D + len(low2) == FL2 + 4 <= 0x2546, hex(D + len(low2))
     r.patch(D, low2, r.orig[D:D + len(low2)], 'Star Ranger: big-class table with Ganelon attack, trampolines, lists')
     r.patch(0x23F4, bytes.fromhex('4eb9') + LS['SWEEP'].to_bytes(4, 'big') + bytes.fromhex('6000') +

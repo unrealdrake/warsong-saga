@@ -284,14 +284,19 @@ def smallflame(h, seed):
     return c
 
 
+STAR8 = ["...r....", "...y....", "..ryr...", "ryywyyr.", ".rywyr..", "..yyy...", ".ry.yr..", ".r...r.."]
+
+
 def flame_set():
     """the Star Ranger's 32 tiles: 0-15 the 32x32 pillar; 16-27 the 32x32 top without its empty upper corners
-    (col 0 rows 2-3, cols 1-2, col 3 rows 2-3 - three sprites, mechanics.py); 28-29 a tall tongue and 30-31 a low one
-    (8x16 each, the flames left burning on the ground)"""
+    (col 0 rows 2-3, cols 1-2, col 3 rows 2-3 - three sprites, mechanics.py); 28-29 a tongue of fire (8x16, the
+    flames left burning on the ground); 30 the same burnt low (8x8); 31 his star of fire in flight (8x8, the
+    hero's colours: 7 gold, 8 red, 15 white), before it tears open into the column"""
     cap = tiles(flamecap32(3))
     T = [cap[32 * i:32 * i + 32] for i in range(16)]
+    star = [[{'.': 0, 'r': 8, 'y': 7, 'w': 15}[ch] for ch in row] for row in STAR8]
     return (tiles(flame32(3)) + b''.join(T[i] for i in [2, 3] + list(range(4, 12)) + [14, 15]) +
-            tiles(smallflame(15, 2)) + tiles(smallflame(9, 5)))
+            tiles(smallflame(15, 2)) + tiles(smallflame(8, 5))[32:] + tiles(star))
 
 
 def dark32(seed):

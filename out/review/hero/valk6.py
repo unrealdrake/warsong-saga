@@ -13,6 +13,7 @@ L = '.ldsbcuyrgGmpnkw'
 # left end. Variant 'dark' recolours the dragon towards black: white -> grey, grey -> dark grey, dark -> navy.
 D = [list(''.join(L[v] for v in r)) for r in orig.frames(orig.tiles(59))[0]]
 SMALLER = False
+CLEAN = False
 RIDER = {
 0:  "w.kkkk..",
 1:  "lkwlllk.",
@@ -36,7 +37,7 @@ def build(dark):
                 lit = (y > 0 and S[y-1][x] == 'k') or (x > 0 and S[y][x-1] == 'k')
                 if c == 'w': G[y][x] = 'w' if lit else 'l'
                 elif c == 'l': G[y][x] = 'd'
-                elif c == 'd': G[y][x] = 'n'
+                elif c == 'd': G[y][x] = 'd' if CLEAN else 'n'
     if SMALLER:                                        # user: Vesna smaller + a spear. Hand-drawn 4px head:
         for y, r in RIDER.items():                     # winged steel helm, blonde hair, one eye, blue cape,
             for x, c in enumerate(r):                  # steel cuirass; spear upright at the left edge
@@ -52,6 +53,23 @@ VARS = [(build(False), 'E boss dragon 59'), (build(True), 'F boss dragon, dark')
 SMALLER = True
 G = build(True)                                         # main frame: F + smaller Vesna + spear (valk7)
 VARS.append((G, 'G dark, small Vesna, spear'))
+# H: clean dark dragon (2 greys + black, no navy speckle) and a brighter Vesna: white helm, cape with a light edge
+CLEAN = True
+RIDER = {
+0:  "w.kkkk..",
+1:  "lkwwwlk.",
+2:  "ykywllk.",
+3:  "bkyyssk.",
+4:  "bkybksk.",
+5:  "bkyysk..",
+6:  "bkcuwlk.",
+7:  "bkculdk.",
+8:  "bkkkkk..",
+9:  "bk......",
+10: "k.......",
+}
+G = build(True)
+VARS.append((G, 'H clean dark, bright Vesna'))
 if __name__ == '__main__':
     for g, t in VARS: print(t); print('\n'.join(g))
     os.chdir(ROOT)
@@ -61,4 +79,4 @@ if __name__ == '__main__':
         paste(im, f0, 10, 30, Z); d.text((10, 8), 'orig 59', fill=(255,255,255))
         paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), t, fill=(255,255,255))
         paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
-        im.save(ROOT + '/out/review/hero/valk6_' + 'EFG'[i] + '.png')
+        im.save(ROOT + '/out/review/hero/valk6_' + 'EFGH'[i] + '.png')

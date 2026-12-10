@@ -18,11 +18,12 @@ S, A, B = star_all.BIG
 # the column as in the game: two pillar pieces and the tongues on top (fx.flame32 / fx.flamecap32), 32 px wide
 COL = fx.flamecap32(3) + fx.flame32(3) + fx.flame32(3)
 FPAL = {15: (252, 252, 252), 7: (252, 216, 72), 3: (252, 144, 36), 8: (216, 36, 36), 4: (108, 18, 18)}
-def column(im, x, flip, h=96):
-    """the column rising out of the ground: its top h rows (tongues first) stand on the ground"""
-    for y, r in enumerate(COL[:h]):
+def column(im, x, flip, win=(0, 96)):
+    """the column; only its rows win[0]..win[1] (counted from its top) are burning yet"""
+    for y, r in enumerate(COL):
+        if not win[0] <= y < win[1]: continue
         for i, v in enumerate(r[::-1] if flip else r):
-            if v: ImageDraw.Draw(im).rectangle([(x + i)*Z, (GROUND - h + y)*Z, (x + i)*Z + Z - 1, (GROUND - h + y)*Z + Z - 1], fill=FPAL[v])
+            if v: ImageDraw.Draw(im).rectangle([(x + i)*Z, (GROUND - 96 + y)*Z, (x + i)*Z + Z - 1, (GROUND - 96 + y)*Z + Z - 1], fill=FPAL[v])
 import random, math
 def flame(im, x0, h, seed):
     """a small tongue of fire h px tall standing on the ground: white-hot base, gold, orange, red tip"""
@@ -48,7 +49,7 @@ def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False):
         d.rectangle([bx*Z, (GROUND - 2)*Z, (bx + 3)*Z, GROUND*Z], fill=(216, 108, 36) if (bx // 6) % 2 else (108, 36, 18))
     paste(im, hero, 12*Z, (GROUND - 24)*Z, Z)
     paste(im, [r[::-1] for r in enemy], 160*Z, (GROUND - 16)*Z, Z)
-    if col_x is not None: column(im, col_x, flip, col_h)
+    if col_x is not None: column(im, col_x, flip, win)
     if extra: extra(im)
     return im
 frames, dur = [], []
@@ -75,7 +76,7 @@ def flame(im, x0, h, seed):
             col = (252, 252, 252) if heat > 0.75 else (252, 216, 72) if heat > 0.5 else (252, 144, 36) if heat > 0.28 else (216, 36, 36)
             gy = GROUND - 1 - y
             d.rectangle([x*Z, gy*Z, x*Z + Z - 1, gy*Z + Z - 1], fill=col)
-def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False, ey=0, col_h=96, extra=None):
+def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False, ey=0, win=(0, 96), extra=None):
     im = Image.new('RGB', (W*Z, H*Z), SKY)
     d = ImageDraw.Draw(im)
     d.rectangle([0, (GROUND - 8)*Z, W*Z, H*Z], fill=GRASS)
@@ -83,30 +84,28 @@ def scene(hero, col_x=None, burnt=(), enemy=ENEMY, flip=False, ey=0, col_h=96, e
         flame(im, bx, h, seed)
     if hero is not None: paste(im, hero, 40*Z, (GROUND - 24)*Z, Z)
     paste(im, [r[::-1] for r in enemy], 160*Z, (GROUND - 16 + ey)*Z, Z)
-    if col_x is not None: column(im, col_x, flip, col_h)
+    if col_x is not None: column(im, col_x, flip, win)
     if extra: extra(im)
     return im
 for i, hx in enumerate(range(0, 41, 4)): add(run_scene(CYC[i % 4], hx), 90)      # runs in
 add(scene(S), 250)
 add(scene(B), 300)                                          # wind-up
 add(scene(A), 120)                                          # throw
-# the star flies off the hand in a short arc, falls on the ground and bursts - the column rises out of it
+# the star shoots straight ahead, fast, and at once tears open into the column - up and down from its centre
 STARF = grid(star_all.FSTAR, 9)
-LAND = 104                                                   # where it lands (the column's middle)
-for k, (sx, sy) in enumerate(((66, GROUND - 32), (76, GROUND - 38), (86, GROUND - 36), (94, GROUND - 26), (100, GROUND - 15), (104, GROUND - 6))):
-    def fly(im, sx=sx, sy=sy, k=k):
-        paste(im, STARF, (sx - 4)*Z, (sy - 4)*Z, Z)
+LAND = 92                                                   # the column's middle
+CY = GROUND - 26                                            # the star's flight height = where the column opens from
+for k, sx in enumerate((70, 84)):
+    def fly(im, sx=sx, k=k):
         d = ImageDraw.Draw(im)
-        for j in range(k):                                  # sparks left behind
-            d.rectangle([(sx - 6 - 3*j)*Z, (sy - 2 + 2*j)*Z, (sx - 6 - 3*j)*Z + Z - 1, (sy - 2 + 2*j)*Z + Z - 1], fill=(252, 216, 72))
-    add(scene(star_all.THROWN if k < 2 else star_all.EMPTY, extra=fly), 65)
-def burst(im):
-    d = ImageDraw.Draw(im)
-    for r, col in ((10, (216, 36, 36)), (7, (252, 144, 36)), (4, (252, 216, 72)), (2, (252, 252, 252))):
-        d.ellipse([(LAND - r)*Z, (GROUND - r)*Z, (LAND + r)*Z, (GROUND + r // 2)*Z], fill=col)
-add(scene(star_all.EMPTY, extra=burst), 80)
-for h in (16, 32, 52, 72, 96):                              # the column grows up out of the burst
-    add(scene(star_all.EMPTY, col_x=LAND - 16, col_h=h), 60)
+        for j in range(1, 5):                               # a hot streak behind it
+            d.rectangle([(sx - 4 - 4*j)*Z, (CY - 1)*Z, (sx - 1 - 4*j)*Z, CY*Z + Z - 1],
+                        fill=((252, 216, 72), (252, 144, 36), (216, 36, 36), (108, 18, 18))[j - 1])
+        paste(im, STARF, (sx - 4)*Z, (CY - 4)*Z, Z)
+    add(scene(star_all.THROWN, extra=fly), 40)
+c = 96 - (GROUND - CY)                                      # the star's row in the column
+for up, down in ((10, 8), (30, 16), (60, 26), (96, 26)):   # tears open, fast, both ways
+    add(scene(star_all.EMPTY, col_x=LAND - 16, win=(max(0, c - up), min(96, c + down))), 40)
 spots = []                                                  # (x, frame it was lit)
 def fires(f):
     out = []

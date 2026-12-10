@@ -147,19 +147,27 @@ if len(sys.argv) > 1:
             end = int(events[k + 1][0] / 1000 * rate) if k + 1 < len(events) else len(au)
             n = min(end - a, len(snd), len(au) - a); au[a:a + n] += snd[:n]
     th, cr = ld(0x2a), ld(0x21)
-    # the charge: the rumble $24 and a siren - a PSG square tone written by the 68000 every frame (60 Hz), its period
-    # N falling (f = 3579545 / 32 / N) from about 330 Hz to 1700 Hz, louder as it rises; cut at the first bolt
+    # the charge: the rumble $24 and a rough siren on the PSG, written by the 68000 every frame (60 Hz): its noise
+    # channel in the 'periodic' mode, clocked by tone channel 3 - a harsh buzz whose pitch is the clock / 16 -
+    # with tone 3's period falling so the buzz rises from about 110 Hz to 700 Hz; plus tone 2 a little off it
+    # (a grating beat), louder as it rises; cut at the first bolt
     play([(charge, ld(0x24))] + [(x, th) for x in thunder])
     a0, a1 = int(charge / 1000 * rate), int(thunder[0] / 1000 * rate)
-    ph, sir = 0.0, np.zeros(a1 - a0)
+    CLK = 3579545
+    sir = np.zeros(a1 - a0); lfsr, prev, ph3, ph2 = 0x8000, 0, 0.0, 0.0
+    T = max(1, (a1 - a0) * 60 // rate)
     for i in range(len(sir)):
-        fr = i * 60 // rate; T = max(1, (a1 - a0) * 60 // rate)
-        u = fr / T
-        N = int(340 / (5.2 ** u))                       # PSG period register, quantised per frame
-        f = 3579545 / 32 / N
-        ph += f / rate
-        att = int(round((1 - u) * 6)) * 2               # attenuation in 2 dB steps, falling to 0 dB
-        sir[i] = (1 if ph % 1 < 0.5 else -1) * 5000 * 10 ** (-att / 20)
+        u = (i * 60 // rate) / T
+        N = max(1, int(63 / (6.3 ** u)))                # tone 3 period: 63 -> 10
+        f3 = CLK / 32 / N                               # noise shift rate
+        ph3 += f3 / rate
+        while ph3 >= 1:                                 # periodic noise: a 16-bit ring, one bit out per shift
+            ph3 -= 1; lfsr = (lfsr >> 1) | ((lfsr & 1) << 15)
+        f2 = f3 / 16 * 1.06
+        ph2 += f2 / rate
+        att = int(round((1 - u) * 5)) * 2
+        g = 10 ** (-att / 20)
+        sir[i] = ((1 if lfsr & 1 else -1) * 6000 + (1 if ph2 % 1 < 0.5 else -1) * 3500) * g
     au[a0:a1, 0] += sir; au[a0:a1, 1] += sir          # channel A: the charge, then the thunder
     play([(x, cr) for x in cries])                                    # channel B: the class cries
     w = wave.open(tmp + '/a.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate)

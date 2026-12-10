@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warsong Editor</title>
+<style>
+:root{--bg:#15171c;--panel:#1e2128;--panel2:#262a33;--line:#363b47;--text:#e6e8ee;--muted:#9aa1b2;--acc:#e0a940;--red:#e2574c;--blue:#4c8ee2;--green:#5cbf6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,Segoe UI,sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0 12px 0 0;color:var(--acc)}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#1a1a1a;border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+input[type=number]{width:72px}
+nav{display:flex;gap:2px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{border:none;border-radius:0;background:none;padding:10px 14px;color:var(--muted);border-bottom:2px solid transparent}
+nav button.on{color:var(--text);border-bottom-color:var(--acc)}
+main{padding:14px 16px}
+.tab{display:none}.tab.on{display:block}
+#status{color:var(--muted);font-size:13px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.scen{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+.mapwrap{overflow:auto;max-height:calc(100vh - 210px);background:#000;border:1px solid var(--line);border-radius:6px}
+#mapc{display:block;image-rendering:pixelated;cursor:crosshair}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:calc(100vh - 170px);overflow:auto}
+.side h3{margin:4px 0 8px;font-size:14px;color:var(--acc)}
+#info{font-size:13px;color:var(--muted);min-height:20px}
+#pal{image-rendering:pixelated;cursor:pointer;border:1px solid var(--line);display:block}
+.ulist{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.ulist button{text-align:left;padding:3px 8px;font-size:13px}
+.ulist button.sel{border-color:var(--acc);background:#3a3322}
+.ulist .e::before{content:"●";color:var(--red);margin-right:6px}
+.ulist .a::before{content:"●";color:var(--blue);margin-right:6px}
+.ulist .r::before{content:"●";color:#f0a030;margin-right:6px}
+.ulist .d::before{content:"●";color:var(--green);margin-right:6px}
+.ulist .hd{font-size:12px;color:var(--muted);margin:6px 0 2px}
+.form{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;font-size:13px}
+.form label{color:var(--muted)}
+.form select{max-width:100%}
+.note{font-size:12px;color:var(--muted);margin:6px 0}
+.warn{color:#f0b060}
+table{border-collapse:collapse;font-size:13px}
+td,th{border:1px solid var(--line);padding:3px 6px;text-align:left}
+th{background:var(--panel2);color:var(--muted);font-weight:500}
+.cls{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px}
+#clist{height:calc(100vh - 170px);width:100%;background:var(--panel)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:14px;color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px}
+.grid2 label{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.res{font-size:14px}
+.res b{color:var(--acc)}
+.bar{height:14px;background:var(--acc);display:inline-block;vertical-align:middle}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+code{background:var(--panel2);padding:1px 4px;border-radius:4px}
+@media (max-width:900px){.scen,.cls,.calc{grid-template-columns:1fr}#clist{height:200px}.mapwrap{max-height:60vh}.side{max-height:none}nav{overflow-x:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Warsong Editor</h1>
+  <label><button onclick="document.getElementById('file').click()">Открыть ROM…</button>
+  <input id="file" type="file" accept=".gen,.bin,.md,.smd" hidden></label>
+  <button id="save" class="primary" disabled>Сохранить ROM</button>
+  <span id="status">Загрузите Warsong (USA) .gen — файл читается только локально в браузере.</span>
+</header>
+<nav id="tabs">
+  <button data-t="scen" class="on">Сценарии и карты</button>
+  <button data-t="cls">Классы</button>
+  <button data-t="chr">Персонажи</button>
+  <button data-t="itm">Предметы и местность</button>
+  <button data-t="calc">Калькулятор боя</button>
+</nav>
+<main>
+<div id="nodata" class="empty">ROM не загружен.</div>
+
+<section id="t-scen" class="tab on" hidden>
+  <div class="row">
+    <label>Сценарий <select id="scenSel"></select></label>
+    <label>Масштаб <select id="zoom"><option>1</option><option selected>2</option><option>3</option></select></label>
+    <label><input type="radio" name="mode" value="units" checked> Юниты</label>
+    <label><input type="radio" name="mode" value="paint"> Рисовать тайлы</label>
+    <label><input type="checkbox" id="showTerr"> Типы местности</label>
+    <label><input type="checkbox" id="showGrid"> Сетка</label>
+    <button id="pngBtn">Карта в PNG</button>
+  </div>
+  <div class="scen">
+    <div>
+      <div class="mapwrap"><canvas id="mapc"></canvas></div>
+      <div id="info"></div>
+    </div>
+    <div class="side">
+      <div id="paintPanel" hidden>
+        <h3>Палитра тайлов</h3>
+        <canvas id="pal"></canvas>
+        <div class="note" id="palInfo"></div>
+        <div class="note">ЛКМ — рисовать, ПКМ по карте — взять тайл (пипетка).</div>
+      </div>
+      <div id="unitPanel">
+        <h3>Юниты сценария</h3>
+        <div class="ulist" id="ulist"></div>
+        <div class="row">
+          <button id="addE">+ Враг</button><button id="addA">+ Союзник</button><button id="addR">+ Подкрепление</button><button id="addD">+ Слот героя</button><button id="delU">Удалить</button>
+        </div>
+        <div id="uform"></div>
+        <div class="note">Перетаскивайте мышью по карте. <span style="color:var(--red)">●</span> враги, <span style="color:var(--blue)">●</span> союзники/гости, <span style="color:#f0a030">●</span> подкрепления (появляются по событию), <span style="color:var(--green)">●</span> клетки расстановки героев игрока.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="t-cls" class="tab" hidden>
+  <div class="cls">
+    <select id="clist" size="30"></select>
+    <div id="cform"></div>
+  </div>
+</section>
+
+<section id="t-chr" class="tab" hidden>
+  <div class="note">Стартовый класс персонажа задаёт класс <b>вражеских</b> командиров во всех сценариях, где этот персонаж встречается. Опыт/уровень — только для героев 0–9. Значение класса 0 запрещено (это терминатор таблицы).</div>
+  <div id="chrTable"></div>
+</section>
+
+<section id="t-itm" class="tab" hidden>
+  <div class="calc">
+    <div class="box"><h3>Предметы</h3><div id="itemTable"></div>
+      <div class="note">Предмет 9 дополнительно даёт +5 к радиусу командования.</div></div>
+    <div class="box"><h3>Местность (шанс «отбить» удар, %)</h3><div id="terrTable"></div>
+      <div class="note">Названия типов — подписи редактора (в ROM их нет), можно переименовать. Летающие всегда получают 30%.</div></div>
+  </div>
+</section>
+
+<section id="t-calc" class="tab" hidden>
+  <div class="calc">
+    <div class="box" id="sideA"></div>
+    <div class="box" id="sideB"></div>
+  </div>
+  <div class="box"><h3>Результат</h3><div id="calcRes" class="res"></div></div>
+</section>
+</main>
+
+<script>
+'use strict';
+// ---------- ROM layout (Warsong USA) ----------
+const A={
+  classTbl:0x2c542,nClasses:91,classNames:0x2b80a,charNames:0x2b33a,nChars:77,
+  itemNames:0x2bdca,nItems:9,itemAT:0x2be5a,itemDF:0x2be6e,terrDef:0x24180,nTerr:15,
+  initClass:0x2abc6,initLvl:0x2ac62,nHeroes:10,
+  mapPtrs:0x23e96,nScen:20,scenTileset:0x23ee6,tsDesc:0x23f10,mapPal:0x23df4,resTbl:0x3ba00,
+  mapRegion:[0x241ae,0x2abc6],
+  enemyPtrs:0x31bf2,enemyCnt:0x31c42,enemyRegion:[0x31c6a,0x32a3e],
+  allyPtrs:0x32d86,allyCnt:0x32dd6,allyRegion:[0x32dfe,0x32fa2],
+  reinfPtrs:0x32a3e,reinfCnt:0x32a8e,nReinf:13,reinfRegion:[0x32ab6,0x32d86],
+  deployPtrs:0x312a2,deployCnt:0x3127a,deployRegion:[0x312f2,0x314d6],
+  eventLists:0x33198,
+  ext:0x80000
+};
+const TYPES=['Пехота','Стрелки','Кавалерия','Летающие','Водные','Нежить','Слизни','Монстры'];
+let TERR=['Мостовая','Луг','Равнина','Дорога','Лес','Высокие горы','Мелководье','Глубокая вода','Укрепление','Горы/стены','Пол замка','Мост','Пол','Завалы/лестница','Пустота'];
+const TCOL=['#b0a080','#6fb04a','#9ccf5a','#c8a060','#2e7d32','#9e9e9e','#4fa3e0','#1f4fa0','#a0522d','#5d4037','#d7ccc8','#ffb74d','#bcaaa4','#8d6e63','#000'];
+
+let rom=null,M=null,fileName='Warsong.gen';
+const u16=(b,a)=>(b[a]<<8)|b[a+1];
+const s16=(b,a)=>{const v=u16(b,a);return v>=0x8000?v-0x10000:v};
+const w16=(b,a,v)=>{v&=0xffff;b[a]=v>>8;b[a+1]=v&255};
+const u32=(b,a)=>((b[a]<<24)>>>0)+(b[a+1]<<16)+(b[a+2]<<8)+b[a+3];
+const w32=(b,a,v)=>{b[a]=(v>>>24)&255;b[a+1]=(v>>>16)&255;b[a+2]=(v>>>8)&255;b[a+3]=v&255};
+function rdStr(b,a,n){let s='';for(let i=0;i<n;i++){const c=b[a+i];if(c===0xff||c===0)break;s+=String.fromCharCode(c)}return s.replace(/\s+$/,'')}
+function wrStr(b,a,n,s){for(let i=0;i<n;i++){let c=i<s.length?s.charCodeAt(i):0x20;if(c<0x20||c>0x7e)c=0x3f;b[a+i]=c}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function setStatus(t){$('status').textContent=t}
+
+// ---------- graphics ----------
+function decodeRes(id){
+  const p=u32(rom,A.resTbl+4*id),t=u16(rom,p);
+  return t===1?decode1(p+2):decode2(p+2);
+}
+function decode1(p){
+  let n=rom[p];const d3=rom[p+1];p+=2;if(n===0)n=256;
+  if(d3===0)return rom.slice(p,p+n*32);
+  const total=n*64,out=[];let i=0,prev=0xff;
+  const get=()=>{const b=rom[p+(i>>1)];const v=(i&1)?(b&15):(b>>4);i++;return v};
+  while(out.length<total){const v=get();if(v===prev){const c=get();for(let k=0;k<=c;k++)out.push(prev)}else{out.push(v);prev=v}}
+  const r=new Uint8Array(n*32);for(let k=0;k<r.length;k++)r[k]=(out[2*k]<<4)|out[2*k+1];return r;
+}
+function decode2(p){
+  const flag=rom[p++];let lut=null;const d0=rom[p++];
+  if(flag&0x80){lut=rom.slice(p,p+16);p+=16}
+  const off=u16(rom,p);p+=2;const end=p+off;let r=end,m=p;
+  const d4=d0-1,d5=(d0===2?d0:d0^5)-1;const out=[];const buf=new Uint8Array(32);
+  while(m<end){
+    let bi=0;
+    for(let q=0;q<=d5;q++){const b=rom[m++];for(let bit=0;bit<8;bit++){if(b&(0x80>>bit)){for(let k=0;k<=d4;k++)buf[bi++]=rom[r++]}else{for(let k=0;k<=d4;k++)buf[bi++]=0}}}
+    for(let row=0;row<8;row++){const px=[];for(let x=0;x<8;x++){let v=0;for(const o of [0x18,8,0x10,0])v=(v<<1)|((buf[o+row]>>(7-x))&1);px.push(lut?lut[v]&15:v)}
+      for(let x=0;x<8;x+=2)out.push((px[x]<<4)|px[x+1])}
+  }
+  return new Uint8Array(out);
+}
+function palette(a){const c=[];for(let k=0;k<16;k++){const v=u16(rom,a+2*k);c.push([((v>>1)&7)*36,((v>>5)&7)*36,((v>>9)&7)*36])}return c}
+function tsDescAddr(tid){let a=A.tsDesc;for(let k=0;k<16;k++,a+=18)if(u16(rom,a)===tid)return a;return null}
+const tsCache={};
+function tileset(tid){
+  if(tsCache[tid])return tsCache[tid];
+  const d=tsDescAddr(tid);const g1=decodeRes(u16(rom,d+2)),g2=decodeRes(u16(rom,d+4));
+  const gfx=new Uint8Array(g1.length+g2.length);gfx.set(g1);gfx.set(g2,g1.length);
+  const pal=palette(A.mapPal);const cv=document.createElement('canvas');cv.width=50*16;cv.height=16;
+  const ctx=cv.getContext('2d');const img=ctx.createImageData(800,16);
+  for(let v=0;v<50;v++)for(let s=0;s<4;s++){const t=v*4+s,tx=v*16+(s&1)*8,ty=(s>>1)*8;
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){const byte=gfx[t*32+y*4+(x>>1)];const ci=(x&1)?byte&15:byte>>4;const c=pal[ci];
+      const o=((ty+y)*800+tx+x)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}}
+  ctx.putImageData(img,0,0);
+  const terr=[];const tp=u32(rom,d+10);for(let v=0;v<50;v++)terr.push(rom[tp+v]);
+  return tsCache[tid]={canvas:cv,terr};
+}
+
+// ---------- parse ----------
+function parse(){
+  M={classes:[],classNames:[],charNames:[],itemNames:[],itemAT:[],itemDF:[],terrDef:[],initClass:[],initLvl:[],maps:[],enemies:[],allies:[],deploy:[],ts:[]};
+  for(let c=0;c<A.nClasses;c++){M.classes.push(rom.slice(A.classTbl+128*c,A.classTbl+128*c+128));M.classNames.push(rdStr(rom,A.classNames+16*c,15))}
+  for(let i=0;i<A.nChars;i++){M.charNames.push(rdStr(rom,A.charNames+16*i,15));M.initClass.push(u16(rom,A.initClass+2*i))}
+  for(let i=0;i<A.nHeroes;i++)M.initLvl.push([u16(rom,A.initLvl+4*i),u16(rom,A.initLvl+4*i+2)]);
+  for(let i=0;i<A.nItems;i++)M.itemNames.push(rdStr(rom,A.itemNames+16*i,8));
+  for(let i=0;i<=A.nItems;i++){M.itemAT.push(s16(rom,A.itemAT+2*i));M.itemDF.push(s16(rom,A.itemDF+2*i))}
+  for(let t=0;t<A.nTerr;t++)M.terrDef.push(s16(rom,A.terrDef+2*t));
+  for(let s=0;s<A.nScen;s++){
+    let p=u32(rom,A.mapPtrs+4*s);const o=u16(rom,p),W=u16(rom,p+2),H=u16(rom,p+4);p+=6;
+    const seq=[];while(seq.length<W*H){const b=rom[p++];if(b===0xfe){const n=rom[p],v=rom[p+1];p+=2;for(let k=0;k<n;k++)seq.push(v)}else seq.push(b)}
+    const g=new Uint8Array(W*H);for(let i=0;i<W*H;i++){if(o===1)g[i]=seq[i];else{const x=Math.floor(i/H),y=i%H;g[y*W+x]=seq[i]}}
+    // keep original bytes (incl. alignment padding up to the next map) so unchanged maps round-trip exactly
+    const start=u32(rom,A.mapPtrs+4*s);let end=p+(p&1);
+    const nx=Math.min(A.mapRegion[1],...[...Array(A.nScen).keys()].map(k=>u32(rom,A.mapPtrs+4*k)).filter(q=>q>start));
+    if(nx>=p&&nx-p<16)end=nx;
+    M.maps.push({o,W,H,g,orig:Array.from(rom.slice(start,end)),origG:g.slice()});M.ts.push(u16(rom,A.scenTileset+2*s));
+    M.enemies.push(readRecs(u32(rom,A.enemyPtrs+4*s),u16(rom,A.enemyCnt+2*s),'e'));
+    M.allies.push(readRecs(u32(rom,A.allyPtrs+4*s),u16(rom,A.allyCnt+2*s),'a'));
+    const dp=u32(rom,A.deployPtrs+4*s),dn=u16(rom,A.deployCnt+2*s),d=[];
+    for(let k=0;k<dn;k++)d.push({side:'d',w:[0,0,0,0,u16(rom,dp+4*k),u16(rom,dp+4*k+2)]});
+    M.deploy.push(d);
+  }
+  M.reinf=[];for(let g=0;g<A.nReinf;g++)M.reinf.push(readRecs(u32(rom,A.reinfPtrs+4*g),u16(rom,A.reinfCnt+2*g),'r'));
+  M.reinf.forEach((l,g)=>l.forEach(u=>u.g=g));
+  // event lists: (condition, action) pairs per scenario; actions that set $E8AA call reinforcement group
+  M.events=[];M.turns={};
+  for(let s=0;s<A.nScen;s++){
+    const ev=[];let p=u32(rom,A.eventLists+4*s);
+    for(let n=0;n<64&&u32(rom,p)!==0xffffffff;n++,p+=8){
+      const c=u32(rom,p),a=u32(rom,p+4);let g=-1;
+      for(let q=a;q<a+0x40;q+=2){if(u16(rom,q)===0x31fc&&u16(rom,q+4)===0xe8aa){g=u16(rom,q+2);break}if(u16(rom,q)===0x4e75)break}
+      if(g<0||g>=A.nReinf)continue;
+      let ta=null;for(let q=c;q<c+0x100;q+=2){if(u16(rom,q)===0x0c78&&u16(rom,q+4)===0xaeb2){ta=q+2;break}if(u16(rom,q)===0x4e75)break}
+      if(ta)M.turns[ta]=u16(rom,ta);
+      ev.push({g,cond:c,turnAddr:ta});
+    }
+    M.events.push(ev);
+  }
+  M.orig=snapUnits();
+}
+function snapUnits(){const j=x=>JSON.stringify(x.map(l=>l.map(u=>u.w)));return {e:j(M.enemies),a:j(M.allies),r:j(M.reinf),d:j(M.deploy)}}
+function readRecs(p,n,side){const r=[];for(let k=0;k<n;k++){const w=[];for(let j=0;j<15;j++)w.push(u16(rom,p+30*k+2*j));r.push({side,w})}return r}
+
+// ---------- build / save ----------
+function encMap(m){
+  if(m.orig&&m.g.every((v,i)=>v===m.origG[i]))return m.orig;
+  const n=m.W*m.H,seq=new Array(n);
+  for(let i=0;i<n;i++){if(m.o===1)seq[i]=m.g[i];else{const x=Math.floor(i/m.H),y=i%m.H;seq[i]=m.g[y*m.W+x]}}
+  const out=[m.o>>8,m.o&255,m.W>>8,m.W&255,m.H>>8,m.H&255];
+  for(let i=0;i<n;){const v=seq[i];let run=1;while(i+run<n&&seq[i+run]===v&&run<255)run++;
+    if(run>=4||v===0xfe){out.push(0xfe,run,v)}else for(let k=0;k<run;k++)out.push(v);i+=run}
+  if(out.length&1)out.push(0xff);
+  return out;
+}
+function build(){
+  let out=new Uint8Array(rom);let ext=A.ext;const notes=[];
+  const blobs=M.maps.map(encMap);const total=blobs.reduce((s,b)=>s+b.length,0);
+  const inRegion=total<=A.mapRegion[1]-A.mapRegion[0];
+  const recBytes=l=>l.reduce((s,x)=>s+x.length*30,0);
+  const now=snapUnits(),dirty=k=>now[k]!==M.orig[k];
+  const depBytes=M.deploy.reduce((s,l)=>s+l.length*4,0);
+  const needExt=!inRegion||(dirty('e')&&recBytes(M.enemies)>A.enemyRegion[1]-A.enemyRegion[0])||(dirty('a')&&recBytes(M.allies)>A.allyRegion[1]-A.allyRegion[0])
+    ||(dirty('r')&&recBytes(M.reinf)>A.reinfRegion[1]-A.reinfRegion[0])||(dirty('d')&&depBytes>A.deployRegion[1]-A.deployRegion[0]);
+  if(needExt&&out.length<0x100000){const n=new Uint8Array(0x100000).fill(0xff);n.set(out.subarray(0,0x80000));out=n;notes.push('ROM расширен до 1 МБ')}
+  const grow=need=>{const a=ext;ext+=need;ext+=ext&1;if(ext>out.length)throw new Error('Не хватает места даже в 1 МБ');return a};
+  // classes & names
+  M.classes.forEach((c,i)=>out.set(c,A.classTbl+128*i));
+  M.classNames.forEach((s,i)=>wrStr(out,A.classNames+16*i,15,s));
+  M.charNames.forEach((s,i)=>wrStr(out,A.charNames+16*i,15,s));
+  M.initClass.forEach((v,i)=>w16(out,A.initClass+2*i,v));
+  M.initLvl.forEach((p,i)=>{w16(out,A.initLvl+4*i,p[0]);w16(out,A.initLvl+4*i+2,p[1])});
+  M.itemNames.forEach((s,i)=>wrStr(out,A.itemNames+16*i,8,s));
+  M.itemAT.forEach((v,i)=>w16(out,A.itemAT+2*i,v));M.itemDF.forEach((v,i)=>w16(out,A.itemDF+2*i,v));
+  M.terrDef.forEach((v,i)=>w16(out,A.terrDef+2*i,v));
+  // maps
+  let p=A.mapRegion[0];
+  blobs.forEach((b,s)=>{const a=inRegion?p:grow(b.length);out.set(b,a);w32(out,A.mapPtrs+4*s,a);if(inRegion)p+=b.length});
+  if(!inRegion)notes.push('карты перенесены в расширенную область');
+  // unit tables
+  if(dirty('e'))packRecs(out,M.enemies,A.enemyPtrs,A.enemyCnt,A.enemyRegion,grow,notes,'враги');
+  if(dirty('a'))packRecs(out,M.allies,A.allyPtrs,A.allyCnt,A.allyRegion,grow,notes,'союзники');
+  if(dirty('r'))packRecs(out,M.reinf,A.reinfPtrs,A.reinfCnt,A.reinfRegion,grow,notes,'подкрепления');
+  if(dirty('d')){
+    const fit=depBytes<=A.deployRegion[1]-A.deployRegion[0];let p=A.deployRegion[0];
+    M.deploy.forEach((l,s)=>{const a=fit?p:(l.length?grow(l.length*4):A.deployRegion[0]);if(fit)p+=l.length*4;
+      l.forEach((u,k)=>{w16(out,a+4*k,u.w[4]);w16(out,a+4*k+2,u.w[5])});w32(out,A.deployPtrs+4*s,a);w16(out,A.deployCnt+2*s,l.length)});
+    if(!fit)notes.push('слоты расстановки перенесены в расширенную область');
+  }
+  for(const a in M.turns)w16(out,+a,M.turns[a]);
+  if(out.length>0x80000)w32(out,0x1a4,out.length-1);
+  let sum=0;for(let a=0x200;a<out.length;a+=2)sum=(sum+u16(out,a))&0xffff;w16(out,0x18e,sum);
+  return {out,notes};
+}
+function packRecs(out,list,ptrs,cnts,region,grow,notes,label){
+  const total=list.reduce((s,l)=>s+l.length*30,0);const fit=total<=region[1]-region[0];let p=region[0];
+  list.forEach((recs,s)=>{const size=recs.length*30;let a;
+    if(fit){a=p;p+=size}else a=size?grow(size):region[0];
+    recs.forEach((r,k)=>r.w.forEach((v,j)=>w16(out,a+30*k+2*j,v)));
+    w32(out,ptrs+4*s,a);w16(out,cnts+2*s,recs.length)});
+  if(!fit)notes.push(label+' перенесены в расширенную область');
+}
+$('save').onclick=()=>{
+  try{const {out,notes}=build();const blob=new Blob([out],{type:'application/octet-stream'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName.replace(/(\.\w+)?$/,' [edit].gen');a.click();
+    setStatus('Сохранено. Контрольная сумма пересчитана'+(notes.length?'; '+notes.join('; '):'')+'.')}
+  catch(e){setStatus('Ошибка: '+e.message)}
+};
+
+// ---------- load ----------
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;fileName=f.name;
+  rom=new Uint8Array(await f.arrayBuffer());
+  const title=rdStr(rom,0x150,16);
+  if(rom.length<0x80000||!/WARSONG/.test(title)){setStatus('Это не похоже на Warsong (USA): заголовок «'+title+'»');return}
+  for(const k in tsCache)delete tsCache[k];
+  parse();$('save').disabled=false;$('nodata').hidden=true;document.querySelectorAll('.tab').forEach(t=>t.hidden=false);
+  setStatus('Загружено: '+f.name+' ('+(rom.length>>10)+' КБ)');
+  initScen();initClasses();renderChars();renderItems();initCalc();
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.t));
+  if(b.dataset.t==='calc')calc();if(b.dataset.t==='chr')renderChars();
+});
+
+// ---------- helpers for selects ----------
+const classOpts=(sel,extra)=>(extra||'')+M.classNames.map((n,i)=>`<option value="${i}"${i===sel?' selected':''}>${i}: ${esc(n||'—')}</option>`).join('');
+const charOpts=sel=>M.charNames.map((n,i)=>`<option value="${i}"${i===sel?' selected':''}>${i}: ${esc(n)}</option>`).join('');
+const itemOpts=sel=>`<option value="0"${sel===0?' selected':''}>— нет</option>`+M.itemNames.map((n,i)=>`<option value="${i+1}"${i+1===sel?' selected':''}>${i+1}: ${esc(n)}</option>`).join('');
+const cw=(c,o)=>s16(M.classes[c],o);
+
+// ---------- scenario tab ----------
+let S=0,selU=null,curTile=13,drag=null,painting=false;
+function initScen(){
+  $('scenSel').innerHTML=M.maps.map((m,i)=>`<option value="${i}">${i+1} (${m.W}×${m.H})</option>`).join('');
+  $('scenSel').onchange=()=>{S=+$('scenSel').value;selU=null;drawAll()};
+  ['zoom','showTerr','showGrid'].forEach(id=>$(id).onchange=drawMap);
+  document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{const paint=mode()==='paint';$('paintPanel').hidden=!paint;$('unitPanel').hidden=paint;drawPal()});
+  $('addE').onclick=()=>addUnit('e');$('addA').onclick=()=>addUnit('a');$('addR').onclick=()=>addUnit('r');$('addD').onclick=()=>addUnit('d');$('delU').onclick=delUnit;
+  $('pngBtn').onclick=()=>{const a=document.createElement('a');a.href=$('mapc').toDataURL();a.download='scenario'+(S+1)+'.png';a.click()};
+  const c=$('mapc');
+  c.onmousedown=mapDown;c.onmousemove=mapMove;window.addEventListener('mouseup',()=>{if(drag){drag=null;renderUnits()}painting=false});
+  c.oncontextmenu=e=>{e.preventDefault();const t=cell(e);if(t&&mode()==='paint'){curTile=M.maps[S].g[t.y*M.maps[S].W+t.x]&0x7f;drawPal()}};
+  $('pal').onclick=e=>{const r=$('pal').getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/34),y=Math.floor((e.clientY-r.top)/34);const v=y*10+x;if(v>=0&&v<50){curTile=v;drawPal()}};
+  drawAll();
+}
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+const scenGroups=s=>[...new Set(M.events[s].map(e=>e.g))];
+const listOf=u=>u.side==='e'?M.enemies[S]:u.side==='a'?M.allies[S]:u.side==='d'?M.deploy[S]:M.reinf[u.g];
+const allUnits=()=>[...M.enemies[S],...M.allies[S],...scenGroups(S).flatMap(g=>M.reinf[g]),...M.deploy[S]];
+const SIDE_COL={e:'#e2574c',a:'#4c8ee2',r:'#f0a030',d:'#5cbf6a'};
+function cell(e){const z=+$('zoom').value*16,r=$('mapc').getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/z),y=Math.floor((e.clientY-r.top)/z);const m=M.maps[S];return x>=0&&y>=0&&x<m.W&&y<m.H?{x,y}:null}
+function unitAt(x,y){return allUnits().find(u=>u.w[4]===x&&u.w[5]===y)}
+function mapDown(e){
+  if(e.button!==0)return;const t=cell(e);if(!t)return;
+  if(mode()==='paint'){painting=true;paint(t);return}
+  const u=unitAt(t.x,t.y);selU=u||null;if(u)drag=u;drawMap();renderUnits();
+}
+function mapMove(e){
+  const t=cell(e);if(!t){$('info').textContent='';return}
+  if(painting){paint(t);}
+  if(drag&&(drag.w[4]!==t.x||drag.w[5]!==t.y)&&!unitAt(t.x,t.y)){drag.w[4]=t.x;drag.w[5]=t.y;drawMap()}
+  const m=M.maps[S],v=m.g[t.y*m.W+t.x]&0x7f,tr=tileset(M.ts[S]).terr[v],u=unitAt(t.x,t.y);
+  $('info').textContent=`x=${t.x} y=${t.y} · тайл ${v} · ${TERR[tr]} (${M.terrDef[tr]}%)`+(u?` · ${unitLabel(u)}`:'');
+}
+function paint(t){const m=M.maps[S],i=t.y*m.W+t.x;if((m.g[i]&0x7f)!==curTile){m.g[i]=(m.g[i]&0x80)|curTile;drawMap()}}
+// enemy commanders take their class from the character table; player-side units (char<15) use the record
+// for reinforcements the game decides the side of the whole group by its FIRST record ($1447A)
+function classFromChar(u){return u.side==='e'||(u.side==='r'&&M.reinf[u.g][0].w[0]>=15)}
+function unitClass(u){return classFromChar(u)?M.initClass[u.w[0]]:u.w[1]}
+function unitClassName(u){if(u.side==='d')return 'слот расстановки';const c=unitClass(u);return M.classNames[c]||('#'+c)}
+function unitLabel(u){if(u.side==='d')return 'Слот героя '+(M.deploy[S].indexOf(u)+1);return M.charNames[u.w[0]]+' — '+unitClassName(u)+(u.w[6]?' +'+u.w[6]+'×'+(M.classNames[u.w[7]]||'?'):'')}
+function groupTurns(g){return M.events[S].filter(e=>e.g===g).map(e=>e.turnAddr?'ход '+M.turns[e.turnAddr]:'особое условие')}
+function drawAll(){drawMap();renderUnits();drawPal()}
+function drawMap(){
+  const m=M.maps[S],z=+$('zoom').value,T=16*z,ts=tileset(M.ts[S]),c=$('mapc');
+  c.width=m.W*T;c.height=m.H*T;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+  const terr=$('showTerr').checked;
+  for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++){const v=m.g[y*m.W+x]&0x7f;ctx.drawImage(ts.canvas,v*16,0,16,16,x*T,y*T,T,T);
+    if(terr){const t=ts.terr[v];ctx.globalAlpha=.55;ctx.fillStyle=TCOL[t]||'#f0f';ctx.fillRect(x*T,y*T,T,T);ctx.globalAlpha=1;if(z>1){ctx.fillStyle='#000';ctx.font=(9*z/2+4)+'px sans-serif';ctx.fillText(t,x*T+3,y*T+T-4)}}}
+  if($('showGrid').checked){ctx.strokeStyle='rgba(0,0,0,.35)';ctx.beginPath();for(let x=0;x<=m.W;x++){ctx.moveTo(x*T+.5,0);ctx.lineTo(x*T+.5,m.H*T)}for(let y=0;y<=m.H;y++){ctx.moveTo(0,y*T+.5);ctx.lineTo(m.W*T,y*T+.5)}ctx.stroke()}
+  for(const u of allUnits()){
+    const x=u.w[4]*T,y=u.w[5]*T,col=SIDE_COL[u.side];
+    ctx.fillStyle=col;ctx.globalAlpha=u.side==='d'?.6:.85;ctx.fillRect(x+1,y+1,T-2,T-2);ctx.globalAlpha=1;
+    ctx.setLineDash(u.side==='r'?[3,2]:[]);
+    ctx.lineWidth=u===selU?3:1.5;ctx.strokeStyle=u===selU?'#ffd54f':'#fff';ctx.strokeRect(x+1,y+1,T-2,T-2);ctx.setLineDash([]);
+    ctx.fillStyle='#fff';ctx.font='bold '+(7+3*z)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    const lbl=u.side==='d'?String(M.deploy[S].indexOf(u)+1):(M.charNames[u.w[0]]||'?')[0]+(u.w[6]?u.w[6]:'');
+    ctx.fillText(lbl,x+T/2,y+T/2+1);ctx.textAlign='start';ctx.textBaseline='alphabetic';
+  }
+}
+function drawPal(){
+  const ts=tileset(M.ts[S]),c=$('pal');c.width=340;c.height=170;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#111';ctx.fillRect(0,0,340,170);
+  for(let v=0;v<50;v++){const x=(v%10)*34+1,y=Math.floor(v/10)*34+1;ctx.drawImage(ts.canvas,v*16,0,16,16,x,y,32,32);if(v===curTile){ctx.strokeStyle='#ffd54f';ctx.lineWidth=2;ctx.strokeRect(x,y,32,32)}}
+  const t=ts.terr[curTile];$('palInfo').textContent=`Выбран тайл ${curTile}: ${TERR[t]} · отбивает ${M.terrDef[t]}% (набор тайлов ${M.ts[S]})`;
+}
+function renderUnits(){
+  const list=allUnits();let last='';
+  const head={e:'Враги',a:'Союзники / гости',r:'Подкрепления',d:'Расстановка героев игрока'};
+  $('ulist').innerHTML=list.map((u,i)=>{let h='';const key=u.side+(u.side==='r'?u.g:'');
+    if(key!==last){last=key;h=`<div class="hd">${u.side==='r'?`${head.r}: группа ${u.g} (${groupTurns(u.g).join(', ')})`:head[u.side]}</div>`}
+    return h+`<button data-i="${i}" class="${u.side}${u===selU?' sel':''}">${esc(unitLabel(u))}</button>`}).join('')||'<div class="note">Нет юнитов</div>';
+  $('ulist').querySelectorAll('button').forEach(b=>b.onclick=()=>{selU=list[+b.dataset.i];drawMap();renderUnits()});
+  $('addE').disabled=M.enemies[S].length>=8;$('addR').disabled=!scenGroups(S).length;$('delU').disabled=!selU;
+  const f=$('uform');if(!selU){f.innerHTML='';return}
+  const u=selU,w=u.w,isE=classFromChar(u);
+  if(u.side==='d'){
+    f.innerHTML=`<h3>${esc(unitLabel(u))}</h3><div class="form">
+      <label>X / Y</label><span><input type="number" min="0" max="${M.maps[S].W-1}" data-k="4" value="${w[4]}"> <input type="number" min="0" max="${M.maps[S].H-1}" data-k="5" value="${w[5]}"></span></div>
+      <div class="note">Клетки, на которые игрок ставит своих героев перед боем. Число слотов ограничивает число героев в бою.</div>`;
+    f.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{w[+el.dataset.k]=+el.value&0xffff;drawMap();renderUnits()});
+    return;
+  }
+  const evs=u.side==='r'?M.events[S].filter(e=>e.g===u.g):[];
+  const title={e:'Вражеский командир',a:'Союзник / гость',r:'Подкрепление, группа '+u.g}[u.side];
+  f.innerHTML=`<h3>${title}</h3>
+    ${evs.map(e=>e.turnAddr?`<div class="row"><label>Появляется на ходу <input type="number" min="1" max="99" data-turn="${e.turnAddr}" value="${M.turns[e.turnAddr]}"></label></div>`:`<div class="note">Появляется по особому условию сценария (код @${e.cond.toString(16)}).</div>`).join('')}
+    ${u.side==='r'&&M.events.filter(l=>l.some(e=>e.g===u.g)).length>1?'<div class="note warn">Эта группа используется в нескольких сценариях.</div>':''}
+    <div class="form">
+    <label>Персонаж</label><select data-k="0">${charOpts(w[0])}</select>
+    <label>Класс</label><select data-k="${isE?'ic':1}">${classOpts(unitClass(u))}</select>
+    <label>Уровень (0–9)</label><input type="number" min="0" max="9" data-k="2" value="${w[2]}">
+    <label>Предмет</label><select data-k="3">${itemOpts(w[3])}</select>
+    <label>X / Y</label><span><input type="number" min="0" max="${M.maps[S].W-1}" data-k="4" value="${w[4]}"> <input type="number" min="0" max="${M.maps[S].H-1}" data-k="5" value="${w[5]}"></span>
+    <label>Наёмников</label><input type="number" min="0" max="10" data-k="6" value="${w[6]}">
+    <label>Класс наёмников</label><select data-k="7">${classOpts(w[7])}</select>
+    <label title="Назначение полей 8–14 пока не выяснено">Слова 8–14</label><input data-k="raw" value="${w.slice(8).join(' ')}">
+  </div>${isE?'<div class="note warn">Класс врага в игре берётся из таблицы персонажей (общей для всех сценариев) — изменение затронет этого персонажа везде.</div>':''}
+  ${w[6]>8?'<div class="note warn">Больше 8 наёмников — не проверено в игре.</div>':''}`;
+  f.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{
+    const k=el.dataset.k;
+    if(k==='raw'){const v=el.value.trim().split(/[\s,]+/).map(Number);for(let j=0;j<7;j++)if(Number.isFinite(v[j]))w[8+j]=v[j]&0xffff}
+    else if(k==='ic'){const c=+el.value;if(c===0){alert('Класс 0 недопустим');return}M.initClass[w[0]]=c;w[1]=c}
+    else{w[+k]=(+el.value)&0xffff;if(isE&&+k===0)w[1]=M.initClass[w[0]]}
+    drawMap();renderUnits();
+  });
+  f.querySelectorAll('[data-turn]').forEach(el=>el.onchange=()=>{M.turns[+el.dataset.turn]=Math.max(1,+el.value)&0xffff;renderUnits()});
+}
+function addUnit(side){
+  const m=M.maps[S];let list,g;
+  if(side==='r'){g=scenGroups(S)[0];list=M.reinf[g]}else list=side==='e'?M.enemies[S]:side==='a'?M.allies[S]:M.deploy[S];
+  const tpl=side==='d'?[0,0,0,0,0,0]:list[0]?list[0].w.slice():(side==='a'?[13,8,1,0,0,0,4,65,65,65,65,65,65,65,65]:[74,61,1,0,0,0,4,89,89,89,89,89,89,89,89]);
+  let x=Math.floor(m.W/2),y=Math.floor(m.H/2);while(unitAt(x,y))x=(x+1)%m.W;tpl[4]=x;tpl[5]=y;
+  const u={side,w:tpl};if(side==='r')u.g=g;list.push(u);selU=u;drawMap();renderUnits();
+}
+function delUnit(){if(!selU)return;const list=listOf(selU);list.splice(list.indexOf(selU),1);selU=null;drawMap();renderUnits()}
+
+// ---------- classes tab ----------
+const CF_MAIN=[[0x02,'Солдат (HP)'],[0x04,'MP'],[0x06,'Атака AT'],[0x08,'Защита DF'],[0x0a,'Ход MV'],[0x70,'Радиус командования'],[0x78,'Бонус командира AT'],[0x7a,'Бонус командира DF'],[0x62,'Цена найма'],[0x66,'Опыт за уничтожение'],[0x7c,'Порог опыта (×8)']];
+const CF_UNK=[[0x72,'0x72 (?)'],[0x74,'0x74 (?)'],[0x76,'0x76 флаги поля боя'],[0x7e,'0x7E (?)']];
+let CI=1;
+function initClasses(){
+  $('clist').innerHTML=M.classNames.map((n,i)=>`<option value="${i}">${i}: ${esc(n||'—')}</option>`).join('');
+  $('clist').value=CI;$('clist').onchange=()=>{CI=+$('clist').value;renderClass()};renderClass();
+}
+function numIn(o,label){return `<label>${label}<input type="number" data-o="${o}" value="${cw(CI,o)}"></label>`}
+function renderClass(){
+  const c=M.classes[CI];
+  $('cform').innerHTML=`
+  <div class="box"><h3>Класс ${CI}</h3><div class="grid2">
+    <label>Название<input data-name maxlength="15" value="${esc(M.classNames[CI])}" style="width:150px"></label>
+    <label>Тип войск<select data-type>${TYPES.map((t,i)=>`<option value="${i}"${i===u16(c,0)?' selected':''}>${i}: ${t}</option>`).join('')}</select></label>
+    ${CF_MAIN.map(([o,l])=>numIn(o,l)).join('')}
+  </div></div>
+  <div class="box"><h3>Бонус против типа противника</h3>
+    <table><tr><th>Тип врага</th>${TYPES.slice(0,7).map(t=>`<th>${t}</th>`).join('')}</tr>
+    <tr><td>AT +</td>${TYPES.slice(0,7).map((t,i)=>`<td><input type="number" data-o="${0xc+4*i}" value="${cw(CI,0xc+4*i)}" style="width:56px"></td>`).join('')}</tr>
+    <tr><td>DF +</td>${TYPES.slice(0,7).map((t,i)=>`<td><input type="number" data-o="${0xe+4*i}" value="${cw(CI,0xe+4*i)}" style="width:56px"></td>`).join('')}</tr></table>
+    <div class="note">Против типа 7 «Монстры» игра читает стоимость хода по местности 0 и 1 (ошибка таблицы в оригинале).</div></div>
+  <div class="box"><h3>Местность</h3>
+    <table><tr><th></th>${TERR.map((t,i)=>`<th title="${esc(t)}">${i}</th>`).join('')}</tr>
+    <tr><td>Стоимость хода (−1 = нельзя)</td>${TERR.map((t,i)=>`<td><input type="number" data-o="${0x28+2*i}" value="${cw(CI,0x28+2*i)}" style="width:50px"></td>`).join('')}</tr>
+    <tr><td>Доп. % отбить удар</td>${TERR.map((t,i)=>`<td><input type="number" data-o="${0x46+2*i}" value="${cw(CI,0x46+2*i)}" style="width:50px"></td>`).join('')}</tr></table>
+    <div class="note">${TERR.map((t,i)=>i+': '+esc(t)).join(' · ')}</div></div>
+  <div class="box"><h3>Заклинания и прочее</h3><div class="grid2">
+    ${[0,1,2,3].map(k=>numIn(0x68+2*k,'Список 0x68 №'+(k+1)+' (−1 = конец)')).join('')}
+    ${CF_UNK.map(([o,l])=>numIn(o,l)).join('')}
+  </div></div>`;
+  const f=$('cform');
+  f.querySelectorAll('[data-o]').forEach(el=>el.onchange=()=>{w16(c,+el.dataset.o,+el.value)});
+  f.querySelector('[data-type]').onchange=e=>w16(c,0,+e.target.value);
+  f.querySelector('[data-name]').onchange=e=>{M.classNames[CI]=e.target.value.slice(0,15);$('clist').options[CI].text=CI+': '+M.classNames[CI]};
+}
+
+// ---------- characters tab ----------
+function renderChars(){
+  if(!M)return;
+  $('chrTable').innerHTML=`<table><tr><th>#</th><th>Имя</th><th>Стартовый класс</th><th>Опыт</th><th>Уровень</th></tr>`+
+  M.charNames.map((n,i)=>`<tr><td>${i}</td><td><input data-n="${i}" maxlength="15" value="${esc(n)}"></td>
+    <td><select data-c="${i}">${classOpts(M.initClass[i],`<option value="65535"${M.initClass[i]===65535?' selected':''}>— (ещё не в отряде)</option>`)}</select></td>
+    ${i<A.nHeroes?`<td><input type="number" data-x="${i}" value="${M.initLvl[i][0]}"></td><td><input type="number" data-l="${i}" min="0" max="9" value="${M.initLvl[i][1]}"></td>`:'<td></td><td></td>'}</tr>`).join('')+'</table>';
+  const t=$('chrTable');
+  t.querySelectorAll('[data-n]').forEach(el=>el.onchange=()=>M.charNames[+el.dataset.n]=el.value.slice(0,15));
+  t.querySelectorAll('[data-c]').forEach(el=>el.onchange=()=>{const v=+el.value;if(v===0){alert('Класс 0 недопустим');el.value=M.initClass[+el.dataset.c];return}M.initClass[+el.dataset.c]=v;M.enemies.forEach(l=>l.forEach(u=>{if(u.w[0]===+el.dataset.c)u.w[1]=v}))});
+  t.querySelectorAll('[data-x]').forEach(el=>el.onchange=()=>M.initLvl[+el.dataset.x][0]=+el.value);
+  t.querySelectorAll('[data-l]').forEach(el=>el.onchange=()=>M.initLvl[+el.dataset.l][1]=+el.value);
+}
+
+// ---------- items & terrain ----------
+function renderItems(){
+  $('itemTable').innerHTML='<table><tr><th>#</th><th>Название</th><th>AT</th><th>DF</th></tr>'+
+    M.itemNames.map((n,i)=>`<tr><td>${i+1}</td><td><input data-in="${i}" maxlength="8" value="${esc(n)}"></td><td><input type="number" data-ia="${i+1}" value="${M.itemAT[i+1]}"></td><td><input type="number" data-id="${i+1}" value="${M.itemDF[i+1]}"></td></tr>`).join('')+'</table>';
+  $('terrTable').innerHTML='<table><tr><th>#</th><th>Название</th><th>%</th></tr>'+
+    TERR.map((n,i)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;background:${TCOL[i]}"></span> ${i}</td><td><input data-tn="${i}" value="${esc(n)}"></td><td><input type="number" data-td="${i}" value="${M.terrDef[i]}"></td></tr>`).join('')+'</table>';
+  document.querySelectorAll('[data-in]').forEach(el=>el.onchange=()=>M.itemNames[+el.dataset.in]=el.value.slice(0,8));
+  document.querySelectorAll('[data-ia]').forEach(el=>el.onchange=()=>M.itemAT[+el.dataset.ia]=+el.value);
+  document.querySelectorAll('[data-id]').forEach(el=>el.onchange=()=>M.itemDF[+el.dataset.id]=+el.value);
+  document.querySelectorAll('[data-tn]').forEach(el=>el.onchange=()=>{TERR[+el.dataset.tn]=el.value});
+  document.querySelectorAll('[data-td]').forEach(el=>el.onchange=()=>M.terrDef[+el.dataset.td]=+el.value);
+}
+
+// ---------- combat calculator ----------
+const CS={A:{cls:1,n:10,lvl:0,item:0,terr:2,cmd:0,cmdCls:4},B:{cls:65,n:10,lvl:0,item:0,terr:2,cmd:0,cmdCls:4}};
+function initCalc(){['A','B'].forEach(renderSide);calc()}
+function renderSide(k){
+  const s=CS[k];
+  $('side'+k).innerHTML=`<h3>${k==='A'?'Отряд A':'Отряд B'}</h3><div class="form">
+    <label>Класс</label><select data-f="cls">${classOpts(s.cls)}</select>
+    <label>Солдат (HP)</label><input type="number" min="1" max="10" data-f="n" value="${s.n}">
+    <label>Уровень командира (0–9)</label><input type="number" min="0" max="9" data-f="lvl" value="${s.lvl}">
+    <label>Предмет</label><select data-f="item">${itemOpts(s.item)}</select>
+    <label>Стоит на местности</label><select data-f="terr">${TERR.map((t,i)=>`<option value="${i}"${i===s.terr?' selected':''}>${i}: ${esc(t)}</option>`).join('')}</select>
+    <label>В радиусе командира</label><input type="checkbox" data-f="cmd" ${s.cmd?'checked':''}>
+    <label>Класс командира</label><select data-f="cmdCls">${classOpts(s.cmdCls)}</select>
+  </div>`;
+  $('side'+k).querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{s[el.dataset.f]=el.type==='checkbox'?(el.checked?1:0):+el.value;calc()});
+}
+function stats(me,op){
+  const tOp=u16(M.classes[op.cls],0),tMe=u16(M.classes[me.cls],0);
+  const mOff=0xc+4*tOp;
+  const at=cw(me.cls,6)+M.itemAT[me.item]+(me.cmd?cw(me.cmdCls,0x78):0)+cw(me.cls,mOff);
+  const df=cw(me.cls,8)+M.itemDF[me.item]+(me.cmd?cw(me.cmdCls,0x7a):0)+cw(me.cls,mOff+2);
+  const ev=tMe===3?30:M.terrDef[me.terr]+cw(me.cls,0x46+2*me.terr);
+  return {at,df,ev};
+}
+function pHit(att,def,L){
+  const base=50+3*L,span=100-base;let ok=0;
+  if(span<=0)return {p:0,pc:0,base,span};
+  for(let k=0;k<span;k++){const f=base+10+k;if(Math.floor(((att.at&0xffff)*f)/100)>=def.df)ok++}
+  const pc=ok/span;const ev=Math.max(0,Math.min(100,def.ev))/100;
+  return {p:(1-ev)*(1/36+(35/36)*(35/36)*pc),pc,base,span};
+}
+function binom(n,p){const r=[];for(let k=0;k<=n;k++){let c=1;for(let j=0;j<k;j++)c=c*(n-j)/(j+1);r.push(c*Math.pow(p,k)*Math.pow(1-p,n-k))}return r}
+function calc(){
+  if(!M)return;const a=CS.A,b=CS.B;const sa=stats(a,b),sb=stats(b,a);
+  const ab=pHit(sa,sb,a.lvl),ba=pHit(sb,sa,b.lvl);
+  const lb=binom(a.n,ab.p),la=binom(b.n,ba.p);
+  const bars=(d,col)=>d.map((p,k)=>`<div>${k}: <span class="bar" style="width:${Math.round(p*260)}px;background:${col}"></span> ${(p*100).toFixed(1)}%</div>`).join('');
+  $('calcRes').innerHTML=`
+  <p>A: AT <b>${sa.at}</b>, DF <b>${sa.df}</b>, отбивает <b>${sa.ev}%</b> &nbsp;|&nbsp; B: AT <b>${sb.at}</b>, DF <b>${sb.df}</b>, отбивает <b>${sb.ev}%</b></p>
+  <p>Множитель атаки A: ${ab.base+10}…${ab.base+ab.span+9}% · доля бросков, где AT×k ≥ DF: ${(ab.pc*100).toFixed(1)}% → <b>шанс удара A→B: ${(ab.p*100).toFixed(1)}%</b></p>
+  <p>Множитель атаки B: ${ba.base+10}…${ba.base+ba.span+9}% · доля бросков, где AT×k ≥ DF: ${(ba.pc*100).toFixed(1)}% → <b>шанс удара B→A: ${(ba.p*100).toFixed(1)}%</b></p>
+  <p>За один обмен (каждый солдат бьёт один раз — так считает ИИ игры): A теряет в среднем <b>${(b.n*ba.p).toFixed(2)}</b>, B теряет <b>${(a.n*ab.p).toFixed(2)}</b>.</p>
+  <div class="calc"><div><b>Потери B</b>${bars(lb,'#e2574c')}</div><div><b>Потери A</b>${bars(la,'#4c8ee2')}</div></div>
+  <p class="note">В настоящем бою солдаты сходятся парами на экране боя; при каждой встрече с вероятностью 50% удара нет, иначе один бросок решает исход для обоих сразу. Поэтому реальные потери обычно меньше этой оценки.</p>`;
+}
+</script>
+</body>
+</html>

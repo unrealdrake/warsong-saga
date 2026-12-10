@@ -1,0 +1,29 @@
+---
+name: hero-sprite-lessons
+description: Checklist distilled from the Tide Lord + Rune Knight redraw rounds (2026-12-09) - what the user always flags on hero/class sprites; apply BEFORE showing a draft
+metadata:
+  type: feedback
+---
+
+User asked (2026-12-09, after Rune Knight approval): "сделай выводы о поправках, чтобы мы не обсуждали одно и то же с другими персонажами". Rune Knight took ~20 rounds; most were the same few mistakes. Check every draft against this list before sending it.
+
+**Why:** each repeated mistake cost a full round of the user's time and tokens; the approved results came only when these points were respected.
+
+**How to apply - order of work per hero:**
+1. Start from the ancestor's ORIGINAL 24x24 frame (orig.frames(orig.tiles(cid))[3]) and keep its heads pixel-for-pixel: the rider's head and the mount's head (Rune Knight approved only after copying class 16's rider + unicorn heads). New work = armour, cape, weapon, barding, legs, effects. Never invent a new face or mount head from scratch - mine were "месиво", "сплющенное", "детский нос", "конь улыбается", "плюшка".
+2. Keep the mount species of the ancestor (16 = unicorn, so Rune Knight = unicorn; Bayard = orange beast of 19; Lance = white wyvern 23/24; Vesna = winged mount).
+3. Pure side view facing right. Face = profile in the original's style: one eye, NO protruding nose (the user called it childish / style-breaking).
+4. Head must be original size (~8x8 at 24px), not squeezed to 6px and not a fat rectangle.
+5. Mount legs: only the two near legs clear, far ones a dark sliver; long adult legs (no pony/dachshund/table/bulldozer); hooves dark.
+6. Black 1px line between every part: head / cape / body / weapon / mount (colour touching colour = "нет чёткого деления").
+7. Strong shading: 3 tones per material, light upper-left, real shadows (user said "слабые тени").
+8. Top-tier heroes need grandeur: big cape, gold trim, plume/crest; bigger, menacing projectile ("высший класс").
+9. Projectile must read as the intended thing (Tide's water-head read as a fish - user picked a wave).
+11. Cape must END in a clear hem with a black line before the mount's rump; mount tail in the ancestor's colour, never the cape/hair colour (Cavalier: navy tail under purple cape = "странный переход плаща на коня").
+12. Nothing dangling under the mount's head (a pennant there read as "красная штука"); keep the area under the head clean.
+13. No black slabs: separators are 1px lines, never 2 full black rows or a black band across the mount's body (weapon outline only on the open-air side + one shadow line). After recolouring, hunt leftover ancestor colours (class 16/13 red scarf dot read as "краснота").
+14. Never run automatic cleanups over approved art: an auto "no 2x2 black" pass widened Tiberon's serpent horn/crest and the user called it "уродский". Fix approved frames by hand, pixel by pixel, and diff against the approved version before showing.
+15. Never recolour the ancestor's body pixel-by-pixel into new colours (Songkeeper: Mina's noisy robe mapped to red/purple/white = "мешанина, каша"). Keep the head, then hand-draw the body as clean big shapes, 3 tones in bands (light left, shade right, 1-2 fold lines).
+16. 16x16 small classes have no room for effects (aura dots read as noise); offer 24x24 battle frames instead of cramming.
+10. Don't mis-scope: "доведи основной кадр" = finish the main 24x24 frame first, then the other frames.
+Workflow: main frame -> user OK -> strike/rear 24x24 -> walk 16x16 + projectile + sheet + battle/map GIFs -> user OK -> next hero; insert into ROM only after the whole hero group. See [[sprites-no-recolor]], [[sprite-review-workflow]].

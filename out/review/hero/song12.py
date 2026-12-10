@@ -1,0 +1,45 @@
+import sys, os; sys.path.insert(0, '.'); _H = os.getcwd()
+sys.path[:0] = ['../spr', '../../../tools', '../../../saga']
+import orig
+os.chdir(_H)
+from draw import *
+from PIL import Image, ImageDraw
+L = '.ldsbcuyrgGmpnkw'
+O = [''.join(L[v] for v in r) for r in orig.frames(orig.tiles(31))[0]]
+HEAD = [r[:11] for r in O[:5]]              # Mina's own head, pixel for pixel
+def make(D, Lt, S):
+    body = [                                 # slender: narrow bodice, high waist, long hair down the back, gown flaring a little
+        ".kunkwwssk",
+        ".kunk" + Lt + D + D + S + "k",
+        ".kunk" + Lt + D + D + D + "ss",
+        "..kuk" + "yyyy" + "k",
+        "..knk" + Lt + D + D + S + "k",
+        "...k" + Lt + D + S + D + S + "k",
+        "...k" + Lt + D + S + D + S + "k",
+        "..k" + Lt + D + D + S + D + S + "k",
+        "..k" + Lt + D + D + S + D + S + S + "k",
+        ".k" + Lt + D + D + D + S + D + S + S + "k",
+        ".kyyyyyyyyyk",
+    ]
+    G = [list(h.ljust(16, '.')) for h in HEAD] + [list(b.ljust(16, '.')) for b in body]
+    for y in range(0, 16):
+        for x in range(11, 16):
+            if y < 6 or x != 12: G[y][x] = '.'
+    for y, r in ((0, 'kkk.'), (1, 'kyyk'), (2, 'kyk.'), (3, 'kyyk'), (4, 'kkyk'), (5, '.kyk')):
+        for i, c in enumerate(r):
+            if c != '.': G[y][11+i] = c
+    for y in range(6, 16):
+        if G[y][11] == '.': G[y][11] = 'k'
+        G[y][12] = 's' if y % 2 else 'b'; G[y][13] = 'k'
+    G[7][11] = 's'
+    return [''.join(r[:16]) for r in G]
+V = {'red': make('r', 'r', 'p'), 'green': make('G', 'g', 'k'), 'white': make('w', 'w', 'c')}
+if __name__ == '__main__':
+    for k, g in V.items(): print(k); print('\n'.join(g))
+    os.chdir(ROOT)
+    import song11
+    Z = 12; fr = [(orig.frames(orig.tiles(31))[0], 'orig 31'), (grid(song11.V['red'], 16), 'before')] + [(grid(g, 16), k) for k, g in V.items()]
+    n = len(fr); im = Image.new('RGB', (n*(16*Z+16) + n*44, 16*Z+30), (74,110,60)); d = ImageDraw.Draw(im)
+    for i, (f, t) in enumerate(fr):
+        paste(im, f, i*(16*Z+16), 24, Z); d.text((i*(16*Z+16)+4, 6), t, fill=(255,255,255)); paste(im, f, n*(16*Z+16) + i*44, 24, 2)
+    im.save(ROOT + '/out/review/hero/song12.png')

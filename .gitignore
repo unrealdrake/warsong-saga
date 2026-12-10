@@ -1,0 +1,22 @@
+# build outputs and test artefacts (regenerated)
+__pycache__/
+*.pyc
+backup/
+out/*
+!out/review/
+out/review/*
+!out/review/hero/
+!out/review/spr/
+!out/review/fix/
+out/review/fix/*
+!out/review/fix/p10/
+out/review/fix/p10/*
+!out/review/fix/p10/scripts/
+# emulator states and scratch images in the root
+*.st
+*.state
+.claude/settings.local.json
+out/review/spr/emu/
+/st.bin
+/*.png
+/Warsong (USA).zip

@@ -1,0 +1,5 @@
+- [Warsong Saga build](warsong-saga-build.md) — 40-scenario hack pipeline, engine pitfalls (factions, VRAM/RAM map, asm68k traps), emulator test recipes
+- [Warsong Saga status](warsong-saga-status.md) — Part I remade maps, Part II brand-new maps + new tilesets + 24px big sprites (2026-12-08); test recipes, open points
+- [Sprite art rules](sprites-no-recolor.md) — no recolours, no cartoon; 5-point art checklist (detail, volume, no glare, silhouette, one light), full-frame, heroes stay heroes
+- [Sprite review workflow](sprite-review-workflow.md) — show art drafts to the user first; build/tests only after approval
+- [Hero sprite lessons](hero-sprite-lessons.md) — checklist from Tide Lord/Rune Knight rounds: copy ancestor heads, keep mount species, side view no nose, black separators, strong shade

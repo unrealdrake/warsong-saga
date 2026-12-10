@@ -1,0 +1,236 @@
+"""New kinds of ground for Part II (2026-12-08): four extra map tilesets drawn for the saga.
+
+  10 ASH     the burned lands (S27 Anzel's ashes, S35 Wings of Ash): ash fields, charred dead trees, slag mounds,
+             black basalt crags veined with fire, rivers of lava, cinder roads
+  11 BOG     the dead marshes (S24 Fog of Allenst, S39 Dead Wood): black bog water, moss and mud, grey dead trees
+  12 STONE   the petrified city (S32): flagstone dust, cracked stone houses, stone trees
+  13 CHAOS   the shrine of Chaos (S40): black stone veined with red, blood carpets, iron and bone
+
+Each one keeps the tile LAYOUT of a source tileset (which picture of a shore, which corner of a wall is where, the
+terrain kind of every tile) so the map generator, the terrain rules and the engine's move costs work unchanged, but
+every surface is painted anew: the materials get fresh procedural textures (ash speckle, lava flow, bog water,
+flagstones with cracks, veined stone), the trees are new drawings, mountains get new crags. Only the silhouettes
+of edges (where a shore or a wall ends) follow the original tile.
+
+The engine finds a tileset by its id in the 18-byte table at $23F10 (code $8C6A); the table is copied to the
+extension with these entries appended and the pointer at $8C6C is repointed.  Entry: id, 16px half A, 16px half B,
+24px half A, 24px half B (graphics resources, 100/225 tiles = 25 meta tiles each), terrain table ptr, minimap ptr.
+All map tiles share palette line 3 ($23DF4), so the art uses those 16 colours."""
+import os, sys, struct
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import gfx
+
+TABLE, ORIG_N = 0x23F10, 9
+# palette line 3: 0 black 1 tan 2 brown 3 rust-red 4 dark brown 5 light grey 6 green 7 dark green 8 lavender
+# 9 gold 10 blue 11 navy 12 grey 13 charcoal 14 black 15 white
+WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
+THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7)}   # new id -> (painter, source id)
+
+
+def h(x, y, s):
+    v = (x * 374761393 + y * 668265263 + s * 2246822519) & 0xFFFFFFFF
+    v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((v ^ (v >> 16)) & 0xFFFF) / 65536.0
+
+
+def vn(x, y, N, cell, s):
+    """value noise with period N (so every tile meets its neighbours without a seam)"""
+    k = max(1, N // cell); fx, fy = x * k / N, y * k / N
+    x0, y0 = int(fx), int(fy); tx, ty = fx - x0, fy - y0
+    tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+    g = lambda i, j: h(i % k, j % k, s)
+    a = g(x0, y0) * (1 - tx) + g(x0 + 1, y0) * tx
+    b = g(x0, y0 + 1) * (1 - tx) + g(x0 + 1, y0 + 1) * tx
+    return a * (1 - ty) + b * ty
+
+
+def ramp(v, cols):
+    return cols[min(len(cols) - 1, int(v * len(cols)))]
+
+
+LUM = {0: 0, 14: 0, 13: 1, 4: 1, 11: 1, 7: 2, 12: 2, 2: 2, 3: 3, 10: 3, 6: 4, 1: 4, 8: 4, 5: 5, 9: 5, 15: 6}
+
+
+def dead_tree(px, N, cx, cy, trunk, light, dark, s, leaves=None):
+    """a leafless tree: a forked trunk with crooked branches and a shadow at its foot"""
+    hgt = N * 9 // 16
+    def put(x, y, c):
+        if 0 <= x < N and 0 <= y < N: px[y][x] = c
+    for dx in (-1, 0, 1, 2):
+        put(cx + dx, cy + 1, dark)
+    x = cx
+    for k in range(hgt):
+        y = cy - k
+        put(x, y, trunk); put(x + 1, y, dark if k < hgt - 2 else trunk)
+        if k == 1: put(x - 1, y, trunk)
+        if h(cx, k, s) < 0.18 and k < hgt - 3: x += 1 if h(k, cy, s) < 0.5 else -1
+    top = cy - hgt + 1
+    for side in (-1, 1):                       # main branches, then twigs
+        bx, by = x, top + 1 + int(h(side, cx, s) * 3)
+        for k in range(N // 5 + 1):
+            bx += side; by -= 1 if k % 2 == 0 else 0
+            put(bx, by, light if side < 0 else trunk)
+            if k == 1: put(bx + side, by + 1, trunk)
+        put(bx + side, by - 1, light)
+        if leaves is not None and h(bx, by, s) < 0.7:
+            put(bx, by - 1, leaves); put(bx + side, by, leaves)
+    put(x, top - 1, light); put(x - 1, top - 2, trunk)
+
+
+def crack(px, N, s, glow, core, mask, n=2):
+    """glowing fissures wandering over a rock face"""
+    for j in range(n):
+        x, y = int(h(j, 1, s) * N), int(h(j, 2, s) * N)
+        for k in range(N):
+            if 0 <= x < N and 0 <= y < N and mask(x, y):
+                px[y][x] = core if k % 3 == 1 else glow
+            r = h(j, k, s)
+            x += 1 if r < 0.45 else -1 if r < 0.6 else 0
+            y += 1 if h(k, j, s) < 0.55 else 0
+
+
+def paint(theme, m, t, px, N):
+    """repaint meta tile m (terrain t) given as rows of palette indices; returns new rows"""
+    s = m * 31 + N
+    src = [row[:] for row in px]
+    out = [row[:] for row in px]
+    for y in range(N):
+        for x in range(N):
+            c = src[y][x]; L = LUM.get(c, 3)
+            n1, n2, r = vn(x, y, N, 6, 7), vn(x, y, N, 3, 11), h(x, y, 99)
+            wet = c in WATER or (c == 15 and t in (6, 7, 11))
+            if theme == 'ash':
+                if wet:                                   # lava: crusted, flowing, white-hot seams
+                    v = 0.6 * vn(x + y // 2, y, N, 8, 5) + 0.4 * n2
+                    o = 4 if v < 0.28 else 3 if v < 0.62 else 9 if v < 0.9 else 15
+                    if c == 15: o = 9
+                elif c in GREEN or (t in (2, 1) and c in EARTH):   # ash fields
+                    o = 13 if n2 < 0.22 else 12 if n1 < 0.62 else 5
+                    if r < 0.012: o = 3
+                    elif r > 0.995: o = 9
+                elif t == 3 and c in EARTH:               # cinder road
+                    o = 2 if n2 < 0.55 else 4 if n2 < 0.8 else 13
+                    if r < 0.05: o = 12
+                elif t in (5, 9) and c in STONE | {15}:  # basalt crags
+                    o = [0, 13, 13, 12, 12, 12, 5][L] if L else 0
+                elif t == 4 and c in EARTH:               # slag and ash dunes
+                    o = [0, 13, 12, 12, 12, 5, 5][L]
+                    if n2 > 0.86 and L >= 3: o = 1
+                elif t == 11 and c in EARTH:              # scorched planks
+                    o = {9: 1, 1: 2, 3: 2, 2: 4, 4: 13}[c]
+                elif c in GREEN:
+                    o = 13 if L < 3 else 12
+                else:
+                    o = c
+            elif theme == 'bog':
+                if wet:                                   # black still water with scum and pale glints
+                    v = 0.5 * n1 + 0.5 * n2
+                    o = 13 if v < 0.35 else 11 if v < 0.8 else 7
+                    if c == 15 or r > 0.992: o = 8
+                elif c in GREEN or (t == 2 and c in EARTH):   # moss and mud
+                    v = 0.65 * n1 + 0.35 * n2
+                    o = 4 if v < 0.25 else 7 if v < 0.62 else 2 if v < 0.8 else 13
+                    if r > 0.985: o = 6
+                elif t == 3 and c in EARTH:               # muddy track with puddles
+                    o = 2 if n2 < 0.6 else 4
+                    if n1 > 0.82: o = 11
+                elif t == 4 and c in EARTH:               # peat hummocks
+                    o = [0, 4, 4, 2, 2, 1, 1][L]
+                    if n2 > 0.8: o = 7
+                elif t in (5, 9) and c in STONE | {15}:  # wet crags with lichen
+                    o = [0, 13, 13, 12, 12, 5, 5][L]
+                    if L >= 4 and n2 > 0.7: o = 7
+                else:
+                    o = c
+            elif theme == 'stone':
+                if wet:                                   # still dark water among the stones
+                    o = 11 if n1 < 0.7 else 13
+                    if c == 15 or r > 0.99: o = 8
+                elif c in GREEN or (t == 2 and c in EARTH):   # petrified ground: dust over flagstones
+                    gx, gy = (x + (4 if (y // 4) % 2 else 0)) % N, y
+                    o = 13 if gy % 4 == 3 or gx % 8 == 7 else (5 if n2 > 0.66 else 12)
+                    if r < 0.02: o = 13
+                elif c in EARTH:                          # stone instead of timber and thatch
+                    o = [0, 13, 12, 12, 5, 5, 15][L]
+                    if t == 9 and h(x // 3, y // 2, s) > 0.93: o = 13
+                else:
+                    o = c
+            elif theme == 'chaos':
+                if c in {8, 10, 11}:                      # carpets and banners: blood red
+                    o = {8: 3, 10: 3, 11: 4}[c]
+                    if n2 > 0.85: o = 9
+                elif c in EARTH:                          # wood becomes black iron
+                    o = [0, 13, 13, 12, 12, 5, 5][L]
+                elif t in (10, 12) and c in STONE:        # floors: black flags veined with red
+                    o = 13 if n1 < 0.55 else 12
+                    if (x + (N // 2 if (y // (N // 2)) % 2 else 0)) % (N // 2) == 0 or y % (N // 2) == 0: o = 0
+                elif c in STONE:
+                    o = {5: 12, 12: 13, 13: 0}[c]
+                else:
+                    o = c
+            out[y][x] = o
+    # new objects on top
+    if theme in ('ash', 'bog') and t == 1:
+        trunk, light, dark = (13, 12, 0) if theme == 'ash' else (12, 5, 13)
+        for (fx, fy) in ((0.3, 0.55), (0.72, 0.85), (0.8, 0.35)) if N == 16 else ((0.22, 0.5), (0.55, 0.9), (0.8, 0.45)):
+            dead_tree(out, N, int(fx * N), int(fy * N), trunk, light, dark, s + int(fx * 10), 7 if theme == 'bog' else None)
+    if theme == 'ash' and t in (5, 9):
+        crack(out, N, s, 3, 9, lambda x, y: out[y][x] in (13, 12, 0) and src[y][x] in STONE, n=2 if N == 16 else 3)
+    if theme == 'chaos' and t in (10, 12):
+        crack(out, N, s, 4, 3, lambda x, y: out[y][x] in (13, 12), n=1)
+    if theme == 'stone' and t == 9:
+        crack(out, N, s, 13, 13, lambda x, y: out[y][x] in (12, 5), n=1)
+    return out
+
+
+def tiles_to_meta(G, m, N):
+    k = N // 8; px = [[0] * N for _ in range(N)]
+    for s in range(k * k):
+        tp = gfx.tile_px(G, m * k * k + s); tx, ty = (s % k) * 8, (s // k) * 8
+        for i, c in enumerate(tp): px[ty + i // 8][tx + i % 8] = c
+    return px
+
+
+def meta_to_tiles(px, N):
+    k = N // 8; out = bytearray()
+    for s in range(k * k):
+        tx, ty = (s % k) * 8, (s // k) * 8
+        for yy in range(8):
+            for xx in range(0, 8, 2):
+                out.append(px[ty + yy][tx + xx] << 4 | px[ty + yy][tx + xx + 1])
+    return bytes(out)
+
+
+def entry(rom, tid):
+    a = TABLE
+    while rom.o16(a) != tid: a += 18
+    return a
+
+
+def themed(rom, theme, src):
+    """-> {(half, N): 4bpp tile bytes} for a new tileset painted from source tileset src"""
+    e = entry(rom, src)
+    terr = rom.orig[rom.o32(e + 10):rom.o32(e + 10) + 50]
+    res = {(0, 16): rom.o16(e + 2), (1, 16): rom.o16(e + 4), (0, 24): rom.o16(e + 6), (1, 24): rom.o16(e + 8)}
+    out = {}
+    for (half, N), rid in res.items():
+        G = gfx.decode_res(rid); data = bytearray()
+        for m in range(25):
+            mm = half * 25 + m
+            data += meta_to_tiles(paint(theme, mm, terr[mm], tiles_to_meta(G, m, N), N), N)
+        out[(half, N)] = bytes(data)
+    return out
+
+
+def apply(b):
+    """add the new tilesets (ids 10..13) to the ROM; scenarios pick them through mapsP2.THEME"""
+    from gfxenc import encode2
+    r = b.rom
+    ents = [bytes(r.orig[TABLE + 18 * k:TABLE + 18 * k + 18]) for k in range(ORIG_N)]
+    for tid, (theme, src) in sorted(THEMES.items()):
+        e = entry(r, src)
+        art = themed(r, theme, src)
+        ids = [b.RES.add(encode2(art[key])) for key in ((0, 16), (1, 16), (0, 24), (1, 24))]
+        ents.append(struct.pack('>5H', tid, *ids) + bytes(r.orig[e + 10:e + 18]))
+    a = r.add(b''.join(ents))
+    r.repoint([0x8C6C], TABLE, a, 'tileset table')

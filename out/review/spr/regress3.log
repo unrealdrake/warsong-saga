@@ -1,0 +1,42 @@
+ 3 PASS 19.0 
+ 2 PASS 22.4 
+ 4 PASS 27.2 
+ 5 PASS 38.7 enemy phase did not finish (turn 4)
+ 1 PASS 41.2 enemy phase did not finish (turn 4)
+ 8 PASS 19.6 
+ 9 PASS 15.4 
+11 PASS 13.8 
+10 PASS 26.1 enemy phase did not finish (turn 4)
+14 PASS 11.6 
+13 PASS 26.3 
+ 6 FAIL 71.6 enemy phase did not finish (turn 3); no victory (scenario 5, turn 3)
+12 PASS 33.4 
+15 PASS 15.2 
+ 7 FAIL 79.1 enemy phase did not finish (turn 2); no victory (scenario 6, turn 2)
+17 PASS 30.5 
+18 PASS 37.2 enemy phase did not finish (turn 4)
+16 PASS 40.9 
+19 PASS 32.4 enemy phase did not finish (turn 4)
+20 PASS 31.3 
+21 PASS 21.2 
+22 PASS 26.1 
+25 PASS 18.9 
+24 PASS 19.7 
+23 PASS 21.9 
+26 PASS 24.6 
+27 PASS 28.1 
+28 PASS 22.1 
+29 PASS 25.7 
+32 PASS 24.0 
+33 PASS 18.0 
+31 PASS 42.1 enemy phase did not finish (turn 3)
+34 PASS 23.5 
+30 PASS 47.8 enemy phase did not finish (turn 3)
+35 PASS 26.4 
+36 PASS 26.2 
+38 PASS 22.3 
+40 PASS 19.4 
+37 PASS 31.4 
+39 PASS 24.2 
+passed 38/40
+spells seen: [0, 1, 2, 3, 4, 5, 8, 9, 10, 13, 14, 15, 16, 18, 19, 20]

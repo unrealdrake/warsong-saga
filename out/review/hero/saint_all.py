@@ -40,10 +40,28 @@ for y in range(12, 24):                                # stand: the lowered noda
 for i in range(6):
     S[13 + i][17 + i] = 'w'
     if i < 5: S[14 + i][17 + i] = 'l'
+# ---- lower body = variant C (user's pick from saint11): the red cloak wraps the front down to the shins in pointed,
+# gold-edged folds; the near leg in plate steps out through the slit
+for y in range(13, 24):
+    for x in range(0 if y >= 21 else 6, 19):
+        if x >= 16 and S[y][x] in 'wly': continue
+        S[y][x] = '.'
+put(S, 21, 0, 'kyrbbb'); put(S, 22, 0, 'kyyyyy')
+for y in range(13, 22):
+    e = 12 + (y - 13) // 4                                     # the cloak's front edge widens downward
+    row = 'k'
+    for x in range(7, e + 1):
+        k = (x - 7) % 4
+        row += 'r' if k in (0, 1) else ('b' if k == 2 else 'k')
+    put(S, y, 6, row + 'k')
+put(S, 21, 7, 'yy'); put(S, 21, 11, 'yy'); put(S, 20, 9, 'y'); put(S, 20, 13, 'y')
+for y, x, t in ((16, 14, 'lld'), (17, 14, 'lld'), (18, 14, 'wld'), (19, 14, 'lld'), (20, 15, 'ld'), (21, 15, 'ld'),
+                (22, 14, 'ddddd'), (22, 8, 'ddd')):
+    put(S, y, x, t)
+SWORD = [(16, 12), (17, 12), (16, 13)] + [(17 + i, 13 + i) for i in range(6)] + [(17 + i, 14 + i) for i in range(5)]
 def no_sword(g):
     h = cp(g)
-    for y in range(9, 24):
-        for x in range(16, 24): h[y][x] = '.'
+    for x, y in SWORD: h[y][x] = '.'
     return h
 # ---- strike: thrust - the nodachi levelled straight forward from the hands, blade flashing
 A = no_sword(S)
@@ -65,14 +83,14 @@ BODY1 = {
 8:  ".krkrrrrkdk.....",
 9:  ".krkldddkssk....",
 10: ".krkrryrkkssy...",
-11: ".krkldkldk..yw...",
-12: ".kbkldkldkk..lw..",
-13: "kbbkldkldddk..lw.",
-14: "kyykyyyyyyyk..l..",
-15: ".kkkkddkkdddk.....",
+11: ".krkrrbkrrk.yw...",
+12: ".kbkrrbkrrkk.lw..",
+13: "kbbkrrbkrrklk..w.",
+14: "kyykyybkyykldk...",
+15: ".kkkkkkkkkkdddk..",
 }
 BODY2 = dict(BODY1)
-BODY2.update({15: ".kkkkkddddkk....."})
+BODY2.update({13: "kbbkrrbkrrkk...w.", 14: "kyykyybkyykldk...", 15: ".kkkkkkkkkddk...."})
 def walk(head, body, dy=0):
     g = [list('.' * 16) for _ in range(16)]
     for y in range(6):

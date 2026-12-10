@@ -15,6 +15,18 @@ def put(g, y, x, t):
     for i, c in enumerate(t):
         if c != ' ': g[y][x + i] = c
 S = cp(saint10.S)                                   # approved stand v10
+# armoured legs (user: the grey legs read as trousers): a lamellar armour skirt (kusazuri) with red lacing and a
+# gold hem down to the knees, gold knee plates, steel greaves, dark sabatons
+LOW = {13: "klddkldddk", 14: "krrrkrrrrk", 15: "klddkldddk", 16: "kyyykyyyyk",
+       17: ".kldk.klldk", 18: ".kldk.kwldk", 19: ".kldk.klldk", 20: ".kldk.klldk", 21: ".kldk.klldk",
+       22: ".kddk.kddddk", 23: ".kkkk.kkkkkk"}
+for y, r in LOW.items():
+    for x in range(6, 16):
+        if not (x == 16 and y == 13): S[y][x] = '.'
+    for i, c in enumerate(r):
+        x = 6 + i
+        if x >= 16 and S[y][x] in 'wly': continue     # the sword
+        S[y][x] = c
 def no_sword(g):
     h = cp(g)
     for y in range(9, 24):
@@ -41,14 +53,14 @@ BODY1 = {
 8:  ".krkrrrrkdk.....",
 9:  ".krkldddkssk....",
 10: ".krkrryrkkssy...",
-11: ".krkldldkk..yw...",
-12: ".kbkldkldk...lw..",
-13: "kbbkldkldk....lw.",
-14: "kyykldkkldk....l.",
-15: ".kkkkkk.kkkk.....",
+11: ".krkldkldk..yw...",
+12: ".kbkyykyyyk..lw..",
+13: "kbbkldk.kwdk..lw.",
+14: "kyykldk.klldk..l.",
+15: ".kkkkkk.kkkkk....",
 }
 BODY2 = dict(BODY1)
-BODY2.update({12: ".kbkldldk....lw..", 13: "kbbkldldk.....lw.", 14: "kyykldldk......l.", 15: ".kkkkkkkk........"})
+BODY2.update({13: "kbbkldkkwdk...lw.", 14: "kyykldklldk....l.", 15: ".kkkkkkkkkk......"})
 def walk(head, body, dy=0):
     g = [list('.' * 16) for _ in range(16)]
     for y in range(6):

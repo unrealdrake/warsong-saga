@@ -151,25 +151,36 @@ if __name__ == '__main__':
 # a blonde braid falls from under the helm at the back. Lance lowered to row 10 under her.
 T = [''.join(L[v] for v in r) for r in orig.frames(orig.tiles(22))[0]]
 G = [list(r) for r in build(True)]
-WINGS = {(1, 0): 'w', (8, 0): 'w', (9, 0): 'w', (10, 0): 'l'}   # his horn (row 0, cols 8-10) -> white wing
+# M (user: "do it all"): 1) the wing (his horn) shrinks to 2 px growing from the helm, black next to the dragon's
+# crest, which is restored; 2) shoulders blue (c lit, u shade) for Vesna's colour; 3) the dragon's brown wing
+# leftover under the lance -> dragon grey; 4) his left horn pixel back to grey; 5) black above the lance only
+# where it meets something light; 6) blonde braid down her back.
+WINGS = {(7, 0): 'l', (8, 0): 'w', (9, 0): 'k'}
 for y in range(8):                                                # helm, visor, face, shoulders: cols 0-8 only
-    for x in range(11 if y == 0 else 9):                          # (cols 9+ are his sea serpent)
-        c = T[y][x]
-        if c != '.' or x < 9: G[y][x] = WINGS.get((x, y), c)
-for y, x, c in ((4, 1, 'y'), (5, 1, 'y'), (6, 1, 'b')):           # blonde lock from under the helm at the back
+    for x in range(9):                                            # (cols 9+ are his sea serpent)
+        G[y][x] = WINGS.get((x, y), T[y][x])
+G[0][9] = 'k'
+for y, x, c in ((4, 1, 'y'), (5, 1, 'y'), (6, 1, 'y'), (7, 1, 'b')):   # braid
     G[y][x] = c
-below = G[9][:]
+for x in range(2, 8):                                             # blue shoulders
+    G[5][x] = {'l': 'c', 'd': 'u'}.get(G[5][x], G[5][x])
+G[4][3] = 'c'; G[6][2] = 'c'
+above, below = G[7][:], G[9][:]
 drag_all.lance(G, 8, 16)                                          # lance where his trident was
 for x in range(16):
+    G[7][x] = 'k' if above[x] in 'wlcsbyu.' or x >= 15 else above[x]
     G[9][x] = 'k' if below[x] in 'wl' else below[x]
+for y in range(9, 12):
+    for x in range(0, 4):
+        if G[y][x] == 'b': G[y][x] = 'd'
 G = [''.join(r) for r in G]
-VARS.append((G, 'L Tiberon-style helm'))
+VARS.append((G, 'M cleaned, braid, blue'))
 if __name__ == '__main__':
     print('\n'.join(G))
     os.chdir(ROOT)
     Z = 20; f0 = orig.frames(orig.tiles(59))[0]; f = grid(G, 16)
     im = Image.new('RGB', (2*16*Z + 140, 16*Z + 40), (74,110,60)); d = ImageDraw.Draw(im)
     paste(im, f0, 10, 30, Z); d.text((10, 8), 'orig 59', fill=(255,255,255))
-    paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), 'L Tiberon-style helm', fill=(255,255,255))
+    paste(im, f, 16*Z + 30, 30, Z); d.text((16*Z + 30, 8), 'M cleaned, braid, blue', fill=(255,255,255))
     paste(im, f0, 2*16*Z + 50, 30, 4); paste(im, f, 2*16*Z + 50, 30 + 16*4 + 10, 4)
-    im.save(ROOT + '/out/review/hero/valk6_L.png')
+    im.save(ROOT + '/out/review/hero/valk6_M.png')

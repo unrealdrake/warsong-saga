@@ -29,6 +29,12 @@ LEGS = [(16, 8, 'ld'), (17, 8, 'ld'), (18, 8, 'ld'), (19, 7, 'ld'), (20, 7, 'ld'
         (16, 12, 'lld'), (17, 12, 'lld'), (18, 13, 'wld'), (19, 13, 'lld'), (20, 13, 'ld'), (21, 13, 'ld'),
         (22, 13, 'ddddd')]
 for y, x, t in LEGS: put(S, y, x, t)
+for y in range(12, 24):                                # stand: the lowered nodachi ends in a tip at (22,18)
+    for x in range(16, 24):
+        if S[y][x] in 'wl': S[y][x] = '.'
+for i in range(6):
+    S[13 + i][17 + i] = 'w'
+    if i < 5: S[14 + i][17 + i] = 'l'
 def no_sword(g):
     h = cp(g)
     for y in range(9, 24):
@@ -37,14 +43,13 @@ def no_sword(g):
 # ---- strike: thrust - the nodachi levelled straight forward from the hands, blade flashing
 A = no_sword(S)
 put(A, 10, 16, 'y'); put(A, 11, 16, 'y'); put(A, 12, 16, 'y'); put(A, 13, 16, 'y')
-put(A, 11, 17, 'wwwwwww'); put(A, 12, 17, 'llllll')
-put(A, 10, 21, '***'); put(A, 13, 22, '*')
+put(A, 11, 17, 'wwwwww'); put(A, 12, 17, 'lllll')          # pointed tip at col 22, outline inside the frame
 # ---- rear: wind-up - the nodachi raised upright above the shoulder (the v6 pose the user liked)
 B = no_sword(S)
 put(B, 11, 16, 'r'); put(B, 12, 16, 'k')
 put(B, 10, 15, 'yyyy')
-for y in range(0, 10): B[y][16] = 'w'; B[y][17] = 'l'
-B[0][17] = '.'
+for y in range(1, 10): B[y][16] = 'w'; B[y][17] = 'l'
+B[1][17] = '.'                                  # pointed tip on row 1, outline on row 0
 BIG = [grid([''.join(r) for r in g], 24) for g in (S, A, B)]
 # ---- walk 16x16: ancestor walk heads (rows 0-5) + the same dark armour, straight cape, sword lowered forward
 OW = [''.join(L[v] for v in r) for r in orig.frames(orig.tiles(7))[0]]
@@ -72,8 +77,16 @@ def walk(head, body, dy=0):
         for x, c in enumerate(r):
             if c != '.': g[y][x] = c
     return [''.join(r) for r in g]
+def tip(rows):                                   # the walk blade ends in a tip at (14,13), outline inside the frame
+    g = [list(r[:16]) for r in rows]
+    for y in range(11, 16):
+        if g[y][15] in 'wl': g[y][15] = '.'
+    g[13][14] = 'w'
+    if g[14][14] in 'wl': g[14][14] = '.'
+    return [''.join(r) for r in g]
 W1 = walk(OW, BODY1)
 W2 = walk(OW, BODY2, 0)
+W1, W2 = tip(W1), tip(W2)
 SMALL = [grid(W1, 16), grid(W2, 16)]
 # ---- projectile: the ancestor's sweeping sword-wave arc, in steel: white core, grey body
 _M = {'s': 'l', 'y': 'l', 'w': 'w', 'b': 'd', '.': '.'}

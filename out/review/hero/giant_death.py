@@ -125,8 +125,24 @@ if len(sys.argv) > 1:
     rate = 44100; au = np.zeros((int(t[0] / 1000 * rate) + rate, 2))
     def put(st, snd):
         a = int(st / 1000 * rate); n = min(len(snd), len(au) - a); au[a:a + n] += snd[:n]
+    # hit: the short heavy thud $3B (not $22 - that one is a class cry, a woman's voice);
+    # death: the low rumble $24 + thunder $2A + a deep roar on the PSG (periodic noise clocked by tone 3 whose period
+    # rises, so the growl falls ~75 -> 35 Hz, plus tone 2 an octave below with a fast wobble), fading out
+    CLK = 3579545
     for kind, st in ev:
-        put(st, ld(0x22) if kind == 'hit' else ld(0x2a))
+        if kind == 'hit': put(st, ld(0x3b) * 1.2)
+        else:
+            put(st, ld(0x24)); put(st + 150, ld(0x2a))
+            n = int(2.2 * rate); roar = np.zeros(n); lfsr, ph3, ph2 = 0x8000, 0.0, 0.0
+            for i in range(n):
+                u = i / n; f3 = 16 * (75 - 40 * u) * (1 + 0.06 * math.sin(i / rate * 2 * math.pi * 11))
+                ph3 += f3 / rate
+                while ph3 >= 1: ph3 -= 1; lfsr = (lfsr >> 1) | ((lfsr & 1) << 15)
+                ph2 += (75 - 40 * u) / 2 / rate
+                g = min(1, i / (0.15 * rate)) * (1 - u) ** 1.3
+                roar[i] = ((1 if lfsr & 1 else -1) * 6000 + (1 if ph2 % 1 < 0.5 else -1) * 4500) * g
+            a = int((st + 100) / 1000 * rate); m = min(n, len(au) - a)
+            au[a:a + m, 0] += roar[:m]; au[a:a + m, 1] += roar[:m]
     w = wave.open(tmp + '/a.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate)
     w.writeframes(np.clip(au, -32768, 32767).astype(np.int16).tobytes()); w.close()
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-i', tmp + '/list.txt', '-i', tmp + '/a.wav',

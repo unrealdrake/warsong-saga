@@ -10,7 +10,7 @@ os.chdir(ROOT)
 import orig
 # Hierophant 101 battle mock-up: the orb charges (white-hot, sparks drawn in) under a rising PSG whine, then a narrow,
 # super-powerful horizontal beam of white light grows out of the orb to the right, through every enemy, to the
-# edge of the field; each soldier it reaches falls. Shot sound: the game's $2C burst + a high PSG tone falling.
+# edge of the field; each soldier it reaches falls. Sounds: a rising electric buzz (PSG periodic noise + hiss) for the charge, a loud held buzz for the shot.
 # argv[1] = folder of the game's sounds recorded from the emulator (sXX.wav), argv[2] = squad | hero
 Z = 4
 W, H = 240, 72
@@ -96,19 +96,32 @@ def psg(freqs, vols):
         ph += f / rate
         out[i] = (1 if ph % 1 < 0.5 else -1) * 7000 * vols[k]
     return out
-# the charge: a rising whine - tone 1 sweeping up 180 Hz -> 2.2 kHz, with a fast warble, tone 2 an octave
-# below it slightly off (shimmer), both louder as it rises
+def noise(rates, vols, periodic):
+    """PSG noise channel per 60 Hz frame: periodic = 16-bit ring (a harsh buzz at rate/16), else white
+    (the Sega LFSR, taps 0 and 3: a hiss); rate = shift frequency in Hz (clock/32/N when clocked by tone 3)"""
+    out = np.zeros(len(rates) * rate // 60); ph = 0.0; lf = 0x8000
+    for i in range(len(out)):
+        k = i * 60 // rate
+        ph += rates[k] / rate
+        while ph >= 1:
+            ph -= 1
+            fb = (lf & 1) if periodic else ((lf ^ (lf >> 3)) & 1)
+            lf = (lf >> 1) | (fb << 15)
+        out[i] = (1 if lf & 1 else -1) * 7000 * vols[k]
+    return out
+# the charge "тзззз": a harsh periodic-noise buzz whose pitch climbs 60 -> 230 Hz, under a white hiss,
+# both swelling; a slight 15 Hz flutter in the buzz volume makes it crackle like a live wire
 nf = (shot - charge) * 60 // 1000
 u = np.arange(nf) / nf
-f1 = 180 * (2200 / 180) ** u * (1 + 0.04 * np.sin(np.arange(nf) * 2.2))
-ch = psg(f1, 0.35 + 0.6 * u) + psg(f1 / 2 * 1.01, 0.25 + 0.4 * u)
+flut = 0.8 + 0.2 * np.sign(np.sin(np.arange(nf) * 1.6))
+ch = noise(16 * 60 * (230 / 60) ** u, (0.35 + 0.65 * u) * flut, True) + noise(np.full(nf, 28000.0), 0.15 + 0.35 * u, False)
 mix(charge, np.stack([ch, ch], 1))
-# the shot: the game's $2C noise burst, plus a high tone held while the beam burns and falling as it fades
-mix(shot, ld(0x2c))
+# the shot "ТЗЗЗЗЗ": a loud buzz at about 200 Hz held while the beam burns, with a hard white crack at the start,
+# fading out as the beam goes
 nb = (t[0] - shot - 1300) * 60 // 1000
-v = np.clip(1 - np.arange(nb) / nb, 0, 1)
-fb = 2600 * (0.35 + 0.65 * v)
-sh = psg(fb, 0.8 * v) + psg(fb * 1.5, 0.3 * v)
+v = np.clip(1.15 - np.arange(nb) / nb, 0, 1)
+flut = 0.85 + 0.15 * np.sign(np.sin(np.arange(nb) * 1.9))
+sh = noise(np.full(nb, 16 * 200.0), v * flut, True) * 1.1 + noise(np.full(nb, 56000.0), np.clip(0.9 - np.arange(nb) / 8, 0.25, 1) * v, False)
 mix(shot, np.stack([sh, sh], 1))
 cr = ld(0x21)
 for c in cries: mix(c, cr * 0.8)

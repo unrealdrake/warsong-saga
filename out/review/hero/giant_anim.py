@@ -11,7 +11,9 @@ import orig
 #  1) the dark flame in his raised hand charges: an orb that swells fast (crackling, a rising grating buzz);
 #  2) a mega discharge: thick purple bolts from the orb straight up into the sky, the sky goes dark violet, thunder;
 #  3) ten purple bolts fall from the sky, one onto each enemy soldier, each with its own thunder; he drops;
-#     all the while the burst orb pulses in his hand and spits bolts up into the sky.
+#     all the while the burst orb pulses in his hand and spits bolts up into the sky;
+#  4) finale: he throws the staff up, a huge gold bolt goes from the skull into the sky and a huge one falls on
+#     the enemy commander.
 Z = 2
 W, H = 320, 128
 SKY, GRASS = (72, 144, 216), (36, 108, 36)
@@ -22,6 +24,36 @@ GS = giant11.S
 NOFLAME = [''.join('.' if (y <= 13 and x <= 13 and c in 'pmw') else c for x, c in enumerate(r)) for y, r in enumerate(GS)]
 FG, FN = grid(GS, 48), grid(NOFLAME, 48)
 EYES = [(x, 19) for x in range(20, 34) if GS[19][x] in 'rw']
+import giant7base
+UP = 15                                          # how far the staff is thrown up (rows)
+SKULL = {(x, y) for y in range(0, 14) for x in range(36, 48)
+         if giant7base.OWN[y][x] in ('skull', 'sh1', 'sh2') or (x in (42, 43) and y >= 11)}
+def raised_grid():
+    g = [list(r) for r in GS]
+    for (x, y) in SKULL: g[y][x] = '.'
+    for y in range(11, 80):
+        for x in (42, 43): g[y][x] = '.'
+    for y in range(36, 44):                       # the old forearm and fist
+        for x in range(28, 45): g[y][x] = '.' if x >= 37 else ('k' if y in (36, 43) or x == 28 else 'd')
+    for j, r in enumerate([' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunnddk',
+                           ' kunnddk', ' kunnddk', ' kunnddk']):      # vambrace going up from the near pauldron
+        for i, c in enumerate(r):
+            if c != ' ' and g[11 + j][37 + i] in '.kdn': g[11 + j][37 + i] = c
+    return [''.join(r) for r in g]
+RAISED = grid(raised_grid(), 48)
+def staff_grid():
+    h = 80 - 11 + 14                              # skull rows 0..13 + shaft rows down to 79 - UP - 14
+    g = [['.'] * 12 for _ in range(h)]
+    for (x, y) in SKULL:
+        if y < 14: g[y][x - 36] = GS[y][x]
+    for y in range(14, h):
+        g[y][6] = 'l' if y < 30 else 'd'; g[y][7] = 'd'
+        if y in (16, 40, 60): g[y][5:9] = list('kyyk')
+    return [''.join(r) for r in g]
+STAFF = grid(staff_grid(), 12)
+FIST = grid(['.kkkkkk.', 'kuunnnnk', 'kunknknk', 'kunknknk', 'kddddddk', '.kyyyybk'], 8)
+cmd = [292, 82]; cdown = [False]
+CMD = orig.frames(orig.tiles(1))
 CX, CY = HX + 6, HY + 7                         # the flame centre (the orb grows from it)
 OX, OY = CX + 13, CY - 8                        # the orb centre at full size
 SOL = orig.frames(orig.tiles(2)); W0 = SOL[:2]; DEAD = SOL[5]
@@ -97,7 +129,9 @@ def mega_bolt(seed, a, b):
             fx += dd * rnd.randint(3, 7); fy += rnd.randint(4, 8) * (1 if b[1] > a[1] else -1); f.append((fx, fy))
         forks.append(f)
     return pts, forks
-def draw_mega(d, b, reach=1.0):
+YPAL = (RGB0[3], RGB0[7], RGB0[15])               # the staff's lightning: orange rim, gold glow, white core
+def draw_mega(d, b, reach=1.0, pal=None, wide=1):
+    P, M, WH = pal or (RGB0[12], RGB0[11], RGB0[15])
     pts, forks = b; core, fk = set(), set()
     for p, q in zip(pts, pts[1:]): line(core, p, q)
     for f in forks:
@@ -106,8 +140,7 @@ def draw_mega(d, b, reach=1.0):
     ok = lambda y: (y <= lim) if y1 >= y0 else (y >= lim)
     for x, y in core:
         if ok(y):
-            for dx in (-4, 4): px(d, x + dx, y, P)
-            for dx in (-3, -2, 2, 3): px(d, x + dx, y, M if abs(dx) == 2 else P)
+            for dx in range(-3 * wide - 1, 3 * wide + 2): px(d, x + dx, y, M if abs(dx) <= 2 * wide else P)
     for x, y in fk:
         if ok(y):
             for dx, dy in ((-2, 0), (2, 0), (0, -1), (0, 1)): px(d, x + dx, y + dy, P)
@@ -116,8 +149,9 @@ def draw_mega(d, b, reach=1.0):
         if ok(y): px(d, x, y, WH)
     for x, y in core:
         if ok(y):
-            for dx in (-1, 0, 1): px(d, x + dx, y, WH)
-def burst(d, x0, y0, r):
+            for dx in range(-wide, wide + 1): px(d, x + dx, y, WH)
+def burst(d, x0, y0, r, pal=None):
+    P, M, WH = pal or (RGB0[12], RGB0[11], RGB0[15])
     """the strike on the ground: a purple ring, a white core, sparks"""
     for y in range(-r, r + 1):
         for x in range(-r, r + 1):
@@ -125,14 +159,21 @@ def burst(d, x0, y0, r):
             if q <= r: px(d, x0 + x, y0 + y, WH if q < r * 0.4 else (M if q < r * 0.75 else P))
     for k in range(10):
         a = k * math.pi / 5; px(d, int(x0 + math.cos(a) * (r + 3)), int(y0 + math.sin(a) * (r + 3) / 1.6), WH)
-def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0, storm=False, dim=None):
+def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0, storm=False, dim=None, raised=False,
+          ybolts=(), yboom=0, yflash=0.0):
     im = bg(dark); d = ImageDraw.Draw(im)
     for i in sorted(range(10), key=lambda i: pos[i][1]):
         f = DEAD if down[i] else W0[step[0] // 2 % 2]
         paste(im, [rw[::-1] for rw in f], pos[i][0] * Z, pos[i][1] * Z, Z)
+    paste(im, [rw[::-1] for rw in (CMD[5] if cdown[0] else CMD[3])], cmd[0] * Z, cmd[1] * Z, Z)
     if dim is None: dim = 0.5 * dark                     # he darkens with the sky, the red eyes burn brighter
-    gim = Image.new('RGBA', (48 * Z, 80 * Z), (0, 0, 0, 0))
-    paste(gim, FG if flame and not storm else FN, 0, 0, Z)
+    gim = Image.new('RGBA', (48 * Z, (80 + 40) * Z), (0, 0, 0, 0)); TOP = 40
+    if raised:
+        paste(gim, RAISED, 0, TOP * Z, Z)
+        paste(gim, STAFF, 36 * Z, (TOP - UP - 0) * Z, Z)
+        paste(gim, FIST, 37 * Z, (TOP + 6) * Z, Z)
+    else:
+        paste(gim, FG if flame and not storm else FN, 0, TOP * Z, Z)
     if dim:
         a = np.array(gim).astype(float); a[..., :3] *= (1 - dim)
         RED = np.array(RGB0[8], float)
@@ -140,10 +181,14 @@ def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0,
         if dim > 0.3: glow |= {(x + dx, y) for x, y in EYES for dx in (-1, 1)}
         if dim > 0.4: glow |= {(x, y + dy) for x, y in EYES for dy in (-1, 1)}
         for (ex, ey) in glow:
+            ey += TOP
             a[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, :3] = RED
             a[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, 3] = 255
         gim = Image.fromarray(a.astype(np.uint8))
-    im.paste(gim, (HX * Z, HY * Z), gim)
+    im.paste(gim, (HX * Z, (HY - TOP) * Z), gim)
+    for b, kw in ybolts: draw_mega(d, b, pal=YPAL, **kw)
+    if yboom: burst(d, yboom[0], yboom[1], yboom[2], pal=YPAL)
+    if yflash: im = Image.blend(im, Image.new('RGB', im.size, (255, 230, 120)), yflash); d = ImageDraw.Draw(im)
     if storm:                                   # the burst orb keeps pulsing and spitting bolts into the sky
         r = 13 + (t % 3) * 2; flame = False
         rnd = random.Random(900 + t)
@@ -194,6 +239,24 @@ for i, k in enumerate(order):
     add(scene(dark=1.0, bolts=[(b, dict(glow=False))], storm=True, t=len(frames)), 40); run()
 # the orb shrinks back into the flame, the sky clears
 for r in (11, 8, 5, 3): add(scene(dark=1.0, flame=False, r=r, t=r), 50)
+# finale: he throws the staff up; a huge gold bolt goes from the skull into the sky, then a huge one falls on the commander
+sx, sy = HX + 42, HY - UP
+upb = mega_bolt(77, (sx, sy), (sx + 6, 0))
+add(scene(dark=1.0, raised=True, yflash=0.15), 60)
+final = t[0]; thunder.append(final)
+for reach in (0.5, 1.0):
+    add(scene(dark=1.0, raised=True, ybolts=[(upb, dict(reach=reach, wide=2))]), 35)
+add(scene(dark=1.0, raised=True, ybolts=[(upb, dict(wide=2))], yflash=0.4), 40)
+ctx, cty = cmd[0] + 8, cmd[1] + 8
+dnb = mega_bolt(78, (ctx - 30, 0), (ctx, cty))
+strike = t[0]; thunder.append(strike)
+for reach in (0.4, 0.8, 1.0):
+    add(scene(dark=1.0, raised=True, ybolts=[(upb, dict(wide=2)), (dnb, dict(reach=reach, wide=2))]), 30)
+add(scene(dark=1.0, raised=True, ybolts=[(dnb, dict(wide=2))], yboom=(ctx, cty + 4, 22), yflash=0.55), 50)
+cdown[0] = True; cries.append(t[0])
+add(scene(dark=1.0, raised=True, ybolts=[(dnb, dict(wide=2))], yboom=(ctx, cty + 4, 17)), 50)
+add(scene(dark=1.0, raised=True, ybolts=[(dnb, dict(wide=1))], yboom=(ctx, cty + 4, 10)), 50)
+add(scene(dark=1.0, raised=True), 250)
 for k in range(8): add(scene(dark=1.0 - k / 8), 70)
 add(scene(), 900)
 out = ROOT + '/out/review/hero/rev_battle'

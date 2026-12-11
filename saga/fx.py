@@ -426,8 +426,10 @@ SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 1
     'flame': flame_set,                      # Star Ranger's column (its magic strike's burst shows these bits)     # 2026-12-10
     'arch': archbolt_set,                    # Archsage's bolts                                                       # 2026-12-10
     'beam': beam_set,                        # Hierophant's beam                                                      # 2026-12-11
+    'rev': lambda: __import__('giant104').rev_set(),     # Revenant giant's purple storm (saga/giant104.py)       # 2026-12-11
+    'revy': lambda: __import__('giant104').revy_set(),   # Revenant giant's gold bolt                              # 2026-12-11
 }
-KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame', 'arch', 'beam']
+KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame', 'arch', 'beam', 'rev', 'revy']
 # the strike looks like the caster's first spell (UI-13: Earthquake -> rocks, Tornado -> wind, Magic Arrows -> purple
 # bolts, Doom -> darkness), unless the class has its own look in CLASS_KIND
 SPELL_KIND = {4: 'bolt', 5: 'bolt', 21: 'bolt', 22: 'dark', 2: 'fire', 8: 'fire', 17: 'fire', 3: 'ice', 18: 'ice',

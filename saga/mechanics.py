@@ -281,7 +281,8 @@ tp_no:  movem.l (sp)+,d0-d3
     SND_CRIT, SND_DEADLY, SND_CAST = 0x3B, 0x23, 0x39
     IMPACT = {'bolt': (4, 0x2A), 'fire': (16, 0x29), 'ice': (6, 0x29), 'holy': (4, 0x3B), 'dark': (4, 0x24),
               'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A), 'flame': (6, 0x29), 'arch': (4, 0x2A),
-              'beam': (4, 0x2A)}
+              'beam': (4, 0x2A),
+              'rev': (4, 0x2A), 'revy': (4, 0x2A)}
     a_snd = r.add(b''.join(struct.pack('>HH', *IMPACT[k]) for k in fx.KINDS))
     # A1: while one of our sounds plays, the engine's clash / death cries on the same driver channel are skipped
     # (dc.w sound, frames, window offset: 0 channel A, 8 channel B = the class cries $21 $22 $25 $34 $35)
@@ -969,10 +970,891 @@ ORIG:
                      0xF0 | (0 if crack else min(15, att + 1)), 0xB0 | att])
     a_sq = r.add(sq)
     a_l32 = r.add(bytes([0, 0x0C, 0, 0]))
-    SIZE[0] = 0x900; a = r.alloc(0x900)
+    # ---- 2026-12-11 Revenant (104): a giant (48x80) with his own storm (saga/giant104.py: art, tables, sounds) ----
+    # He shares the Archsage's handler and trampolines: INITP spawns his body with the table T104 (in the last 54 free
+    # bytes, $2510) whose frame routines are all GFR (a trampoline in the reserved vectors at $5A): GFR draws him
+    # itself (ten 16-line strips, the orb, the raised staff, the glowing eyes, the crumble) and skips the engine's
+    # 24x24 sprite. His attack (A_ATK -> ATK104) spawns a caster (A_CAST with $42 = 2 -> GCAST): the charge (the
+    # orb swells, the buzz rises), the discharge into the sky (thunder, a flash, the field goes dark but the bolts and
+    # his eyes keep their colours: GPAL), NB bolts from the sky, each onto its own enemy with its own thunder and roll,
+    # the orb shrinks, he throws the staff up: a huge gold bolt into the sky and one onto the enemy commander (a roll,
+    # a white flash, the dark lifts). GDRAW draws the bolts last of all sprites. A hit (T104 +$18 = A_CAST -> GHIT):
+    # the hit sound $3B, he vanishes for a frame and rocks back (A_ATKST -> GSTATE); his death: flicker, the flame
+    # goes out, he crumbles into rising sparks tile by tile from the bottom, his eyes hang last; the boom $24, thunder
+    # $2A and a deep roar on the PSG.
+    import giant104
+    T104, GFRT, GCP = 0x2510, 0x5A, 0xFF0EA4
+    G_NB, G_CHG, G_BOLTF, G_DEND, G_ROARN = 10, 54, 12, 100, 90
+    _, ginfo = giant104.build(bytes(320))
+    GT = {k: r.add(v) for k, v in ginfo['tables'].items()}
+    a_gorbp = r.add(b''.join(GT['orb%d' % s].to_bytes(4, 'big') for s in range(5)))
+    a_gopos = r.add(b''.join(struct.pack('>hhh', *p) for p in ginfo['orbpos']))
+    a_gcsz = r.add(giant104.charge_sizes(G_CHG))
+    a_gdsz = r.add(bytes([4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2]))
+    a_gssz = r.add(bytes([3, 3, 3, 2, 2, 2, 1, 1, 1, 0, 0, 0]))
+    a_gbuzz = r.add(giant104.buzz(G_CHG))
+    a_groar = r.add(giant104.roar(G_ROARN))
+    a_gpi = r.add(bytes([3, 7, 11, 12, 15, 0]))
+    a_glp = r.add(bytes([0xF0, 0x07, 0xF8, 0]))       # a 16x32 bolt piece, centred
+    a_gly = r.add(bytes([0xF0, 0x0F, 0xF0, 0]))       # a 32x32 gold piece, centred
+    a_gqb = r.add(bytes([0xF0, 0x05, 0xF0, 0]))       # a 16x16 quarter of the purple burst
+    a_gqy = r.add(bytes([0xE0, 0x0F, 0xE0, 0]))       # a 32x32 quarter of the gold burst
+    a_gsp = r.add(bytes([0xF8, 0x05, 0xF8, 0]))       # the 16x16 spark
+    G_SPARK = ginfo['spark']; G_SKX, G_SKY = ginfo['skull']
+    i_rev, i_revy = fx.KINDS.index('rev'), fx.KINDS.index('revy')
+    PAL = 0xFFFF8F92
+    G_MINY = 86
+    G_ST0 = A_CAST if os.environ.get('SAGA_G104DIE') else 0x1E58     # test builds: he takes a hit at once
+    G_HP = ('move.w  #%d,$2c(a1)' % int(os.environ['SAGA_G104HP'])) if os.environ.get('SAGA_G104HP') else 'move.w  $2c(a6),$2c(a1)'   # test builds: his HP
+    gsrc = f"""
+; ======== Revenant 104, the giant ========
+INITP:  move.l  a0,-(sp)
+        lea     $ffffe3da.l,a0
+        btst.b  #0,$22(a6)
+        beq.w   ip_0
+        lea     $ffffe422.l,a0
+ip_0:   cmpi.w  #104,(a0)
+        movea.l (sp)+,a0
+        beq.w   INIT104
+        jmp     INIT100RAW
+; his body (the riders' $1DAA with T104)
+INIT104:
+        movem.l d1-d7/a1-a6,-(sp)
+        jsr     $6544.l
+        movea.l a0,a1
+        move.w  #${G_ST0:x},(a1)
+        move.w  #${T104:x},$36(a1)
+        jsr     $f4c2.l
+        move.w  d0,d1
+        muls.w  #$68,d1
+        addi.w  #$a0,d1
+        move.w  d1,$6(a1)
+        move.w  d1,$e(a1)
+        move.w  #-11,$8(a1)
+        move.w  #-11,$12(a1)
+        move.l  #$30000,$16(a1)
+        move.l  #$20000,$1a(a1)
+        clr.w   $28(a1)
+        {G_HP}
+        move.w  #1,$2e(a1)
+        clr.w   $22(a1)
+        move.b  $22(a6),d0
+        andi.b  #1,d0
+        or.b    d0,$22(a1)
+        btst.b  #0,$22(a6)
+        bne.w   i4_1
+        bset.b  #6,$22(a1)
+i4_1:   bset.b  #7,$22(a1)
+        bset.b  #4,$23(a1)
+        clr.w   $20(a1)
+        move.w  #$14,$2a(a1)
+        move.w  #-12,$24(a1)
+        move.w  #12,$26(a1)
+        move.w  $30(a6),$30(a1)
+        clr.w   $44(a1)
+        clr.w   $46(a1)
+        clr.w   (a6)
+        movem.l (sp)+,d1-d7/a1-a6
+        rts
+; his attack: one storm (the caster does it all); the body waits idle until the caster sets bit 4
+ATK104: movem.l d1-d7/a1-a6,-(sp)
+        clr.w   $2e(a6)
+        move.w  ${GCP:x}.l,d0
+        beq.w   a4_1
+        movea.w d0,a1
+        cmpi.w  #${A_CAST:x},(a1)
+        bne.w   a4_1
+        cmpi.w  #2,$42(a1)
+        beq.w   a4_no
+a4_1:   jsr     $6544.l
+        bne.w   a4_no
+        movea.l a0,a1
+        move.w  #${A_CAST:x},(a1)
+        move.w  a6,$34(a1)
+        move.w  $30(a6),$30(a1)
+        clr.w   $22(a1)
+        move.b  $22(a6),d0
+        andi.b  #1,d0
+        move.b  d0,$22(a1)
+        bset.b  #5,$22(a1)
+        bset.b  #3,$23(a1)
+        clr.w   $36(a1)
+        move.w  #2,$42(a1)
+        clr.w   $20(a1)
+        clr.w   $38(a1)
+        clr.w   $3a(a1)
+        clr.w   $28(a1)
+        clr.w   $2a(a1)
+        clr.w   $2c(a1)
+        clr.w   $44(a1)
+        move.w  #{G_NB},$2e(a1)
+        move.w  #-1,$1e(a1)
+        move.w  a1,${GCP:x}.l
+        moveq   #{i_rev},d0
+        jsr     ${LF['FXUP']:x}.l
+        bra.w   a4_x
+a4_no:  bset.b  #4,$22(a6)
+a4_x:   movea.w $36(a6),a0
+        move.w  (a0),(a6)
+        jsr     $ebd6.l
+        movem.l (sp)+,d1-d7/a1-a6
+        rts
+; hit: the engine set his state to T104+$18
+GHIT:   movem.l d1-d7/a1-a6,-(sp)
+        cmpi.w  #2,$46(a6)
+        beq.w   gh_st
+        jsr     $ef48.l
+        subq.w  #1,$2c(a6)
+        bgt.w   gh_hit
+        clr.w   $2c(a6)
+        bset.b  #2,$22(a6)
+        jsr     $f3dc.l
+        move.w  #2,$46(a6)
+        clr.w   $44(a6)
+        clr.w   ${SNDT:x}.l
+        moveq   #$24,d0
+        jsr     ${LF['SFX']:x}.l
+        bra.w   gh_st
+gh_hit: move.w  #1,$46(a6)
+        move.w  #6,$44(a6)
+        clr.w   ${SNDT:x}.l
+        moveq   #$3b,d0
+        jsr     ${LF['SFX']:x}.l
+gh_st:  move.w  #${A_ATKST:x},(a6)
+        jsr     $ebd6.l
+        movem.l (sp)+,d1-d7/a1-a6
+        rts
+; his body after a hit (rocking back) or dying
+GSTATE: movem.l d1-d7/a1-a6,-(sp)
+        cmpi.w  #2,$46(a6)
+        beq.w   gs_die
+        subq.w  #1,$44(a6)
+        bgt.w   gs_x
+        clr.w   $44(a6)
+        clr.w   $46(a6)
+        movea.w $36(a6),a0
+        move.w  (a0),(a6)
+gs_x:   jsr     $ebd6.l
+gs_r:   movem.l (sp)+,d1-d7/a1-a6
+        rts
+gs_die: addq.w  #1,$44(a6)
+        move.w  $44(a6),d0
+        cmpi.w  #9,d0
+        bne.w   gd_1
+        clr.w   ${SNDT:x}.l
+        moveq   #$2a,d0
+        jsr     ${LF['SFX']:x}.l
+        move.w  $44(a6),d0
+gd_1:   subq.w  #6,d0
+        bmi.w   gd_2
+        cmpi.w  #{G_ROARN},d0
+        bge.w   gd_2
+        lsl.w   #3,d0
+        lea     ${a_groar:x}.l,a0
+        adda.w  d0,a0
+        bsr.w   PSG8
+gd_2:   cmpi.w  #{G_DEND},$44(a6)
+        blt.w   gs_x
+        bsr.w   PSGOFF
+        jsr     $f3c2.l
+        clr.w   (a6)
+        bra.w   gs_r
+PSGOFF: clr.w   ${SIRT:x}.l
+        move.b  #$ff,$c00011.l
+        move.b  #$bf,$c00011.l
+        move.b  #$df,$c00011.l
+        rts
+THUND:  clr.w   ${SNDT:x}.l
+        moveq   #$2a,d0
+        jsr     ${LF['SFX']:x}.l
+        rts
+; ---- his frame routine: he draws himself (d6 base tile, d7 the side's flip, d1/d2 his feet, d5 facing +-1)
+; and the engine's own sprite is skipped (the return goes past it, to the next object)
+GFR:    movem.l d0-d7/a0-a6,-(sp)
+        jsr     $eaf2.l
+        move.w  d0,d7
+        andi.w  #$1800,d7
+        move.w  d0,d6
+        andi.w  #$e7ff,d6
+        jsr     $ebb2.l
+        move.w  d0,d2
+        cmpi.w  #{G_MINY},d2            ; on a high ground he stands in front of it (his head on the screen)
+        bge.w   gf_y
+        moveq   #{G_MINY},d2
+gf_y:   move.w  $e(a6),d1
+        moveq   #1,d5
+        btst    #11,d7
+        beq.w   gf_f
+        moveq   #-1,d5
+gf_f:   suba.l  a4,a4
+        moveq   #0,d4
+        move.w  ${GCP:x}.l,d0
+        beq.w   gf_nc
+        movea.w d0,a4
+        cmpi.w  #${A_CAST:x},(a4)
+        bne.w   gf_n0
+        cmpi.w  #2,$42(a4)
+        bne.w   gf_n0
+        cmpa.w  $34(a4),a6
+        bne.w   gf_n0
+        move.w  $2c(a4),d4
+        bra.w   gf_nc
+gf_n0:  suba.l  a4,a4
+gf_nc:  move.w  $46(a6),d0
+        cmpi.w  #2,d0
+        beq.w   GDIE
+        cmpi.w  #1,d0
+        bne.w   gf_orb
+        move.w  $44(a6),d0
+        cmpi.w  #6,d0
+        bge.w   gf_out
+        moveq   #0,d3
+        cmpi.w  #2,d0
+        blt.w   gf_r
+        moveq   #1,d3
+        cmpi.w  #4,d0
+        blt.w   gf_r
+        moveq   #2,d3
+gf_r:   muls.w  d5,d3
+        sub.w   d3,d1
+        ori.w   #4,d4
+gf_orb: cmpa.w  #0,a4
+        beq.w   gf_eye
+        move.w  $1e(a4),d0
+        bmi.w   gf_sk
+        lsl.w   #2,d0
+        lea     ${a_gorbp:x}.l,a0
+        movea.l 0(a0,d0.w),a2
+        bsr.w   DRAWT
+        move.w  $1e(a4),d0
+        mulu.w  #6,d0
+        lea     ${a_gopos:x}.l,a0
+        adda.w  d0,a0
+        move.w  (a0),d3
+        muls.w  d5,d3
+        add.w   d1,d3
+        move.w  d3,$46(a4)
+        move.w  2(a0),d3
+        sub.w   4(a0),d3
+        add.w   d2,d3
+        move.w  d3,$48(a4)
+gf_sk:  btst    #1,d4
+        beq.w   gf_eye
+        move.w  #{G_SKX},d3
+        muls.w  d5,d3
+        add.w   d1,d3
+        move.w  d3,$46(a4)
+        move.w  #{G_SKY},d3
+        add.w   d2,d3
+        move.w  d3,$48(a4)
+gf_eye: btst    #2,d4
+        beq.w   gf_bd
+        lea     ${GT['glow']:x}.l,a2
+        bsr.w   DRAWT
+gf_bd:  lea     ${GT['norm']:x}.l,a2
+        btst    #0,d4
+        beq.w   gf_b1
+        lea     ${GT['nofl']:x}.l,a2
+gf_b1:  btst    #1,d4
+        beq.w   gf_b2
+        lea     ${GT['rais']:x}.l,a2
+gf_b2:  bsr.w   DRAWT
+gf_out: movem.l (sp)+,d0-d7/a0-a6
+        move.l  #$ec8c,(a7)
+        rts
+; his death: t = $44 (1..): flicker to 24, the crumble (2 tiles a frame) 25-54, the eyes hang to 84
+GDIE:   move.w  $44(a6),d0
+        cmpi.w  #24,d0
+        bgt.w   gd_cr
+        move.w  d0,d3
+        andi.w  #7,d3
+        cmpi.w  #2,d3
+        blt.w   gf_out
+        bne.w   gd_f1
+        sub.w   d5,d1
+gd_f1:  lea     ${GT['glow']:x}.l,a2
+        bsr.w   DRAWT
+        lea     ${GT['norm']:x}.l,a2
+        cmpi.w  #10,$44(a6)
+        blt.w   gd_f2
+        lea     ${GT['nofl']:x}.l,a2
+gd_f2:  bsr.w   DRAWT
+        bra.w   gf_out
+gd_cr:  cmpi.w  #85,d0
+        bge.w   gf_out
+        lea     ${GT['glow']:x}.l,a2
+        cmpi.w  #75,d0
+        blt.w   gd_e
+        lea     ${GT['plain']:x}.l,a2
+gd_e:   bsr.w   DRAWT
+        move.w  $44(a6),d0
+        subi.w  #25,d0
+        movea.w d0,a3
+        add.w   d0,d0
+        cmpi.w  #60,d0
+        blt.w   gd_g
+        moveq   #60,d0
+gd_g:   movea.w d0,a5
+        andi.l  #$ffff,d0
+        divu.w  #12,d0
+        moveq   #4,d4
+        sub.w   d0,d4
+        ble.w   gd_t
+        move.w  d4,d0
+        add.w   d0,d0
+        lea     ${GT['nofl'] + 2:x}.l,a2
+        bsr.w   DRAWN
+gd_t:   move.w  a5,d0
+        cmpi.w  #60,d0
+        bge.w   gd_s
+        andi.l  #$ffff,d0
+        divu.w  #12,d0
+        addq.w  #1,d0
+        mulu.w  #12,d0
+        sub.w   a5,d0
+        move.w  a5,d3
+        mulu.w  #6,d3
+        lea     ${GT['crumb']:x}.l,a2
+        adda.w  d3,a2
+        bsr.w   DRAWN
+gd_s:   move.w  a5,d4
+        move.w  d4,d0
+        subi.w  #16,d0
+        bpl.w   gd_sl
+        moveq   #0,d0
+gd_sl:  cmp.w   d4,d0
+        bge.w   gf_out
+        move.w  d0,d3
+        lsr.w   #1,d3
+        neg.w   d3
+        add.w   a3,d3
+        cmpi.w  #8,d3
+        bge.w   gd_sn
+        movem.l d0-d4,-(sp)
+        lea     ${GT['crumb']:x}.l,a1
+        mulu.w  #6,d0
+        adda.w  d0,a1
+        cmpi.b  #$ff,1(a1)
+        beq.w   gd_sx
+        move.w  d3,d0
+        add.w   d0,d0
+        sub.w   d0,d2
+        move.w  2(a7),d0
+        mulu.w  #5,d0
+        andi.w  #3,d0
+        subq.w  #1,d0
+        add.w   d0,d1
+        moveq   #{G_SPARK},d0
+        cmpi.w  #4,d3
+        blt.w   gd_sb
+        addq.w  #1,d0
+gd_sb:  move.w  d0,d3
+        add.w   d6,d3
+        eor.w   d7,d3
+        moveq   #0,d4
+        jsr     $50ca.l
+gd_sx:  movem.l (sp)+,d0-d4
+gd_sn:  addq.w  #1,d0
+        bra.w   gd_sl
+; a sprite table at a2 (dc.w n, n entries of 6 bytes) / d0 entries at a2
+DRAWT:  move.w  (a2)+,d0
+DRAWN:  subq.w  #1,d0
+        bmi.w   dw_x
+dw_lp:  cmpi.b  #$ff,1(a2)
+        beq.w   dw_n
+        move.w  4(a2),d3
+        add.w   d6,d3
+        eor.w   d7,d3
+        movem.l d0/d4/a2,-(sp)
+        movea.l a2,a1
+        moveq   #0,d4
+        jsr     $50ca.l
+        movem.l (sp)+,d0/d4/a2
+dw_n:   addq.l  #6,a2
+        dbra    d0,dw_lp
+dw_x:   rts
+; ---- the caster: phases $38 (frame in phase $3a): 0 charge, 1 discharge, 2 the storm, 3 the orb shrinks,
+; 4 the staff goes up, 5 the gold bolt into the sky, 6 the gold bolt onto the commander, 7 a hold.
+; $1e the orb's size (-1 none), $2c his pose (bit 0 no flame, 1 the staff raised, 2 eyes glowing, 3 the dark),
+; $2a the step of the current bolt, $2e bolts left, $28 / $3c / $3e the target and where it stands, $40 a seed,
+; $44 the seed of the bolts out of the orb, $46 / $48 the orb's top / the skull (GFR writes them)
+GCAST:  movem.l d1-d7/a1-a6,-(sp)
+        movea.w $34(a6),a5
+        tst.w   (a5)
+        beq.w   gc_end
+        btst.b  #2,$22(a5)
+        bne.w   gc_end
+        addq.w  #1,$20(a6)
+        move.w  $3a(a6),d1
+        move.w  $38(a6),d0
+        beq.w   gc_p0
+        cmpi.w  #1,d0
+        beq.w   gc_p1
+        cmpi.w  #2,d0
+        beq.w   gc_p2
+        cmpi.w  #3,d0
+        beq.w   gc_p3
+        cmpi.w  #4,d0
+        beq.w   gc_p4
+        cmpi.w  #5,d0
+        beq.w   gc_p5
+        cmpi.w  #6,d0
+        beq.w   gc_p6
+        cmpi.w  #7,d0
+        beq.w   gc_p7
+        bra.w   gc_end
+gc_next:
+        addq.w  #1,$38(a6)
+        clr.w   $3a(a6)
+        bra.w   gc_x
+gc_cont:
+        addq.w  #1,$3a(a6)
+gc_x:   btst.b  #3,$2d(a6)
+        beq.w   gc_r
+        bsr.w   GPAL
+gc_r:   movem.l (sp)+,d1-d7/a1-a6
+        rts
+gc_p0:  move.w  #1,$2c(a6)
+        lea     ${a_gcsz:x}.l,a0
+        moveq   #0,d0
+        move.b  0(a0,d1.w),d0
+        move.w  d0,$1e(a6)
+        move.w  d1,d0
+        lsl.w   #3,d0
+        lea     ${a_gbuzz:x}.l,a0
+        adda.w  d0,a0
+        bsr.w   PSG8
+        cmpi.w  #{G_CHG - 1},d1
+        bge.w   gc_next
+        bra.w   gc_cont
+gc_p1:  move.w  #13,$2c(a6)
+        tst.w   d1
+        bne.w   g1_a
+        bsr.w   PSGOFF
+        bsr.w   THUND
+        moveq   #1,d0
+        moveq   #4,d1
+        moveq   #0,d2
+        move.w  #3000,d3
+        jsr     ${LF['FLASH']:x}.l
+        move.w  $3a(a6),d1
+g1_a:   lea     ${a_gdsz:x}.l,a0
+        moveq   #0,d0
+        move.b  0(a0,d1.w),d0
+        move.w  d0,$1e(a6)
+        cmpi.w  #11,d1
+        blt.w   gc_cont
+        move.w  #{G_NB},$2e(a6)
+        clr.w   $2a(a6)
+        bra.w   gc_next
+gc_p2:  move.w  #13,$2c(a6)
+        moveq   #0,d0
+        move.w  $20(a6),d0
+        divu.w  #3,d0
+        move.w  d0,$44(a6)
+        swap    d0
+        moveq   #2,d2
+        cmpi.w  #2,d0
+        bne.w   g2_s
+        moveq   #3,d2
+g2_s:   move.w  d2,$1e(a6)
+        move.w  $2a(a6),d2
+        bne.w   g2_1
+        tst.w   $2e(a6)
+        beq.w   gc_next
+        bsr.w   GTGT
+        beq.w   gc_next
+        bsr.w   THUND
+        jsr     $6722.l
+        move.w  d0,$40(a6)
+        bra.w   g2_n
+g2_1:   cmpi.w  #4,d2
+        bne.w   g2_n
+        bsr.w   GROLL
+g2_n:   addq.w  #1,$2a(a6)
+        cmpi.w  #{G_BOLTF},$2a(a6)
+        blt.w   gc_cont
+        clr.w   $2a(a6)
+        bra.w   gc_cont
+gc_p3:  move.w  #13,$2c(a6)
+        lea     ${a_gssz:x}.l,a0
+        moveq   #0,d0
+        move.b  0(a0,d1.w),d0
+        move.w  d0,$1e(a6)
+        cmpi.w  #11,d1
+        blt.w   gc_cont
+        moveq   #{i_revy},d0
+        jsr     ${LF['FXUP']:x}.l
+        move.w  #-1,$1e(a6)
+        bra.w   gc_next
+gc_p4:  move.w  #14,$2c(a6)
+        cmpi.w  #5,d1
+        blt.w   gc_cont
+        bra.w   gc_next
+gc_p5:  move.w  #14,$2c(a6)
+        tst.w   d1
+        bne.w   g5_a
+        bsr.w   THUND
+g5_a:   cmpi.w  #13,d1
+        blt.w   gc_cont
+        bra.w   gc_next
+gc_p6:  move.w  #14,$2c(a6)
+        tst.w   d1
+        bne.w   g6_1
+        bsr.w   GCMD
+        bsr.w   THUND
+        move.w  $3a(a6),d1
+g6_1:   cmpi.w  #6,d1
+        blt.w   g6_x
+        move.w  #6,$2c(a6)
+        cmpi.w  #6,d1
+        bne.w   g6_x
+        bsr.w   GROLL
+        moveq   #1,d0
+        moveq   #4,d1
+        moveq   #-1,d2
+        moveq   #0,d3
+        jsr     ${LF['FLASH']:x}.l
+        move.w  $3a(a6),d1
+g6_x:   cmpi.w  #15,d1
+        blt.w   gc_cont
+        bra.w   gc_next
+gc_p7:  move.w  #6,$2c(a6)
+        cmpi.w  #19,d1
+        blt.w   gc_cont
+gc_end: bsr.w   PSGOFF
+        lea     ${FLS:x}.l,a0
+        tst.w   6(a0)
+        beq.w   ge_1
+        move.w  #1,(a0)
+        move.w  #-1,2(a0)
+ge_1:   movea.w $34(a6),a5
+        bset.b  #4,$22(a5)
+        clr.w   ${GCP:x}.l
+        clr.w   (a6)
+        bra.w   gc_r
+; the next target (the enemies in turn, as the Archsage's bolts); Z set: none
+GTGT:   lea     $ffffe6e0.l,a1
+        jsr     $e7cc.l
+        lea     $ffffe6e0.l,a2
+        moveq   #0,d1
+gt_c:   cmpi.w  #-1,(a2)+
+        beq.w   gt_n
+        addq.w  #1,d1
+        bra.w   gt_c
+gt_n:   tst.w   d1
+        beq.w   gt_x
+        moveq   #0,d0
+        move.w  #{G_NB},d0
+        sub.w   $2e(a6),d0
+        subq.w  #1,$2e(a6)
+        divu.w  d1,d0
+        swap    d0
+        add.w   d0,d0
+        lea     $ffffe6e0.l,a2
+        movea.w 0(a2,d0.w),a1
+        bsr.w   GSETT
+        moveq   #1,d0
+gt_x:   rts
+GSETT:  move.w  a1,$28(a6)
+        move.w  $e(a1),$3c(a6)
+        exg     a1,a6
+        jsr     $ebb2.l
+        exg     a1,a6
+        move.w  d0,$3e(a6)
+        rts
+; the gold bolt's target: the enemy commander, else anyone still standing
+GCMD:   clr.w   $28(a6)
+        lea     $ffffe6e0.l,a1
+        jsr     $e7cc.l
+        moveq   #0,d3
+gm_ps:  lea     $ffffe6e0.l,a2
+gm_lp:  move.w  (a2)+,d0
+        cmpi.w  #-1,d0
+        beq.w   gm_nx
+        movea.w d0,a1
+        tst.w   (a1)
+        beq.w   gm_lp
+        btst.b  #2,$22(a1)
+        bne.w   gm_lp
+        tst.w   d3
+        bne.w   gm_ok
+        btst.b  #4,$23(a1)
+        beq.w   gm_lp
+gm_ok:  bsr.w   GSETT
+        rts
+gm_nx:  addq.w  #1,d3
+        cmpi.w  #2,d3
+        blt.w   gm_ps
+        rts
+; one roll against the target $28 (a kill: his hit/fall state, as the Archsage's bolts)
+GROLL:  move.w  $28(a6),d0
+        beq.w   gr_x
+        movea.w d0,a1
+        tst.w   (a1)
+        beq.w   gr_x
+        btst.b  #2,$22(a1)
+        bne.w   gr_x
+        jsr     $ed54.l
+        tst.w   d2
+        beq.w   gr_x
+        movea.w $28(a6),a1
+        movea.w $36(a1),a0
+        move.w  $18(a0),(a1)
+        exg     a1,a6
+        jsr     $f4d4.l
+        exg     a1,a6
+        move.w  $30(a6),$32(a1)
+gr_x:   rts
+; in the dark: the bolt colours (orange, gold, magenta, purple, white) keep their light, the red burns brighter
+GPAL:   movem.l d0-d3/a0-a3,-(sp)
+        lea     ${FLS:x}.l,a0
+        tst.w   6(a0)
+        beq.w   gp_x
+        cmpi.w  #-1,2(a0)
+        bne.w   gp_x
+        lea     ${SAVE:x}.l,a0
+        lea     ${PAL:x}.l,a1
+        lea     ${FLASHED:x}.l,a2
+        lea     ${a_gpi:x}.l,a3
+        moveq   #0,d2
+        moveq   #4,d3
+gp_lp:  moveq   #0,d0
+        move.b  (a3)+,d0
+        add.w   d0,d0
+        move.w  0(a0,d0.w),d1
+        cmp.w   0(a1,d0.w),d1
+        beq.w   gp_n
+        move.w  d1,0(a1,d0.w)
+        move.w  d1,0(a2,d0.w)
+        moveq   #1,d2
+gp_n:   dbra    d3,gp_lp
+        move.w  #$000e,d1
+        cmp.w   16(a1),d1
+        beq.w   gp_e
+        move.w  d1,16(a1)
+        move.w  d1,16(a2)
+        moveq   #1,d2
+gp_e:   tst.w   d2
+        beq.w   gp_x
+        jsr     $5b62.l
+gp_x:   movem.l (sp)+,d0-d3/a0-a3
+        rts
+; a column of bolt pieces: d1 x, d2 its bottom, pieces d4 .. d5-1 counted up from the bottom, d6 a seed,
+; d7 0 purple 16x32 / 1 gold 32x32
+PCOL:   movem.l d0-d7/a0-a1,-(sp)
+        movea.w d2,a0
+pc_lp:  cmp.w   d5,d4
+        bge.w   pc_x
+        move.w  d4,d0
+        addq.w  #1,d0
+        lsl.w   #5,d0
+        move.w  a0,d2
+        sub.w   d0,d2
+        addi.w  #16,d2
+        cmpi.w  #-16,d2
+        blt.w   pc_x
+        moveq   #0,d3
+        lea     ${a_gly:x}.l,a1
+        tst.w   d7
+        bne.w   pc_f
+        moveq   #0,d0
+        move.w  d6,d0
+        add.w   d4,d0
+        divu.w  #3,d0
+        swap    d0
+        lsl.w   #3,d0
+        move.w  d0,d3
+        lea     ${a_glp:x}.l,a1
+pc_f:   addi.w  #${FT:x},d3
+        move.w  d6,d0
+        lsr.w   #1,d0
+        add.w   d4,d0
+        andi.w  #3,d0
+        lsl.w   #8,d0
+        lsl.w   #3,d0
+        or.w    d0,d3
+        movem.l d4,-(sp)
+        moveq   #0,d4
+        jsr     $50ca.l
+        movem.l (sp)+,d4
+        addq.w  #1,d4
+        bra.w   pc_lp
+pc_x:   movem.l (sp)+,d0-d7/a0-a1
+        rts
+; d5 = the number of 32-line pieces from y = d2 up past the top of the screen
+NPC:    move.w  d2,d5
+        addi.w  #31,d5
+        asr.w   #5,d5
+        addq.w  #1,d5
+        rts
+; a burst: four flipped quarters around d1/d2 (d3 its first tile, a1 the quarter's list)
+QUAD4:  movem.l d0-d4/a1,-(sp)
+        moveq   #0,d4
+        move.w  d3,d0
+        moveq   #3,d3
+qd_lp:  movem.l d0/d3,-(sp)
+        lsl.w   #8,d3
+        lsl.w   #3,d3
+        or.w    d0,d3
+        jsr     $50ca.l
+        movem.l (sp)+,d0/d3
+        dbra    d3,qd_lp
+        movem.l (sp)+,d0-d4/a1
+        rts
+; his bolts, last of all sprites (from BDRAW)
+GDRAW:  movem.l d0-d7/a0-a6,-(sp)
+        move.w  ${GCP:x}.l,d0
+        beq.w   gw_x
+        movea.w d0,a6
+        cmpi.w  #${A_CAST:x},(a6)
+        bne.w   gw_x
+        cmpi.w  #2,$42(a6)
+        bne.w   gw_x
+        move.w  $3a(a6),d0
+        movea.w d0,a3
+        move.w  $38(a6),d0
+        cmpi.w  #1,d0
+        beq.w   gw_p1
+        cmpi.w  #2,d0
+        beq.w   gw_p2
+        cmpi.w  #5,d0
+        beq.w   gw_p5
+        cmpi.w  #6,d0
+        beq.w   gw_p6
+gw_x:   movem.l (sp)+,d0-d7/a0-a6
+        rts
+; the discharge: three bolts up from the orb, growing
+gw_p1:  moveq   #0,d7
+        move.w  $48(a6),d2
+        addq.w  #4,d2
+        moveq   #0,d4
+        move.w  a3,d5
+        lsr.w   #1,d5
+        addq.w  #1,d5
+        moveq   #-8,d0
+g1_lp:  move.w  $46(a6),d1
+        add.w   d0,d1
+        move.w  d0,d6
+        addi.w  #500,d6
+        bsr.w   PCOL
+        addq.w  #8,d0
+        cmpi.w  #8,d0
+        ble.w   g1_lp
+        bra.w   gw_x
+; the storm: two bolts out of the orb into the sky, the bolt from the sky onto the target and its burst
+gw_p2:  moveq   #0,d7
+        move.w  $48(a6),d2
+        addq.w  #4,d2
+        moveq   #0,d4
+        moveq   #8,d5
+        move.w  $44(a6),d6
+        mulu.w  #37,d6
+        moveq   #0,d0
+        move.w  d6,d0
+        divu.w  #40,d0
+        swap    d0
+        subi.w  #16,d0
+        move.w  $46(a6),d1
+        add.w   d0,d1
+        bsr.w   PCOL
+        addi.w  #23,d6
+        moveq   #0,d0
+        move.w  d6,d0
+        divu.w  #44,d0
+        swap    d0
+        subi.w  #22,d0
+        move.w  $46(a6),d1
+        add.w   d0,d1
+        bsr.w   PCOL
+        tst.w   $28(a6)
+        beq.w   gw_x
+        move.w  $2a(a6),d0
+        beq.w   gw_x
+        cmpi.w  #8,d0
+        bgt.w   gw_x
+        move.w  $3c(a6),d1
+        move.w  $3e(a6),d2
+        subq.w  #6,d2
+        bsr.w   NPC
+        moveq   #0,d4
+        cmpi.w  #2,d0
+        bgt.w   g2_f
+        move.w  d5,d4
+        lsr.w   #1,d4
+g2_f:   move.w  $40(a6),d6
+        bsr.w   PCOL
+        move.w  $2a(a6),d0
+        cmpi.w  #5,d0
+        blt.w   gw_x
+        addq.w  #4,d2
+        cmpi.w  #7,d0
+        bge.w   g2_sp
+        move.w  #${FT + 24:x},d3
+        lea     ${a_gqb:x}.l,a1
+        bsr.w   QUAD4
+        bra.w   gw_x
+g2_sp:  move.w  #${FT + 28:x},d3
+        moveq   #0,d4
+        lea     ${a_gsp:x}.l,a1
+        jsr     $50ca.l
+        bra.w   gw_x
+; the gold bolt out of the skull into the sky
+gw_p5:  bsr.w   GUP
+        bra.w   gw_x
+GUP:    moveq   #1,d7
+        move.w  $46(a6),d1
+        move.w  $48(a6),d2
+        bsr.w   NPC
+        moveq   #0,d4
+        cmpa.w  #2,a3
+        bge.w   gu_f
+        cmpi.w  #5,$38(a6)
+        bne.w   gu_f
+        addq.w  #1,d5
+        lsr.w   #1,d5
+gu_f:   move.w  #77,d6
+        bsr.w   PCOL
+        rts
+; the gold bolt onto the commander, then its huge burst
+gw_p6:  cmpa.w  #6,a3
+        bge.w   g6_d
+        bsr.w   GUP
+g6_d:   tst.w   $28(a6)
+        beq.w   gw_x
+        cmpa.w  #12,a3
+        bge.w   gw_x
+        moveq   #1,d7
+        move.w  $3c(a6),d1
+        move.w  $3e(a6),d2
+        subq.w  #6,d2
+        bsr.w   NPC
+        moveq   #0,d4
+        cmpa.w  #4,a3
+        bge.w   g6_f
+        move.w  d5,d4
+        lsr.w   #2,d4
+        cmpa.w  #2,a3
+        bge.w   g6_f
+        move.w  d5,d4
+        lsr.w   #1,d4
+g6_f:   move.w  #78,d6
+        bsr.w   PCOL
+        cmpa.w  #6,a3
+        blt.w   gw_x
+        addq.w  #4,d2
+        move.w  #${FT + 16:x},d3
+        lea     ${a_gqy:x}.l,a1
+        bsr.w   QUAD4
+        bra.w   gw_x
+INIT100RAW:
+"""
+    SIZE[0] = 0x1600; a = r.alloc(0x1600)
     src = f"""
 ; attack state: the charge - his rear frame, the rumble $24, the siren - CHG frames, then the bolts
-ATK100: movea.w $36(a6),a0
+ATK100: cmpi.w  #${T104:x},$36(a6)
+        beq.w   ATK104
+        movea.w $36(a6),a0
         move.w  $8(a0),$2(a6)
         move.w  $a(a0),$4(a6)
         move.w  #{CHG},$1e(a6)
@@ -983,7 +1865,9 @@ ATK100: movea.w $36(a6),a0
         moveq   #$24,d0
         jsr     ${LF['SFX']:x}.l
         move.w  (sp)+,d0
-ATKST:  tst.w   $1e(a6)
+ATKST:  cmpi.w  #${T104:x},$36(a6)
+        beq.w   GSTATE
+        tst.w   $1e(a6)
         beq.w   at_go
         bsr.w   IS101
         beq.w   at_bz
@@ -1047,6 +1931,7 @@ BEAMGO: bset.b  #7,$20(a6)
         bset.b  #5,$22(a1)
         bset.b  #3,$23(a1)
         clr.w   $20(a1)
+        clr.w   $36(a1)
         clr.w   $28(a1)
         clr.w   $2e(a1)
         move.w  #1,$42(a1)
@@ -1108,6 +1993,7 @@ ARCHGO: bset.b  #7,$20(a6)
         bset.b  #5,$22(a1)
         bset.b  #3,$23(a1)
         clr.w   $20(a1)
+        clr.w   $36(a1)
         clr.w   $28(a1)
         clr.w   $42(a1)
         move.w  #{NB},$2e(a1)
@@ -1126,7 +2012,11 @@ ag_x:   bset.b  #4,$22(a6)
         bclr.b  #7,$20(a6)
         rts
 ; the caster (object handler): a bolt every PER frames, its roll HITF frames later; NB bolts
-CAST:   movem.l d1-d7/a1-a6,-(sp)
+CAST:   cmpi.w  #${T104:x},$36(a6)
+        beq.w   GHIT
+        cmpi.w  #2,$42(a6)
+        beq.w   GCAST
+        movem.l d1-d7/a1-a6,-(sp)
         move.w  a6,${CASTP:x}.l
         tst.w   $42(a6)
         bne.w   BEAM
@@ -1336,7 +2226,8 @@ bw_2:   movem.l d4/d7,-(sp)
         bgt.w   bw_lp
         bra.w   bd_x
 ; the end of the battle draw: the current bolt, last of all sprites (phases 0-4: growing, full, flickering out)
-BDRAW:  move.w  ${CASTP:x}.l,d0
+BDRAW:  bsr.w   GDRAW
+        move.w  ${CASTP:x}.l,d0
         beq.w   bd_x
         movea.w d0,a6
         cmpi.w  #${A_CAST:x},(a6)
@@ -1446,19 +2337,26 @@ ARFI:   moveq   #$a,d0
         moveq   #$13,d0
 ar_x:   rts
 """
-    code, LS = assemble(src, a)
+    code, LS = assemble(src + gsrc, a)
     init100 = bytearray(r.orig[0x1DAA:0x1E58])
     sub(init100, bytes.fromhex('337c20940036'), bytes.fromhex('337c') + w(T100) + bytes.fromhex('0036'))
     a_init100 = a + len(code)
+    assert LS['INIT100RAW'] == a_init100
     code = code + bytes(init100)
     r.put(a, code); assert len(code) <= SIZE[0], len(code)
     t100 = bytearray(r.orig[0x2094:0x2094 + 54])
     t100[2:4] = w(A_ARFI); t100[6:8] = w(A_ATK); t100[8:10] = w(A_ARFA)
-    low3 = bytes(t100) + b''.join(jmp(x) for x in (a_init100, LS['ATK100'], LS['ATKST'], LS['CAST'], LS['ARFA'],
+    low3 = bytes(t100) + b''.join(jmp(x) for x in (LS['INITP'], LS['ATK100'], LS['ATKST'], LS['CAST'], LS['ARFA'],
                                                    LS['ARFI']))
     assert D2 + len(low3) == A_ARFI + 6
     r.patch(D2, low3, r.orig[D2:D2 + len(low3)], 'Archsage: big-class table, his attack, trampolines')
     r.patch(0xEC90, jmp(LS['BDRAW']), bytes.fromhex('4cdf7efe4e75'), 'battle draw: the Archsage bolts last')
+    t104 = bytearray(r.orig[0x2094:0x2094 + 54])                  # the Revenant giant: every frame routine is GFR
+    for k in range(9): t104[6 * k + 2:6 * k + 4] = w(GFRT)
+    t104[6:8] = w(A_ATK); t104[0x18:0x1A] = w(A_CAST); t104[0x1E:0x20] = w(0x1E58)
+    assert A_ARFI + 6 == T104 and T104 + 54 == 0x2546
+    r.patch(T104, bytes(t104), r.orig[T104:T104 + 54], 'Revenant giant: his big-class table')
+    r.patch(GFRT, jmp(LS['GFR']), r.orig[GFRT:GFRT + 6], 'Revenant giant: his frame routine (in reserved vectors)')
 
     # ---- 2. status spells made visible ----
     SIZE[0] = 0x300; a = r.alloc(0x300)

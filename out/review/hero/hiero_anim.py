@@ -116,14 +116,14 @@ u = np.arange(nf) / nf
 flut = 0.8 + 0.2 * np.sign(np.sin(np.arange(nf) * 1.6))
 ch = noise(16 * 60 * (230 / 60) ** u, (0.35 + 0.65 * u) * flut, True) + noise(np.full(nf, 28000.0), 0.15 + 0.35 * u, False)
 mix(charge, np.stack([ch, ch], 1))
-# the shot: a hoarse squeal - a high tone near 1.9 kHz whose period jitters every frame (rasp), two tones a little
-# apart beating against each other, over a high periodic-noise buzz (about 600 Hz) and a white crack at the start;
+# the shot: a hoarse squeal - a high tone near 3.1 kHz whose period jitters +-10% every frame (rasp), two tones a little
+# apart beating against each other, over a loud high periodic-noise buzz (about 1.1 kHz) and a white crack at the start;
 # held while the beam burns, sliding down a little and fading as it goes
 nb = (t[0] - shot - 1300) * 60 // 1000
 v = np.clip(1.15 - np.arange(nb) / nb, 0, 1)
 rj = np.random.RandomState(7)
-f = 1900 * (0.85 + 0.15 * v) * (1 + 0.06 * rj.uniform(-1, 1, nb))
-sh = psg(f, 0.7 * v) + psg(f * 1.03, 0.45 * v) + noise(np.full(nb, 16 * 600.0), 0.55 * v, True) \
+f = 3100 * (0.88 + 0.12 * v) * (1 + 0.10 * rj.uniform(-1, 1, nb))
+sh = psg(f, 0.85 * v) + psg(f * 1.045, 0.6 * v) + noise(np.full(nb, 16 * 1100.0), 0.75 * v, True) \
      + noise(np.full(nb, 56000.0), np.clip(0.9 - np.arange(nb) / 6, 0.1, 1) * v, False)
 mix(shot, np.stack([sh, sh], 1))
 cr = ld(0x21)

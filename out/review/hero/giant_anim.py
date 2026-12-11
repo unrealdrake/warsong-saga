@@ -21,6 +21,7 @@ HX, HY = 40, 128 - 80 - 6
 GS = giant11.S
 NOFLAME = [''.join('.' if (y <= 13 and x <= 13 and c in 'pmw') else c for x, c in enumerate(r)) for y, r in enumerate(GS)]
 FG, FN = grid(GS, 48), grid(NOFLAME, 48)
+EYES = [(x, 19) for x in range(20, 34) if GS[19][x] in 'rw']
 CX, CY = HX + 6, HY + 7                         # the flame centre (the orb grows from it)
 OX, OY = CX + 13, CY - 8                        # the orb centre at full size
 SOL = orig.frames(orig.tiles(2)); W0 = SOL[:2]; DEAD = SOL[5]
@@ -124,12 +125,19 @@ def burst(d, x0, y0, r):
             if q <= r: px(d, x0 + x, y0 + y, WH if q < r * 0.4 else (M if q < r * 0.75 else P))
     for k in range(10):
         a = k * math.pi / 5; px(d, int(x0 + math.cos(a) * (r + 3)), int(y0 + math.sin(a) * (r + 3) / 1.6), WH)
-def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0, storm=False):
+def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0, storm=False, dim=None):
     im = bg(dark); d = ImageDraw.Draw(im)
     for i in sorted(range(10), key=lambda i: pos[i][1]):
         f = DEAD if down[i] else W0[step[0] // 2 % 2]
         paste(im, [rw[::-1] for rw in f], pos[i][0] * Z, pos[i][1] * Z, Z)
-    paste(im, FG if flame and not storm else FN, HX * Z, HY * Z, Z)
+    if dim is None: dim = 0.5 * dark                     # he darkens with the sky, the red eyes keep glowing
+    gim = Image.new('RGBA', (48 * Z, 80 * Z), (0, 0, 0, 0))
+    paste(gim, FG if flame and not storm else FN, 0, 0, Z)
+    if dim:
+        a = np.array(gim).astype(float); a[..., :3] *= (1 - dim)
+        for (ex, ey) in EYES: a[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, :3] = np.array(gim)[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, :3]
+        gim = Image.fromarray(a.astype(np.uint8))
+    im.paste(gim, (HX * Z, HY * Z), gim)
     if storm:                                   # the burst orb keeps pulsing and spitting bolts into the sky
         r = 13 + (t % 3) * 2; flame = False
         rnd = random.Random(900 + t)

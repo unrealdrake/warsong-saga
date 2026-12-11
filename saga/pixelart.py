@@ -377,6 +377,7 @@ def resource(cid):
 
 def anim_handler(cid):
     if cid == 100: return ARCH_HANDLER              # 2026-12-10 Archsage: big frames + ten bolts, one per target (mechanics)
+    if cid == 101: return ARCH_HANDLER              # 2026-12-11 Hierophant: the same handler; mechanics gives him the beam
     if cid == 94: return STAR_HANDLER               # 2026-12-10 Star Ranger: big frames + Ganelon's column, of fire (mechanics)
     import sprites2_classes
     if cid in sprites2_classes.BIG: return 0x1DAA if cid < 113 else 0x488     # 37-tile riders / beasts

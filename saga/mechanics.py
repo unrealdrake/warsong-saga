@@ -6,7 +6,7 @@
 * status spells made visible: pop-up text over the victims, sleeping units greyed, confused units face the other way
 * AI: commanders and troops decide whether to rest/heal with some randomness and look at the battle around them
 """
-import os, struct
+import os, struct, random
 from asm68k import assemble
 
 # ---------------------------------------------------------------- pop-up words (8x16 sprite letters)
@@ -280,7 +280,8 @@ tp_no:  movem.l (sp)+,d0-d3
     # of 33 classes) or $32 (the engine's own spell sound).
     SND_CRIT, SND_DEADLY, SND_CAST = 0x3B, 0x23, 0x39
     IMPACT = {'bolt': (4, 0x2A), 'fire': (16, 0x29), 'ice': (6, 0x29), 'holy': (4, 0x3B), 'dark': (4, 0x24),
-              'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A), 'flame': (6, 0x29), 'arch': (4, 0x2A)}
+              'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A), 'flame': (6, 0x29), 'arch': (4, 0x2A),
+              'beam': (4, 0x2A)}
     a_snd = r.add(b''.join(struct.pack('>HH', *IMPACT[k]) for k in fx.KINDS))
     # A1: while one of our sounds plays, the engine's clash / death cries on the same driver channel are skipped
     # (dc.w sound, frames, window offset: 0 channel A, 8 channel B = the class cries $21 $22 $25 $34 $35)
@@ -935,7 +936,40 @@ ORIG:
                       0xB0 | min(15, att + 2), 0])
     a_sir = r.add(sir)
     a_l16 = r.add(bytes([0, 0x05, 0, 0]))
-    SIZE[0] = 0x500; a = r.alloc(0x500)
+    # 2026-12-11 Hierophant (101) shares this handler, table and trampolines (his frames are laid out the same: stand,
+    # strike = the shot, rear = the charge); ATK100 / ATKST / CAST / BDRAW tell him apart by the class of the
+    # combatant on his side ($FFE3DA side 0, $FFE422 side 1 - the words $E27A spawns the two commanders from).
+    # Charge: BUZZ writes the PSG every frame - the noise channel's periodic buzz clocked by tone 3, climbing
+    # 60 -> 230 Hz and swelling, every 5th frame a white crackle (a live wire, "тзззз"). Then BEAMGO spawns the beam
+    # (the caster object with $42 = 1): it grows from the orb BSPD px a frame to the edge of the field, every enemy the
+    # front passes gets a roll $ED54 (a kill as in $2564), then it burns HOLD frames, rolling against every enemy
+    # still standing every BREP frames, flickering thin / thick. Its squeal (SQUEAL): tone 2 near 3.1 kHz jittered
+    # +-14% every frame over a 1.1 kHz periodic buzz, a white crack for the first frames, fading as it burns out.
+    i_beam = fx.KINDS.index('beam')
+    ORBX, ORBY, BSPD, BMAX, HOLD, BREP = 2, 13, 32, 352, 36, 12
+    CLK = 3579545
+    buz = b''
+    for i in range(CHG):
+        u = i / CHG
+        f = 60 * (230 / 60) ** u
+        N = min(1023, round(CLK / 32 / 16 / f))
+        att = min(15, round((1 - u) * 6) + (1 if (i // 2) % 2 else 0))
+        buz += bytes([0xE4 if i % 5 == 4 else 0xE3, 0xC0 | (N & 15), (N >> 4) & 0x3F, 0xDF, 0xBF, 0xF0 | att, 0xF0 | att, 0xF0 | att])
+    a_buz = r.add(buz)
+    NBF = (BMAX + 16 + BSPD - 1) // BSPD + HOLD
+    rj = random.Random(101)
+    sq = b''
+    for i in range(NBF + 1):
+        v = max(0.0, 1 - i / NBF)
+        f = 3100 * (0.88 + 0.12 * v) * (1 + 0.14 * rj.uniform(-1, 1))
+        N2 = min(1023, round(CLK / 32 / f))
+        att = min(15, round((1 - v) * 9))
+        crack = i < 4
+        sq += bytes([0xE4 if crack else 0xE3, 0xC6, 0x00, 0xDF, 0xA0 | (N2 & 15), (N2 >> 4) & 0x3F,
+                     0xF0 | (0 if crack else min(15, att + 1)), 0xB0 | att])
+    a_sq = r.add(sq)
+    a_l32 = r.add(bytes([0, 0x0C, 0, 0]))
+    SIZE[0] = 0x900; a = r.alloc(0x900)
     src = f"""
 ; attack state: the charge - his rear frame, the rumble $24, the siren - CHG frames, then the bolts
 ATK100: movea.w $36(a6),a0
@@ -943,18 +977,98 @@ ATK100: movea.w $36(a6),a0
         move.w  $a(a0),$4(a6)
         move.w  #{CHG},$1e(a6)
         move.w  #${A_ATKST:x},(a6)
+        bsr.w   IS101
+        beq.w   ATKST
         move.w  d0,-(sp)
         moveq   #$24,d0
         jsr     ${LF['SFX']:x}.l
         move.w  (sp)+,d0
 ATKST:  tst.w   $1e(a6)
         beq.w   at_go
+        bsr.w   IS101
+        beq.w   at_bz
         bsr.w   SIREN
+        jmp     $23ac.l
+at_bz:  bsr.w   BUZZ
         jmp     $23ac.l
 at_go:  movem.l d1-d7/a1-a6,-(sp)
         addq.w  #1,$20(a6)
+        bsr.w   IS101
+        beq.w   at_bm
         bsr.w   ARCHGO
         jmp     $2546.l
+at_bm:  bsr.w   BEAMGO
+        jmp     $2546.l
+; Z set: the commander a6 is a Hierophant (101)
+IS101:  move.l  a0,-(sp)
+        lea     $ffffe3da.l,a0
+        btst.b  #0,$22(a6)
+        beq.w   i1_0
+        lea     $ffffe422.l,a0
+i1_0:   cmpi.w  #101,(a0)
+        movea.l (sp)+,a0
+        rts
+; his charge: the PSG noise channel's buzz, one table row (8 bytes) a frame
+BUZZ:   movem.l d0/a0,-(sp)
+        move.w  #{CHG},d0
+        sub.w   $1e(a6),d0
+        lsl.w   #3,d0
+        lea     ${a_buz:x}.l,a0
+        adda.w  d0,a0
+        bsr.w   PSG8
+        movem.l (sp)+,d0/a0
+        rts
+; eight PSG writes from (a0); the watchdog SIRTK silences it 3 frames after it stops being fed
+PSG8:   move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.b  (a0)+,$c00011.l
+        move.w  #3,${SIRT:x}.l
+        rts
+; the charge is done: the beam tiles up, a white flash, the beam object spawned at the orb (the strike frame stays)
+BEAMGO: bset.b  #7,$20(a6)
+        moveq   #{i_beam},d0
+        jsr     ${LF['FXUP']:x}.l
+        clr.w   $2e(a6)
+        jsr     $6544.l
+        bne.w   ag_x
+        movea.l a0,a1
+        move.w  #${A_CAST:x},(a1)
+        move.w  a6,$34(a1)
+        move.w  $30(a6),$30(a1)
+        clr.w   $22(a1)
+        move.b  $22(a6),d0
+        andi.b  #1,d0
+        move.b  d0,$22(a1)
+        bset.b  #5,$22(a1)
+        bset.b  #3,$23(a1)
+        clr.w   $20(a1)
+        clr.w   $28(a1)
+        clr.w   $2e(a1)
+        move.w  #1,$42(a1)
+        move.w  #-16,$3c(a1)
+        clr.w   $44(a1)
+        jsr     $f4c2.l
+        neg.w   d0
+        move.w  d0,$40(a1)
+        muls.w  #{ORBX},d0
+        add.w   $e(a6),d0
+        move.w  d0,$e(a1)
+        move.w  d0,$38(a1)
+        move.w  $12(a6),d0
+        subi.w  #{ORBY},d0
+        move.w  d0,$12(a1)
+        move.w  d0,$3a(a1)
+        moveq   #1,d0
+        moveq   #3,d1
+        moveq   #-1,d2
+        moveq   #0,d3
+        jsr     ${LF['FLASH']:x}.l
+        rts
 SIREN:  movem.l d0/a0,-(sp)
         move.w  #{CHG},d0
         sub.w   $1e(a6),d0
@@ -995,6 +1109,7 @@ ARCHGO: bset.b  #7,$20(a6)
         bset.b  #3,$23(a1)
         clr.w   $20(a1)
         clr.w   $28(a1)
+        clr.w   $42(a1)
         move.w  #{NB},$2e(a1)
         jsr     $f4c2.l
         muls.w  #-{PALMX},d0
@@ -1013,6 +1128,8 @@ ag_x:   bset.b  #4,$22(a6)
 ; the caster (object handler): a bolt every PER frames, its roll HITF frames later; NB bolts
 CAST:   movem.l d1-d7/a1-a6,-(sp)
         move.w  a6,${CASTP:x}.l
+        tst.w   $42(a6)
+        bne.w   BEAM
         moveq   #0,d0
         move.w  $20(a6),d0
         addq.w  #1,$20(a6)
@@ -1092,12 +1209,140 @@ cs_end: movea.w $34(a6),a1
         clr.w   (a6)
 cs_x:   movem.l (sp)+,d1-d7/a1-a6
         rts
+; Hierophant's beam (the caster object with $42 = 1): $3c its length, $38/$3a the orb, $40 the direction (+-1),
+; $20 frames since it fired, $44 frames it has burned at full length; the orb is followed every frame (he can be pushed)
+BEAM:   movea.w $34(a6),a0
+        move.w  $40(a6),d0
+        muls.w  #{ORBX},d0
+        add.w   $e(a0),d0
+        move.w  d0,$38(a6)
+        move.w  $12(a0),d0
+        subi.w  #{ORBY},d0
+        move.w  d0,$3a(a6)
+        move.w  $20(a6),d0
+        addq.w  #1,$20(a6)
+        cmpi.w  #{NBF},d0
+        bls.w   bm_s
+        move.w  #{NBF},d0
+bm_s:   lsl.w   #3,d0
+        lea     ${a_sq:x}.l,a0
+        adda.w  d0,a0
+        bsr.w   PSG8
+        move.w  $3c(a6),d5
+        cmpi.w  #{BMAX},d5
+        bge.w   bm_hold
+        move.w  d5,d6
+        addi.w  #{BSPD},d6
+        move.w  d6,$3c(a6)
+        bra.w   bm_roll
+bm_hold:
+        addq.w  #1,$44(a6)
+        cmpi.w  #{HOLD},$44(a6)
+        bgt.w   bm_end
+        moveq   #0,d0
+        move.w  $44(a6),d0
+        divu.w  #{BREP},d0
+        swap    d0
+        tst.w   d0
+        bne.w   cs_x
+        move.w  #-32,d5
+        move.w  #{BMAX + 32},d6
+; every enemy whose distance ahead of the orb is in (d5, d6]: a roll, a kill
+bm_roll:
+        lea     $ffffe6e0.l,a1
+        jsr     $e7cc.l
+        lea     $ffffe6e0.l,a2
+bm_lp:  move.w  (a2)+,d0
+        cmpi.w  #-1,d0
+        beq.w   cs_x
+        movea.w d0,a1
+        tst.w   (a1)
+        beq.w   bm_lp
+        btst.b  #2,$22(a1)
+        bne.w   bm_lp
+        move.w  $e(a1),d0
+        sub.w   $38(a6),d0
+        muls.w  $40(a6),d0
+        cmp.w   d5,d0
+        ble.w   bm_lp
+        cmp.w   d6,d0
+        bgt.w   bm_lp
+        move.w  a1,$28(a6)
+        movem.l d5-d6/a2,-(sp)
+        jsr     $ed54.l
+        movem.l (sp)+,d5-d6/a2
+        tst.w   d2
+        beq.w   bm_lp
+        movea.w $28(a6),a1
+        movea.w $36(a1),a0
+        move.w  $18(a0),(a1)
+        exg     a1,a6
+        jsr     $f4d4.l
+        exg     a1,a6
+        move.w  $30(a6),$32(a1)
+        bra.w   bm_lp
+bm_end: clr.w   ${SIRT:x}.l
+        move.b  #$ff,$c00011.l
+        move.b  #$bf,$c00011.l
+        move.b  #$df,$c00011.l
+        bra.w   cs_end
+; draw the beam: 32x8 pieces from the orb along $40 up to its length, the front piece blazing while it grows;
+; at full length it flickers thick / thin / thickest / thin
+BMDRAW: move.w  $3c(a6),d5
+        ble.w   bd_x
+        moveq   #4,d7
+        cmpi.w  #{BMAX},d5
+        blt.w   bw_1
+        move.w  $44(a6),d0
+        andi.w  #3,d0
+        moveq   #0,d7
+        btst    #0,d0
+        bne.w   bw_1
+        moveq   #4,d7
+        tst.w   d0
+        beq.w   bw_1
+        moveq   #8,d7
+bw_1:   move.w  $38(a6),d1
+        jsr     $ea7a.l
+        move.w  $3a(a6),d2
+        subq.w  #3,d2
+        add.w   d0,d2
+        move.w  $38(a6),d1
+        move.w  #${FT:x},d4
+        tst.w   $40(a6)
+        bpl.w   bw_lp
+        ori.w   #$800,d4
+bw_lp:  cmpi.w  #-32,d1
+        blt.w   bd_x
+        cmpi.w  #352,d1
+        bgt.w   bd_x
+        move.w  d4,d3
+        add.w   d7,d3
+        cmpi.w  #32,d5
+        bgt.w   bw_2
+        cmpi.w  #{BMAX},$3c(a6)
+        bge.w   bw_2
+        move.w  d4,d3
+        addi.w  #12,d3
+bw_2:   movem.l d4/d7,-(sp)
+        moveq   #0,d4
+        lea     ${a_l32:x}.l,a1
+        jsr     $50ca.l
+        movem.l (sp)+,d4/d7
+        move.w  $40(a6),d0
+        lsl.w   #5,d0
+        add.w   d0,d1
+        subi.w  #32,d5
+        bgt.w   bw_lp
+        bra.w   bd_x
 ; the end of the battle draw: the current bolt, last of all sprites (phases 0-4: growing, full, flickering out)
 BDRAW:  move.w  ${CASTP:x}.l,d0
         beq.w   bd_x
         movea.w d0,a6
         cmpi.w  #${A_CAST:x},(a6)
         bne.w   bd_x
+        tst.w   $42(a6)
+        bne.w   BMDRAW
         move.w  $44(a6),d7
         bmi.w   bd_x
         cmpi.w  #4,d7

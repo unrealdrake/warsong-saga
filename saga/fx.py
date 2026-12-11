@@ -394,6 +394,25 @@ def archbolt_set():
     return out + tiles(c)
 
 
+def beam_set():
+    """2026-12-11 Hierophant (101): pieces of his horizontal beam of white light, 32x8 each (4 tiles, one per column):
+    0-3 thin (light-blue edge, 2 white rows), 4-7 thick, 8-11 thickest, 12-15 thick with the blazing front at its
+    right end (mirrored by the sprite flip for the other side); the rest empty"""
+    def piece(rows, head=False):
+        c = canvas(32, 8)
+        for y, v in rows.items():
+            for x in range(32): c[y][x] = v
+        if head:
+            for y in range(8):
+                for x in range(28, 32): c[y][x] = W_ if 1 <= y <= 6 else LBLUE
+        return tiles(c)
+    thin = {2: LBLUE, 3: W_, 4: W_, 5: LBLUE}
+    thick = {1: LBLUE, 2: LBLUE, 3: W_, 4: W_, 5: LBLUE, 6: LBLUE}
+    big = {0: LBLUE, 1: LBLUE, 2: W_, 3: W_, 4: W_, 5: W_, 6: LBLUE, 7: LBLUE}
+    out = piece(thin) + piece(thick) + piece(big) + piece(thick, True)
+    return out + bytes(1024 - len(out))
+
+
 SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 16-31 a quarter of the burst
     'bolt': lambda: tiles(bolt32(5)) + tiles(star_q((W_, W_, LBLUE, BLUE), 12, 3)),
     'fire': lambda: tiles(ball_q()) + tiles(star_q((W_, GOLD, ORANGE, RED), 11, 5, 10)),
@@ -406,8 +425,9 @@ SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 1
     'arcane': lambda: tiles(bolt32(9, W_, MAG, PURP)) + tiles(star_q((W_, MAG, MAG, PURP), 12, 23)),
     'flame': flame_set,                      # Star Ranger's column (its magic strike's burst shows these bits)     # 2026-12-10
     'arch': archbolt_set,                    # Archsage's bolts                                                       # 2026-12-10
+    'beam': beam_set,                        # Hierophant's beam                                                      # 2026-12-11
 }
-KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame', 'arch']
+KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame', 'arch', 'beam']
 # the strike looks like the caster's first spell (UI-13: Earthquake -> rocks, Tornado -> wind, Magic Arrows -> purple
 # bolts, Doom -> darkness), unless the class has its own look in CLASS_KIND
 SPELL_KIND = {4: 'bolt', 5: 'bolt', 21: 'bolt', 22: 'dark', 2: 'fire', 8: 'fire', 17: 'fire', 3: 'ice', 18: 'ice',

@@ -130,12 +130,18 @@ def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0,
     for i in sorted(range(10), key=lambda i: pos[i][1]):
         f = DEAD if down[i] else W0[step[0] // 2 % 2]
         paste(im, [rw[::-1] for rw in f], pos[i][0] * Z, pos[i][1] * Z, Z)
-    if dim is None: dim = 0.5 * dark                     # he darkens with the sky, the red eyes keep glowing
+    if dim is None: dim = 0.5 * dark                     # he darkens with the sky, the red eyes burn brighter
     gim = Image.new('RGBA', (48 * Z, 80 * Z), (0, 0, 0, 0))
     paste(gim, FG if flame and not storm else FN, 0, 0, Z)
     if dim:
         a = np.array(gim).astype(float); a[..., :3] *= (1 - dim)
-        for (ex, ey) in EYES: a[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, :3] = np.array(gim)[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, :3]
+        RED = np.array(RGB0[8], float)
+        glow = set(EYES)                                   # the darker he gets, the redder the eyes burn
+        if dim > 0.3: glow |= {(x + dx, y) for x, y in EYES for dx in (-1, 1)}
+        if dim > 0.4: glow |= {(x, y + dy) for x, y in EYES for dy in (-1, 1)}
+        for (ex, ey) in glow:
+            a[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, :3] = RED
+            a[ey * Z:(ey + 1) * Z, ex * Z:(ex + 1) * Z, 3] = 255
         gim = Image.fromarray(a.astype(np.uint8))
     im.paste(gim, (HX * Z, HY * Z), gim)
     if storm:                                   # the burst orb keeps pulsing and spitting bolts into the sky

@@ -10,7 +10,8 @@ import orig
 # Revenant 104 giant battle mock-up (argv[1] = folder of the game's recorded sounds sXX.wav):
 #  1) the dark flame in his raised hand charges: an orb that swells fast (crackling, a rising grating buzz);
 #  2) a mega discharge: thick purple bolts from the orb straight up into the sky, the sky goes dark violet, thunder;
-#  3) ten purple bolts fall from the sky, one onto each enemy soldier, each with its own thunder; he drops.
+#  3) ten purple bolts fall from the sky, one onto each enemy soldier, each with its own thunder; he drops;
+#     all the while the burst orb pulses in his hand and spits bolts up into the sky.
 Z = 2
 W, H = 320, 128
 SKY, GRASS = (72, 144, 216), (36, 108, 36)
@@ -123,12 +124,19 @@ def burst(d, x0, y0, r):
             if q <= r: px(d, x0 + x, y0 + y, WH if q < r * 0.4 else (M if q < r * 0.75 else P))
     for k in range(10):
         a = k * math.pi / 5; px(d, int(x0 + math.cos(a) * (r + 3)), int(y0 + math.sin(a) * (r + 3) / 1.6), WH)
-def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0):
+def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0, storm=False):
     im = bg(dark); d = ImageDraw.Draw(im)
     for i in sorted(range(10), key=lambda i: pos[i][1]):
         f = DEAD if down[i] else W0[step[0] // 2 % 2]
         paste(im, [rw[::-1] for rw in f], pos[i][0] * Z, pos[i][1] * Z, Z)
-    paste(im, FG if flame else FN, HX * Z, HY * Z, Z)
+    paste(im, FG if flame and not storm else FN, HX * Z, HY * Z, Z)
+    if storm:                                   # the burst orb keeps pulsing and spitting bolts into the sky
+        r = 13 + (t % 3) * 2; flame = False
+        rnd = random.Random(900 + t)
+        ox, oy = CX + r // 2, CY - r // 3
+        for k in range(rnd.randint(2, 4)):
+            b = mega_bolt(1000 + t * 7 + k, (ox + rnd.randint(-r, r), oy - r + 2), (ox + rnd.randint(-30, 45), 0))
+            draw_mega(d, b) if k == 0 else draw_bolt(d, b)
     if r: orb(d, r, t)
     for b, kw in bolts: draw_bolt(d, b, **kw)
     if hit:
@@ -165,12 +173,13 @@ for i, k in enumerate(order):
     b = mega_bolt(100 + 17 * i, (tx + random.Random(i).randint(-24, 24), 0), (tx, ty))
     thunder.append(t[0])
     for reach in (0.5, 1.0):
-        add(scene(dark=1.0, bolts=[(b, dict(reach=reach, mega=True))]), 30); run()
-    add(scene(dark=1.0, bolts=[(b, dict(mega=True))], boom=(tx, ty + 4, 9), flash=0.35), 40); run()
+        add(scene(dark=1.0, bolts=[(b, dict(reach=reach, mega=True))], storm=True, t=len(frames)), 30); run()
+    add(scene(dark=1.0, bolts=[(b, dict(mega=True))], boom=(tx, ty + 4, 9), flash=0.35, storm=True, t=len(frames)), 40); run()
     down[k] = True; cries.append(t[0] - 40)
-    add(scene(dark=1.0, bolts=[(b, dict(mega=True))], boom=(tx, ty + 4, 6)), 40); run()
-    add(scene(dark=1.0, bolts=[(b, dict(glow=False))]), 40); run()
-# the sky clears
+    add(scene(dark=1.0, bolts=[(b, dict(mega=True))], boom=(tx, ty + 4, 6), storm=True, t=len(frames)), 40); run()
+    add(scene(dark=1.0, bolts=[(b, dict(glow=False))], storm=True, t=len(frames)), 40); run()
+# the orb shrinks back into the flame, the sky clears
+for r in (11, 8, 5, 3): add(scene(dark=1.0, flame=False, r=r, t=r), 50)
 for k in range(8): add(scene(dark=1.0 - k / 8), 70)
 add(scene(), 900)
 out = ROOT + '/out/review/hero/rev_battle'

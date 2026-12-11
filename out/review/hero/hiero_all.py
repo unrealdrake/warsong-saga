@@ -82,6 +82,40 @@ for x in range(13, W):
 for y, x in ((7, 14), (14, 14), (6, 16), (15, 16)): G[y][x] = '+'
 head(G); shadow(G); A = [''.join(r) for r in G]
 BIG = [grid(S, 24), grid(A, 24), grid(B, 24)]
+# ---- walk 16x16: head = orig 28 walk frame 0 rows 0-5 cols 0-11 pixel for pixel; the same 45-degree body small:
+#  purple cloak (m lit, p, n shade) with gold lapels, the white orb (light-blue vein) held in both hands at the chest,
+#  gold belt with a white buckle, grey robe, gold hem; two steps (the second bobbed down 1px, feet swapped)
+OW = [''.join(L[v] for v in r) for r in orig.frames(orig.tiles(28))[0]]
+def walk(legs, dy=0):
+    g = [list('.' * 16) for _ in range(16)]
+    for y in range(6):
+        for x, c in enumerate(OW[y][:12]):
+            if c != '.' and y + dy < 16: g[y + dy][x] = c
+    body = {6: "..kpykyyykynk", 7: "..kmpkkwwkknk", 8: "..kmskwwwclsk", 9: "..kmskwcwwlsk",
+            10: "..kmpkklllknk", 11: "..kmpyyywyynk", 12: ".kmppyldkdynnk", 13: ".kmppyldkdynnk"}
+    body.update(legs)
+    for y, r in sorted(body.items()):
+        Y = y + dy if y < 14 else y
+        if Y < 16:
+            for x, c in enumerate(r):
+                if c != '.': g[Y][x] = c
+    for (x, y), c in {(14, 7): '+', (15, 9): '*', (14, 10): '+'}.items():
+        if 0 <= y + dy < 16: g[y + dy][x] = c
+    return [''.join(r) for r in g]
+W1 = walk({14: ".kyyyyyyyyyyyk", 15: "...kddk..kddk"})
+W2 = walk({14: ".kyyyyyyyyyyyk", 15: ".....kddkddk"}, 1)
+SMALL = [grid(W1, 16), grid(W2, 16)]
+# ---- projectile 16x8: a piece of the beam - white core, light-blue edge, a blazing head (no outline, like the originals)
+PROJ_R = ["................",
+          "..............c.",
+          "ccccccccccccccwc",
+          "wwwwwwwwwwwwwwww",
+          "wwwwwwwwwwwwwwww",
+          "ccccccccccccccwc",
+          "..............c.",
+          "................"]
+_M = dict(zip(L, range(16)))
+PROJ = [[_M[c] for c in r] for r in PROJ_R]
 if __name__ == '__main__':
     print('\n'.join(S)); print(); print('\n'.join(A))
     os.chdir(ROOT)
@@ -92,3 +126,21 @@ if __name__ == '__main__':
         paste(im, f, x, 24 + (24 - len(f)) * Z, Z); d.text((x + 4, 6), t, fill=(255, 255, 255)); x += w * Z + 20
     for f in BIG: paste(im, f, x, 24, 2); x += 54
     im.save(ROOT + '/out/review/hero/hiero_frames.png')
+    Og = orig.frames(orig.tiles(28))
+    Z = 8; im = Image.new('RGB', (1300, 2 * (24 * Z + 40) + 90), (74, 110, 60)); d = ImageDraw.Draw(im)
+    for row, (sm, bg, lab) in enumerate(((Og[:3], Og[3:6], 'original 28 Bishop'), (SMALL + [PROJ], BIG, 'Hierophant 101 (new)'))):
+        y = 10 + row * (24 * Z + 40); d.text((4, y), lab, fill=(255, 255, 255)); y += 16
+        x = 0
+        for f in sm: x += paste(im, f, x, y, Z) + 10
+        x += 20
+        for f in bg: x += paste(im, f, x, y, Z) + 10
+    im.save(ROOT + '/out/review/hero/hiero_sheet.png')
+    mf = []
+    for i in range(8):
+        im = Image.new('RGB', (64 * 4, 24 * 4), (36, 108, 36))
+        paste(im, SMALL[i % 2], (8 + i * 4) * 4, 4 * 4, 4)
+        mf.append(im)
+    mf[0].save(ROOT + '/out/review/hero/hiero_map.gif', save_all=True, append_images=mf[1:], duration=220, loop=0)
+    import subprocess
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-stream_loop', '3', '-i', ROOT + '/out/review/hero/hiero_map.gif',
+                    '-vf', 'fps=25,format=yuv420p', ROOT + '/out/review/hero/hiero_map.mp4'], check=True)

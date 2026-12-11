@@ -1,0 +1,174 @@
+import sys, os; sys.path.insert(0, '.')
+import io, contextlib, random, subprocess, wave, math, shutil
+from draw import *
+from pixelart import RGB0
+from PIL import Image, ImageDraw
+import numpy as np
+import giant11
+os.chdir(ROOT)
+import orig
+# Revenant 104 giant battle mock-up (argv[1] = folder of the game's recorded sounds sXX.wav):
+#  1) the dark flame in his raised hand charges: an orb that swells fast (crackling, a rising grating buzz);
+#  2) a mega discharge: thick purple bolts from the orb straight up into the sky, the sky goes dark violet, thunder;
+#  3) ten purple bolts fall from the sky, one onto each enemy soldier, each with its own thunder; he drops.
+Z = 2
+W, H = 320, 128
+SKY, GRASS = (72, 144, 216), (36, 108, 36)
+DSKY = (44, 0, 72)
+P, M, WH = RGB0[12], RGB0[11], RGB0[15]
+HX, HY = 40, 128 - 80 - 6
+GS = giant11.S
+NOFLAME = [''.join('.' if (y <= 13 and x <= 13 and c in 'pmw') else c for x, c in enumerate(r)) for y, r in enumerate(GS)]
+FG, FN = grid(GS, 48), grid(NOFLAME, 48)
+CX, CY = HX + 6, HY + 7                         # the flame centre (the orb grows from it)
+OX, OY = CX + 5, CY - 8                         # the orb centre at full size
+SOL = orig.frames(orig.tiles(2)); W0 = SOL[:2]; DEAD = SOL[5]
+pos = [[196 + 22 * (i % 5) + 9 * (i // 5), 78 + 18 * (i // 5) + 3 * (i % 2)] for i in range(10)]
+down = [False] * 10; step = [0]
+def bg(dark=0.0):
+    sky = tuple(int(a + (b - a) * dark) for a, b in zip(SKY, DSKY))
+    grass = tuple(int(c * (1 - 0.45 * dark)) for c in GRASS)
+    im = Image.new('RGB', (W * Z, H * Z), sky); ImageDraw.Draw(im).rectangle([0, 72 * Z, W * Z, H * Z], fill=grass)
+    return im
+def px(d, x, y, c):
+    if 0 <= x < W and 0 <= y < H: d.rectangle([x * Z, y * Z, x * Z + Z - 1, y * Z + Z - 1], fill=c)
+def orb(d, r, t):
+    """the swelling orb: purple rim, magenta body, white core, crackling sparks"""
+    rnd = random.Random(t)
+    OX, OY = CX + r // 3, CY - r // 2                  # it swells up and forward, off the hand
+    for y in range(-r - 1, r + 2):
+        for x in range(-r - 1, r + 2):
+            q = math.hypot(x, y)
+            if q <= r + 0.5:
+                c = WH if q < r * 0.45 else (M if q < r * 0.8 else P)
+                px(d, OX + x, OY + y, c)
+    for _ in range(3 + r // 2):
+        a = rnd.uniform(0, 2 * math.pi); x, y = OX + math.cos(a) * r, OY + math.sin(a) * r
+        for k in range(rnd.randint(2, 4)):
+            x += math.cos(a) * 2 + rnd.uniform(-1.5, 1.5); y += math.sin(a) * 2 + rnd.uniform(-1.5, 1.5)
+            px(d, int(x), int(y), WH if k == 0 else M)
+def line(cells, p, q):
+    (x0, y0), (x1, y1) = p, q
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(n + 1): cells.add((round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)))
+def zigzag(seed, a, b, step=(5, 9), jit=4):
+    """a jagged bolt from a to b with forks"""
+    rnd = random.Random(seed); (x0, y0), (x1, y1) = a, b
+    L = math.hypot(x1 - x0, y1 - y0); pts = [a]; s = 0
+    while True:
+        s += rnd.randint(*step)
+        if s >= L: pts.append(b); break
+        t = s / L; pts.append((round(x0 + (x1 - x0) * t + rnd.randint(-jit, jit)), round(y0 + (y1 - y0) * t)))
+    forks = []
+    for _ in range(rnd.randint(2, 4)):
+        k = rnd.randrange(1, max(2, len(pts) - 1)); fx, fy = pts[k]; dd = rnd.choice((-1, 1)); f = [(fx, fy)]
+        for _ in range(rnd.randint(1, 3)):
+            fx += dd * rnd.randint(2, 5); fy += rnd.randint(3, 6) * (1 if y1 > y0 else -1); f.append((fx, fy))
+        forks.append(f)
+    return pts, forks
+def draw_bolt(d, b, reach=1.0, thick=False, glow=True):
+    pts, forks = b; core, fk = set(), set()
+    for p, q in zip(pts, pts[1:]): line(core, p, q)
+    for f in forks:
+        for p, q in zip(f, f[1:]): line(fk, p, q)
+    y0 = pts[0][1]; y1 = pts[-1][1]; lim = y0 + (y1 - y0) * reach
+    ok = lambda y: (y <= lim) if y1 >= y0 else (y >= lim)
+    if thick: core |= {(x + 1, y) for x, y in core}
+    if glow:
+        for x, y in core | fk:
+            if ok(y):
+                for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-2, 0), (2, 0)):
+                    px(d, x + dx, y + dy, P if abs(dx) == 2 else M)
+        for x, y in fk:
+            if ok(y): px(d, x, y, M)
+    for x, y in core:
+        if ok(y): px(d, x, y, WH)
+def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0):
+    im = bg(dark); d = ImageDraw.Draw(im)
+    for i in sorted(range(10), key=lambda i: pos[i][1]):
+        f = DEAD if down[i] else W0[step[0] // 2 % 2]
+        paste(im, [rw[::-1] for rw in f], pos[i][0] * Z, pos[i][1] * Z, Z)
+    paste(im, FG if flame else FN, HX * Z, HY * Z, Z)
+    if r: orb(d, r, t)
+    for b, kw in bolts: draw_bolt(d, b, **kw)
+    if hit:
+        ex, ey = hit
+        for k in range(7): px(d, ex - 5 + (k * 5) % 11, ey - 6 + (k * 7) % 12, WH)
+    if flash: im = Image.blend(im, Image.new('RGB', im.size, (200, 120, 255)), flash)
+    return im
+frames, dur, thunder, cries = [], [], [], []
+t = [0]
+def add(im, ms): frames.append(im); dur.append(ms); t[0] += ms
+def run():
+    step[0] += 1
+    for i in range(10):
+        if not down[i]: pos[i][0] -= 1
+for _ in range(5): add(scene(), 120); run()
+# 1) charge: the orb swells fast
+charge = t[0]
+for k, r in enumerate([4, 4, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 15, 16, 16]):
+    add(scene(flame=False, r=r, t=k, dark=0.04 * k / 2), 50); run()
+# 2) mega discharge into the sky
+mega = t[0]; thunder.append(mega)
+ups = [zigzag(500 + k, (OX + dx, OY - 14), (OX + dx * 4 + 8 * k - 8, 0), step=(4, 7), jit=3) for k, dx in enumerate((-4, 0, 4))]
+for k in range(10):
+    dark = min(1.0, 0.4 + 0.08 * k)
+    reach = min(1.0, 0.35 + 0.33 * k)
+    add(scene(flame=False, r=16 - (k // 3), t=50 + k, dark=dark,
+              bolts=[(b, dict(reach=reach, thick=True, glow=k % 2 == 0)) for b in ups], flash=0.35 if k in (1, 2) else 0), 45)
+    run()
+for k in range(4): add(scene(flame=True, dark=1.0), 60); run()
+# 3) ten bolts from the sky, one per soldier
+order = [0, 5, 2, 7, 4, 9, 1, 6, 3, 8]
+for i, k in enumerate(order):
+    tx, ty = pos[k][0] + 8, pos[k][1] + 8
+    b = zigzag(100 + 17 * i, (tx + random.Random(i).randint(-20, 20), 0), (tx, ty))
+    thunder.append(t[0])
+    for reach in (0.45, 1.0):
+        add(scene(dark=1.0, bolts=[(b, dict(reach=reach, thick=True))]), 35); run()
+    add(scene(dark=1.0, bolts=[(b, dict(thick=True))], hit=(tx, ty), flash=0.3), 40); run()
+    down[k] = True; cries.append(t[0] - 40)
+    add(scene(dark=1.0, bolts=[(b, dict(thick=True))], hit=(tx, ty)), 40); run()
+    add(scene(dark=1.0), 50); run()
+# the sky clears
+for k in range(8): add(scene(dark=1.0 - k / 8), 70)
+add(scene(), 900)
+out = ROOT + '/out/review/hero/rev_battle'
+frames[0].save(out + '.gif', save_all=True, append_images=frames[1:], duration=dur, loop=0)
+tmp = ROOT + '/out/review/hero/_rev_tmp'; os.makedirs(tmp, exist_ok=True)
+with open(tmp + '/list.txt', 'w') as fl:
+    for k, (im, ms) in enumerate(zip(frames, dur)):
+        im.save('%s/f%03d.png' % (tmp, k)); fl.write("file 'f%03d.png'\nduration %.3f\n" % (k, ms / 1000))
+    fl.write("file 'f%03d.png'\n" % (len(frames) - 1))
+if len(sys.argv) > 1:
+    def ld(n):
+        w = wave.open('%s/s%02x.wav' % (sys.argv[1], n))
+        a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(float)
+        nz = np.nonzero(np.abs(a).sum(1) > 0)[0]
+        return a[:nz[-1] + 1] if len(nz) else a
+    rate = 44100; au = np.zeros((int(t[0] / 1000 * rate) + rate, 2))
+    def play(events):
+        events = sorted(events)
+        for k, (st, snd) in enumerate(events):
+            a = int(st / 1000 * rate); end = int(events[k + 1][0] / 1000 * rate) if k + 1 < len(events) else len(au)
+            n = min(end - a, len(snd), len(au) - a); au[a:a + n] += snd[:n]
+    th, cr = ld(0x2a), ld(0x21)
+    play([(x, th) for x in thunder])
+    # the charge on the PSG: periodic noise clocked by tone 3 whose period falls fast (a buzz rising ~90 -> 900 Hz)
+    # plus tone 2 a little off it; louder as it rises; cut by the discharge thunder
+    a0, a1 = int(charge / 1000 * rate), int(mega / 1000 * rate); CLK = 3579545
+    sir = np.zeros(a1 - a0); lfsr, ph3, ph2 = 0x8000, 0.0, 0.0
+    for i in range(len(sir)):
+        u = i / len(sir); N = max(1, int(78 / (10 ** u))); f3 = CLK / 32 / N; ph3 += f3 / rate
+        while ph3 >= 1: ph3 -= 1; lfsr = (lfsr >> 1) | ((lfsr & 1) << 15)
+        ph2 += f3 / 16 * 1.06 / rate
+        g = 10 ** (-(int(round((1 - u) * 5)) * 2) / 20)
+        sir[i] = ((1 if lfsr & 1 else -1) * 6500 + (1 if ph2 % 1 < 0.5 else -1) * 3500) * g
+    au[a0:a1, 0] += sir; au[a0:a1, 1] += sir
+    play([(x, cr) for x in cries])
+    w = wave.open(tmp + '/a.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(rate)
+    w.writeframes(np.clip(au, -32768, 32767).astype(np.int16).tobytes()); w.close()
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-i', tmp + '/list.txt', '-i', tmp + '/a.wav',
+                    '-vf', 'fps=50,format=yuv420p', '-c:a', 'aac', '-shortest', out + '.mp4'], check=True)
+shutil.rmtree(tmp)
+print(len(frames), 'frames', t[0], 'ms')

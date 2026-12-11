@@ -21,7 +21,7 @@ GS = giant11.S
 NOFLAME = [''.join('.' if (y <= 13 and x <= 13 and c in 'pmw') else c for x, c in enumerate(r)) for y, r in enumerate(GS)]
 FG, FN = grid(GS, 48), grid(NOFLAME, 48)
 CX, CY = HX + 6, HY + 7                         # the flame centre (the orb grows from it)
-OX, OY = CX + 5, CY - 8                         # the orb centre at full size
+OX, OY = CX + 13, CY - 8                        # the orb centre at full size
 SOL = orig.frames(orig.tiles(2)); W0 = SOL[:2]; DEAD = SOL[5]
 pos = [[196 + 22 * (i % 5) + 9 * (i // 5), 78 + 18 * (i // 5) + 3 * (i % 2)] for i in range(10)]
 down = [False] * 10; step = [0]
@@ -35,7 +35,7 @@ def px(d, x, y, c):
 def orb(d, r, t):
     """the swelling orb: purple rim, magenta body, white core, crackling sparks"""
     rnd = random.Random(t)
-    OX, OY = CX + r // 3, CY - r // 2                  # it swells up and forward, off the hand
+    OX, OY = CX + r // 2, CY - r // 3                  # it swells forward and up, in front of him
     for y in range(-r - 1, r + 2):
         for x in range(-r - 1, r + 2):
             q = math.hypot(x, y)
@@ -66,7 +66,8 @@ def zigzag(seed, a, b, step=(5, 9), jit=4):
             fx += dd * rnd.randint(2, 5); fy += rnd.randint(3, 6) * (1 if y1 > y0 else -1); f.append((fx, fy))
         forks.append(f)
     return pts, forks
-def draw_bolt(d, b, reach=1.0, thick=False, glow=True):
+def draw_bolt(d, b, reach=1.0, thick=False, glow=True, mega=False):
+    if mega: return draw_mega(d, b, reach)
     pts, forks = b; core, fk = set(), set()
     for p, q in zip(pts, pts[1:]): line(core, p, q)
     for f in forks:
@@ -83,7 +84,46 @@ def draw_bolt(d, b, reach=1.0, thick=False, glow=True):
             if ok(y): px(d, x, y, M)
     for x, y in core:
         if ok(y): px(d, x, y, WH)
-def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0):
+def mega_bolt(seed, a, b):
+    """a massive bolt: a jagged trunk plus long branching forks"""
+    rnd = random.Random(seed)
+    pts, _ = zigzag(seed, a, b, step=(4, 8), jit=6)
+    forks = []
+    for _ in range(rnd.randint(4, 6)):
+        k = rnd.randrange(1, max(2, len(pts) - 2)); fx, fy = pts[k]; dd = rnd.choice((-1, 1)); f = [(fx, fy)]
+        for _ in range(rnd.randint(3, 6)):
+            fx += dd * rnd.randint(3, 7); fy += rnd.randint(4, 8) * (1 if b[1] > a[1] else -1); f.append((fx, fy))
+        forks.append(f)
+    return pts, forks
+def draw_mega(d, b, reach=1.0):
+    pts, forks = b; core, fk = set(), set()
+    for p, q in zip(pts, pts[1:]): line(core, p, q)
+    for f in forks:
+        for p, q in zip(f, f[1:]): line(fk, p, q)
+    y0, y1 = pts[0][1], pts[-1][1]; lim = y0 + (y1 - y0) * reach
+    ok = lambda y: (y <= lim) if y1 >= y0 else (y >= lim)
+    for x, y in core:
+        if ok(y):
+            for dx in (-4, 4): px(d, x + dx, y, P)
+            for dx in (-3, -2, 2, 3): px(d, x + dx, y, M if abs(dx) == 2 else P)
+    for x, y in fk:
+        if ok(y):
+            for dx, dy in ((-2, 0), (2, 0), (0, -1), (0, 1)): px(d, x + dx, y + dy, P)
+            px(d, x - 1, y, M); px(d, x + 1, y, M)
+    for x, y in fk:
+        if ok(y): px(d, x, y, WH)
+    for x, y in core:
+        if ok(y):
+            for dx in (-1, 0, 1): px(d, x + dx, y, WH)
+def burst(d, x0, y0, r):
+    """the strike on the ground: a purple ring, a white core, sparks"""
+    for y in range(-r, r + 1):
+        for x in range(-r, r + 1):
+            q = math.hypot(x, y * 1.6)
+            if q <= r: px(d, x0 + x, y0 + y, WH if q < r * 0.4 else (M if q < r * 0.75 else P))
+    for k in range(10):
+        a = k * math.pi / 5; px(d, int(x0 + math.cos(a) * (r + 3)), int(y0 + math.sin(a) * (r + 3) / 1.6), WH)
+def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0, boom=0):
     im = bg(dark); d = ImageDraw.Draw(im)
     for i in sorted(range(10), key=lambda i: pos[i][1]):
         f = DEAD if down[i] else W0[step[0] // 2 % 2]
@@ -94,6 +134,7 @@ def scene(dark=0.0, flame=True, r=0, t=0, bolts=(), hit=None, flash=0.0):
     if hit:
         ex, ey = hit
         for k in range(7): px(d, ex - 5 + (k * 5) % 11, ey - 6 + (k * 7) % 12, WH)
+    if boom: burst(d, boom[0], boom[1], boom[2])
     if flash: im = Image.blend(im, Image.new('RGB', im.size, (200, 120, 255)), flash)
     return im
 frames, dur, thunder, cries = [], [], [], []
@@ -106,30 +147,29 @@ def run():
 for _ in range(5): add(scene(), 120); run()
 # 1) charge: the orb swells fast
 charge = t[0]
-for k, r in enumerate([4, 4, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14, 15, 15, 16, 16]):
+for k, r in enumerate([4, 5, 6, 7, 9, 11, 13, 15, 17, 19, 21, 22, 23, 24, 25, 25, 26, 26]):
     add(scene(flame=False, r=r, t=k, dark=0.04 * k / 2), 50); run()
 # 2) mega discharge into the sky
 mega = t[0]; thunder.append(mega)
-ups = [zigzag(500 + k, (OX + dx, OY - 14), (OX + dx * 4 + 8 * k - 8, 0), step=(4, 7), jit=3) for k, dx in enumerate((-4, 0, 4))]
-for k in range(10):
-    dark = min(1.0, 0.4 + 0.08 * k)
+ups = [mega_bolt(500 + k, (OX + dx, OY - 22), (OX + dx * 5 + 10 * k - 10, 0)) for k, dx in enumerate((-8, 0, 8))]
+for k in range(6):
+    dark = min(1.0, 0.4 + 0.15 * k)
     reach = min(1.0, 0.35 + 0.33 * k)
-    add(scene(flame=False, r=16 - (k // 3), t=50 + k, dark=dark,
-              bolts=[(b, dict(reach=reach, thick=True, glow=k % 2 == 0)) for b in ups], flash=0.35 if k in (1, 2) else 0), 45)
+    add(scene(flame=False, r=26 - 3 * k, t=50 + k, dark=dark,
+              bolts=[(b, dict(reach=reach, mega=True)) for b in ups], flash=0.35 if k in (1, 2) else 0), 40)
     run()
-for k in range(4): add(scene(flame=True, dark=1.0), 60); run()
 # 3) ten bolts from the sky, one per soldier
 order = [0, 5, 2, 7, 4, 9, 1, 6, 3, 8]
 for i, k in enumerate(order):
     tx, ty = pos[k][0] + 8, pos[k][1] + 8
-    b = zigzag(100 + 17 * i, (tx + random.Random(i).randint(-20, 20), 0), (tx, ty))
+    b = mega_bolt(100 + 17 * i, (tx + random.Random(i).randint(-24, 24), 0), (tx, ty))
     thunder.append(t[0])
-    for reach in (0.45, 1.0):
-        add(scene(dark=1.0, bolts=[(b, dict(reach=reach, thick=True))]), 35); run()
-    add(scene(dark=1.0, bolts=[(b, dict(thick=True))], hit=(tx, ty), flash=0.3), 40); run()
+    for reach in (0.5, 1.0):
+        add(scene(dark=1.0, bolts=[(b, dict(reach=reach, mega=True))]), 30); run()
+    add(scene(dark=1.0, bolts=[(b, dict(mega=True))], boom=(tx, ty + 4, 9), flash=0.35), 40); run()
     down[k] = True; cries.append(t[0] - 40)
-    add(scene(dark=1.0, bolts=[(b, dict(thick=True))], hit=(tx, ty)), 40); run()
-    add(scene(dark=1.0), 50); run()
+    add(scene(dark=1.0, bolts=[(b, dict(mega=True))], boom=(tx, ty + 4, 6)), 40); run()
+    add(scene(dark=1.0, bolts=[(b, dict(glow=False))]), 40); run()
 # the sky clears
 for k in range(8): add(scene(dark=1.0 - k / 8), 70)
 add(scene(), 900)

@@ -60,7 +60,7 @@ for k in range(16): add(scene(B if k % 2 else S), 60); run()
 shot = t[0]
 L_ = 0
 while OX + L_ < W:
-    L_ += 18
+    L_ += 30
     for i, (x, y) in enumerate(pos):
         if not down[i] and x <= OX + L_ and y <= OY + 1 <= y + 16:
             down[i] = True; cries.append(t[0])

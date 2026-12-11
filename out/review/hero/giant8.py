@@ -8,10 +8,11 @@ import giant7base
 # the near pauldron is the biggest shape, closer to the staff.
 W, H = 48, 80
 G = [list(r) for r in giant7base.S]
+OVER = set()      # pixels drawn by the hand overlays (helm, chest, pauldrons, spikes)
 def over(x, y, rows):
     for j, r in enumerate(rows):
         for i, c in enumerate(r):
-            if c != ' ' and 0 <= x + i < W and 0 <= y + j < H: G[y + j][x + i] = c
+            if c != ' ' and 0 <= x + i < W and 0 <= y + j < H: G[y + j][x + i] = c; OVER.add((x + i, y + j))
 # far pauldron: small, turned away (no white), partly behind the chest
 over(9, 24, ['   kkkkkk  ',
              ' kkllllldkk',

@@ -60,13 +60,15 @@ for k in range(16): add(scene(B if k % 2 else S), 60); run()
 shot = t[0]
 L_ = 0
 while OX + L_ < W:
-    L_ += 30
+    L_ += 60
     for i, (x, y) in enumerate(pos):
         if not down[i] and x <= OX + L_ and y <= OY + 1 <= y + 16:
             down[i] = True; cries.append(t[0])
-    add(scene(A, L_), 40)
+    im = scene(A, L_, flick=1)
+    if L_ == 60: im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.45)   # hard flash as it fires
+    add(im, 40)
 for k in range(14):
-    add(scene(A, W, flick=k % 2), 40)
+    add(scene(A, W, flick=(1, 0, 2, 0)[k % 4]), 40)
 for k in range(3):
     im = scene(A, W); im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.25 - 0.08 * k); add(im, 40)
 add(scene(S), 700); add(scene(S), 600)
@@ -122,9 +124,9 @@ mix(charge, np.stack([ch, ch], 1))
 nb = (t[0] - shot - 1300) * 60 // 1000
 v = np.clip(1.15 - np.arange(nb) / nb, 0, 1)
 rj = np.random.RandomState(7)
-f = 3100 * (0.88 + 0.12 * v) * (1 + 0.10 * rj.uniform(-1, 1, nb))
-sh = psg(f, 0.85 * v) + psg(f * 1.045, 0.6 * v) + noise(np.full(nb, 16 * 1100.0), 0.75 * v, True) \
-     + noise(np.full(nb, 56000.0), np.clip(0.9 - np.arange(nb) / 6, 0.1, 1) * v, False)
+f = 3100 * (0.88 + 0.12 * v) * (1 + 0.14 * rj.uniform(-1, 1, nb))
+sh = psg(f, 0.85 * v) + psg(f * 1.045, 0.6 * v) + noise(np.full(nb, 16 * 1100.0), 0.95 * v, True) \
+     + noise(np.full(nb, 56000.0), np.clip(1.2 - np.arange(nb) / 10, 0.2, 1.2) * v, False)
 mix(shot, np.stack([sh, sh], 1))
 cr = ld(0x21)
 for c in cries: mix(c, cr * 0.8)

@@ -69,8 +69,13 @@ def put(g, x, y, s):
     for i, ch in enumerate(s):
         if ch != ' ' and 0 <= x + i < W: g[y][x + i] = ch
 def details(g):
-    # helmet: a black visor slit with two red eyes, a blue crest ridge down the middle
-    for x in range(20, 28): g[10][x] = 'u' if g[10][x] != 'k' else 'k'      # blue brow band
+    # helmet: a gold crown, a black visor slit with two red eyes, a nose guard
+    # 2026-12-13 (user: variant B): a gold crown instead of the blue brow band - he is the Pale King
+    for x in range(21, 27): g[10][x] = 'y'
+    g[10][26] = 'b'                                                    # the shaded end of the band
+    for x in (21, 23, 24): g[9][x] = 'y'
+    g[9][26] = 'b'
+    g[8][23] = g[8][24] = 'y'                                          # the middle prong is taller
     for x in range(20, 28): g[12][x] = 'k'; g[13][x] = 'k' if x in (20, 27) else g[13][x]
     g[12][21] = g[12][22] = 'r'; g[12][25] = g[12][26] = 'r'           # the eyes burn in the visor slit
     for y in range(11, 16): g[y][23] = 'n'; g[y][24] = 'k'             # nose guard

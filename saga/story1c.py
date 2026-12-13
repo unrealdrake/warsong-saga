@@ -207,11 +207,11 @@ S(n=6, music=(6, 12), cfg=1, money=1000, maxdep=4,
 S(n=7, music=(6, 8), cfg=2, money=1000, maxdep=6,
   obj=('Defeat Momus', '', 'Garett/Mina/Calais/Bayard'),
   deploy=[(48, 28), (51, 28), (54, 28), (57, 28), (50, 30), (55, 30)],
-  allies=[(BAYARD, 3, 6, 31, 10, 7, 65)],
+  allies=[(BAYARD, 3, 8, 31, 10, 8, 65)],   # 2026-12-13: L6/7 -> L8/8 troops, he fell on turn 2 before help could come
   enemies=[(MOMUS, WARLORD, 7, 6, 14, 8, BARB), (C[0], FIGHTER, 4, 20, 9, 7, DELF), (C[2], FIGHTER, 4, 42, 9, 7, SOLD),
            (C[3], KNIGHT, 4, 31, 20, 6, HORSE), (C[4], SERPENTK, 3, 30, 3, 7, LIZARD), (KORD, WARLORD, 5, 58, 15, 7, BARB)],
   reinf={'lance': [(LANCE_E, ROYALG, 7, 2, 2, 7, HORSE), (C[5], KNIGHT, 5, 4, 4, 5, HORSE)]},
-  roles={7: ('defend', 3)},
+  roles={BAYARD: ('hold', 0)},    # 2026-12-13: holds the fortress tile and treats (was 'defend' 3: sallied out)
   events=[
     (('turn', 1), [('script', 0x3563E)]),
     (('turn', 3), [('script', 0x3581E)]),

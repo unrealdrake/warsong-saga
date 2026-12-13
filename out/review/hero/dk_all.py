@@ -18,9 +18,9 @@ for y in range(0, 4):
 for y in range(4, 8):
     for x in (13, 14): A[y][x] = '.'
 put(A, 7, 12, 'k')
-put(A, 4, 18, 'kk'); put(A, 3, 18, 'k')        # ear tip above the head
+put(A, 4, 18, 'kk'); put(A, 3, 18, 'k'); A[4][22] = '.'        # ear tip above the head
 for x, y in ((16, 11), (17, 11), (18, 12), (19, 12), (20, 13), (21, 13), (22, 14)):
-    A[y][x] = 's' if x % 2 else 'b'
+    A[y][x] = 's'
     if A[y + 1][x] != '.': A[y + 1][x] = 'k'
     A[y - 1][x] = 'k' if A[y - 1][x] not in '.b' else A[y - 1][x]
 put(A, 14, 23, 'k')
@@ -88,3 +88,4 @@ if __name__ == '__main__':
     for g in (G_A, G_B):
         for i, r in enumerate(g): print('%2d %s' % (i, r))
         print()
+NUM_A, NUM_B, NUM_W1, NUM_W2 = BIG[1], BIG[2], SMALL[0], SMALL[1]

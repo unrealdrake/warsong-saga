@@ -10,7 +10,7 @@ import sys, os, io, json, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'spr')]
 import importlib
-NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7'.split()
+NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7 dk_all'.split()
 for n in NAMES:                       # some scripts read files relative to the cwd at import time
     os.chdir(HERE)
     with contextlib.redirect_stdout(io.StringIO()): globals()[n] = importlib.import_module(n)
@@ -31,6 +31,7 @@ HEROES = {
     100: (arch_all, arch_all.PROJ),
     101: (hiero_all, hiero_all.PROJ),
     104: (giant13_map, giant13_map.PROJ),     # 2026-12-13: map frames only (combat: saga/giant104.py)
+    105: (dk_all, dk_all.PROJ),               # 2026-12-13: Death Knight, scythe on a black horse
 }
 def px(f, w, h):
     f = [[int(v) for v in r] for r in f]

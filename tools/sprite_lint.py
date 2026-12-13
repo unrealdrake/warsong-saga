@@ -6,7 +6,10 @@ SPRITE is either `path/to/module.py:VAR` (a list of letter rows, palette letters
 or a PNG (mapped to the nearest colour of the game palette; transparent / the top-left colour = empty).
 --parts gives a part map of the same size: one letter per body part (h head, a arm, t torso, ...), '.' empty.
 
-Report (numbers, so a draft can be judged before the user sees it):
+The numbers DESCRIBE the sprite; they do not judge it. The original game sprites (the gold standard) are finely
+detailed: crumbs ~17-27/100px, shapes ~20-32/100px, mean shape ~2 px, black ~0.45-0.55. "Каша" is a structure
+problem (parts not separated, anatomy wrong), found with --parts (seams, proportions) and by eye next to --orig.
+Report:
   crumbs   - islands of one colour of 1-2 px (not black): noise the eye cannot name. Target: ~0 per 100 px.
   slabs    - 2x2 black blocks inside the figure (black slabs instead of 1px separators).
   stripes  - rows that change colour on more than half of their pixels (zebra / layered mush).
@@ -115,7 +118,20 @@ def lint(g, parts=None, ref=None):
 PCOL = [(230, 80, 80), (80, 200, 90), (80, 120, 240), (230, 200, 60), (200, 90, 220), (60, 210, 220), (240, 150, 60),
         (150, 150, 150), (120, 60, 30), (255, 255, 255), (40, 120, 60), (90, 40, 140)]
 
-def sheet(g, crumbs, slabs, seams, parts, ref, out, flip):
+def originals(ids):
+    import orig
+    out = []
+    for cid in ids:
+        f = orig.frames(orig.tiles(cid))[3]
+        out.append(f)
+    return out
+
+def half(g):
+    from collections import Counter
+    return [[Counter([g[y][x], g[y][x + 1], g[y + 1][x], g[y + 1][x + 1]]).most_common(1)[0][0]
+             for x in range(0, len(g[0]) - 1, 2)] for y in range(0, len(g) - 1, 2)]
+
+def sheet(g, crumbs, slabs, seams, parts, ref, out, flip, origs=()):
     h, w = len(g), len(g[0])
     F = (lambda r: r[::-1]) if flip else (lambda r: r)
     def img(grid, z, col=lambda v: RGB0[v], bg=(150, 120, 70)):
@@ -136,6 +152,14 @@ def sheet(g, crumbs, slabs, seams, parts, ref, out, flip):
         keys = sorted({c for r in parts for c in r if c not in '._'})
         pm = [[(keys.index(c) + 1) if c in keys else 0 for c in r] for r in parts]
         panels.append(img(pm, Z, col=lambda v: PCOL[(v - 1) % len(PCOL)]))
+    for o in origs:                                # the gold standard: original classes, same pixel size
+        ow, oh = len(o[0]), len(o)
+        for z in (2, 2 * max(1, round(h / oh / 1.6))):
+            im = Image.new('RGB', (ow * z, oh * z), (150, 120, 70))
+            for y, r in enumerate(o):
+                for x, v in enumerate(r):
+                    if v: im.paste(RGB0[v], (x * z, y * z, x * z + z, y * z + z))
+            panels.append(im)
     W = sum(p.width for p in panels) + 12 * len(panels); H = max(p.height for p in panels)
     s = Image.new('RGB', (W, H), (40, 40, 40)); x = 0
     for p in panels: s.paste(p, (x, H - p.height)); x += p.width + 12
@@ -144,9 +168,14 @@ def sheet(g, crumbs, slabs, seams, parts, ref, out, flip):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('sprite'); ap.add_argument('--ref'); ap.add_argument('--parts')
     ap.add_argument('--out'); ap.add_argument('--flip', action='store_true')
+    ap.add_argument('--orig', help='original class ids to put beside, e.g. 7,8,27 (frame 3, battle stance)')
     a = ap.parse_args()
     g = load(a.sprite); ref = load(a.ref) if a.ref else None
     parts = [''.join(r) for r in load(a.parts, outline=False)] if a.parts else None
     rep, crumbs, slabs, seams = lint(g, parts, ref)
     for k, v in rep.items(): print(f'{k:14s} {v}')
-    if a.out: sheet(g, crumbs, slabs, seams, parts, ref, a.out, a.flip); print('sheet', a.out)
+    if len(g) > 40:                                # big sprites: the same numbers at the originals' scale
+        r2 = lint(half(g))[0]
+        print('half-scale    ', {k: r2[k] for k in ('crumbs/100px', 'shapes/100px', 'mean_shape_px', 'black')})
+    origs = originals([int(c) for c in a.orig.split(',')]) if a.orig else ()
+    if a.out: sheet(g, crumbs, slabs, seams, parts, ref, a.out, a.flip, origs); print('sheet', a.out)

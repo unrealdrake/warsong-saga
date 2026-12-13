@@ -39,7 +39,7 @@ def build():
             x0, x1 = span(c, y); u = (x - x0) / max(1, x1 - x0)
             col = hi if u < 0.3 else (mid if u < 0.72 else lo)
             if gl and at(x, y - 1) != c and u < 0.5: col = gl
-            elif c in 'hLRtabefgn' and (at(x, y + 1) != c or separator(x, y + 1)):
+            elif c in 'LR' and (at(x, y + 1) != c or separator(x, y + 1)):
                 col = 'u'                                   # the blue rim along the lower edge of each plate
             g[y][x] = col
     details(g)
@@ -76,8 +76,7 @@ def details(g):
     for x in range(18, 30):                                  # pectoral line and one abdomen plate (rimmed)
         if g[29][x] != 'k':
             g[29][x] = 'k'
-            if at(x - 1, 28) == 't' and at(x + 1, 28) == 't': g[28][x] = 'u'
-        if g[36][x] != 'k': g[35][x] = 'u'; g[36][x] = 'k'
+        if g[36][x] != 'k': g[36][x] = 'k'
     # pauldrons: a blue rim at the bottom, one gold rivet each
     # belt: gold buckle in the middle
     put(g, 21, 44, 'kyyyyk'); put(g, 21, 45, 'kybbyk')
@@ -105,10 +104,10 @@ def details(g):
         for x in range(W):
             if PARTS[yy][x] == c and g[yy][x] != 'k' and not separator(x, yy):
                 g[yy][x] = 'k'
-                if PARTS[yy - 1][x] == c and g[yy - 1][x] not in 'k': g[yy - 1][x] = 'u'
+                if c in 'LR' and PARTS[yy - 1][x] == c and g[yy - 1][x] not in 'k': g[yy - 1][x] = 'u'
     for j, r in enumerate(['kkkkkkkk', 'kckckckk', 'kunununk', 'knnnnnnk']):   # the gauntlet clutching the flame
         for i, ch in enumerate(r): g[12 + j][2 + i] = ch
-    for c, ys in (('L', (25,)), ('R', (25,)), ('b', (33,)), ('e', ()), ('a', (17, 21)), ('r', (52, 58, 64, 70)),
+    for c, ys in (('L', ()), ('R', ()), ('b', (33,)), ('e', ()), ('a', (17, 21)), ('r', (52, 58, 64, 70)),
                   ('n', ())):
         for yy in ys: lame(c, yy)
     g[21][11] = 'y'; g[21][35] = 'y'

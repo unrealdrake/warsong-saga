@@ -21,37 +21,13 @@ DSKY = (44, 0, 72)
 P, M, WH = RGB0[12], RGB0[11], RGB0[15]
 HX, HY = 40, 128 - 80 - 6
 GS = giant11.S
-NOFLAME = [''.join('.' if (y <= 13 and x <= 13 and c in 'pmw') else c for x, c in enumerate(r)) for y, r in enumerate(GS)]
+import giant_poses
+NOFLAME = giant_poses.noflame_grid()
 FG, FN = grid(GS, 48), grid(NOFLAME, 48)
-EYES = [(x, 19) for x in range(20, 34) if GS[19][x] in 'rw']
-import giant7base
-UP = 15                                          # how far the staff is thrown up (rows)
-SKULL = {(x, y) for y in range(0, 14) for x in range(36, 48)
-         if giant7base.OWN[y][x] in ('skull', 'sh1', 'sh2') or (x in (42, 43) and y >= 11)}
-def raised_grid():
-    g = [list(r) for r in GS]
-    for (x, y) in SKULL: g[y][x] = '.'
-    for y in range(11, 80):
-        for x in (42, 43): g[y][x] = '.'
-    for y in range(36, 44):                       # the old forearm and fist
-        for x in range(28, 45): g[y][x] = '.' if x >= 37 else ('k' if y in (36, 43) or x == 28 else 'd')
-    for j, r in enumerate([' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunndk', ' kunnddk',
-                           ' kunnddk', ' kunnddk', ' kunnddk']):      # vambrace going up from the near pauldron
-        for i, c in enumerate(r):
-            if c != ' ' and g[11 + j][37 + i] in '.kdn': g[11 + j][37 + i] = c
-    return [''.join(r) for r in g]
-RAISED = grid(raised_grid(), 48)
-def staff_grid():
-    h = 80 - 11 + 14                              # skull rows 0..13 + shaft rows down to 79 - UP - 14
-    g = [['.'] * 12 for _ in range(h)]
-    for (x, y) in SKULL:
-        if y < 14: g[y][x - 36] = GS[y][x]
-    for y in range(14, h):
-        g[y][6] = 'l' if y < 30 else 'd'; g[y][7] = 'd'
-        if y in (16, 40, 60): g[y][5:9] = list('kyyk')
-    return [''.join(r) for r in g]
-STAFF = grid(staff_grid(), 12)
-FIST = grid(['.kkkkkk.', 'kuunnnnk', 'kunknknk', 'kunknknk', 'kddddddk', '.kyyyybk'], 8)
+EYES, UP = giant_poses.EYES, giant_poses.UP
+RAISED = grid(giant_poses.raised_grid(), 48)
+STAFF = grid(giant_poses.staff_grid(), 12)
+FIST = grid(giant_poses.FIST, 8)
 cmd = [292, 82]; cdown = [False]
 CMD = orig.frames(orig.tiles(1))
 CX, CY = HX + 6, HY + 7                         # the flame centre (the orb grows from it)

@@ -30,15 +30,27 @@ def build():
     for j, r in enumerate(GORGET):
         for i, c in enumerate(r): g[22 - LIFT + j][18 + i] = c
     for j, r in enumerate(CHEST):                 # breastplate + a round-topped far pauldron (no old chin, no diagonal)
-        assert len(r) == 24, (j, len(r))
+        assert len(r) == 25, (j, len(r))
         for i, c in enumerate(r): g[22 + j][17 + i] = c
+    for y in range(23, 36):                       # breastplate relief: a lit central ridge and a lame seam
+        if y != 28: g[y][22] = 'l'; g[y][23] = 'd'; g[y][27] = 'k' if y in (32,) else 'd'
+    for x in range(18, 28): g[32][x] = 'k'
     return [''.join(r) for r in g]
-CHEST = ['k' + 'll' + 'dddd' + 'k' * 16 + '.',
-         'k' + 'l' + 'ddddd' + 'k' + 'cuuuuuuuuuunnd' + 'k' + '.',
-         'k' + 'l' + 'ddddd' + 'k' + 'cuunnnnnnnnnnd' + 'd' + 'k',
-         'k' + 'd' + 'ddddd' + 'k' + 'unnnnnnnnnnddd' + 'd' + 'k',
-         'k' + 'd' + 'ddddd' + 'k' + 'unnnnnnddddddd' + 'd' + 'k',
-         'k' + 'd' + 'ddddd' + 'k' + 'nnnnnddddddddd' + 'k' + 'k']
+D10 = 'dddddddddd'
+CHEST = ['k' + 'lldddddddd' + 'k' * 13 + '.',                       # 22: under the gorget
+         'k' + 'lddddddddd' + 'k' + 'cuuuuuuuund' + 'k' + '.',      # far pauldron: round, outside the torso
+         'k' + 'lddddddddd' + 'k' + 'cunnnnnnnnd' + 'k' + '.',
+         'k' + 'lddddddddd' + 'k' + 'unnnnnnnddd' + 'd' + 'k',
+         'k' + 'lddddddddd' + 'k' + 'unnnnndddddd' + 'k',
+         'k' + 'lddddddddd' + 'k' + 'nnnndddddddd' + 'k',
+         'k' + 'yyyyyyyyyb' + 'k' + 'k' * 12 + 'k',                  # 28: gold band of the breastplate
+         'k' + 'lddddddddd' + 'k' + 'k' + D10 + 'k' + '.',           # upper arm: three lames, 10 px wide
+         'k' + 'lddddddddd' + 'k' + 'k' + 'yyyyyyyyyb' + 'k' + '.',
+         'k' + 'lddddddddd' + 'k' + 'k' + 'uunndddddd' + 'k' + '.',
+         'k' + 'lddddddddd' + 'k' + 'k' * 12 + '.',
+         'k' + 'lddddddddd' + 'k' + 'k' + 'unnddddddd' + 'k' + '.',
+         'k' + 'lddddddddd' + 'k' + 'k' * 12 + '.',
+         'k' + 'lddddddddd' + 'k' + 'k' + 'yyyyyyyyyb' + 'k' + '.']
 S = build()
 if __name__ == '__main__':
     import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

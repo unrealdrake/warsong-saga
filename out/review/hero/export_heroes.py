@@ -10,7 +10,7 @@ import sys, os, io, json, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'spr')]
 import importlib
-NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7 dk_all lich_all herald_all wyrm_all'.split()
+NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7 dk_all lich_all herald2 wyrm2'.split()
 for n in NAMES:                       # some scripts read files relative to the cwd at import time
     os.chdir(HERE)
     with contextlib.redirect_stdout(io.StringIO()): globals()[n] = importlib.import_module(n)
@@ -31,10 +31,10 @@ HEROES = {
     100: (arch_all, arch_all.PROJ),
     101: (hiero_all, hiero_all.PROJ),
     104: (giant13_map, giant13_map.PROJ),     # 2026-12-13: map frames only (combat: saga/giant104.py)
-    105: (dk_all, dk_all.PROJ),
-    106: (lich_all, lich_all.PROJ),
-    107: (herald_all, herald_all.PROJ),       # 2026-12-13: Masked Herald, white mask, war-horn
-    108: (wyrm_all, wyrm_all.PROJ),           # 2026-12-13: Ash Wyrm, ash hide with ember cracks           # 2026-12-13: Lich, green hood, skull, soul-flame staff               # 2026-12-13: Death Knight, scythe on a black horse
+    105: (dk_all, dk_all.PROJ),               # 2026-12-13: Death Knight, scythe on a black horse
+    106: (lich_all, lich_all.PROJ),           # 2026-12-13: Lich, green hood, skull, soul-flame staff
+    107: (herald2, herald2.PROJ),             # 2026-12-13 v2: hood, silver half-mask, crimson tabard, long horn
+    108: (wyrm2, wyrm2.PROJ),                 # 2026-12-13 v2: drake composition of 57/58, ember belly, bat wing
 }
 def px(f, w, h):
     f = [[int(v) for v in r] for r in f]

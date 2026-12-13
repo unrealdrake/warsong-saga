@@ -10,7 +10,7 @@ import sys, os, io, json, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'spr')]
 import importlib
-NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map'.split()
+NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7'.split()
 for n in NAMES:                       # some scripts read files relative to the cwd at import time
     os.chdir(HERE)
     with contextlib.redirect_stdout(io.StringIO()): globals()[n] = importlib.import_module(n)
@@ -20,14 +20,14 @@ HEROES = {
     95: (cav_all, cav_all.PROJ),
     96: (spell_all, spell_all.PROJ),
     97: (bast_all, bast_all.PROJ),
-    98: (tide_sheet, tide_proj2.PXS['wave']),
-    99: (drag_all, drag_all.PROJ),
+    98: (tide7, tide7.PROJ),                  # 2026-12-13 sprite-sanity audit: water in the coils
+    99: (drag7, drag7.PROJ),                  # 2026-12-13 audit: wyvern tones in order, solid lance
     102: (song_all, song_all.PROJ),
     103: (seraph_all, seraph_all.PROJ),
-    109: (valk_all, valk_all.PROJ),
+    109: (valk7, valk7.PROJ),                 # 2026-12-13 audit: orig 59 dragon, rider the bright spot
     91: (saint_all, saint_all.PROJ),
     92: (king_all, king_all.PROJ),
-    94: (star_all, star_all.PROJ),
+    94: (star6, star6.PROJ),                  # 2026-12-13 audit: folds in the black suit
     100: (arch_all, arch_all.PROJ),
     101: (hiero_all, hiero_all.PROJ),
     104: (giant13_map, giant13_map.PROJ),     # 2026-12-13: map frames only (combat: saga/giant104.py)

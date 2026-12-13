@@ -1,4 +1,4 @@
-"""Herald 107 v13 - user: "slimmer". The robe and mantle are 4-5 px narrower (shoulders and hem), the same parts.
+"""Herald 107 v13 - user: "slimmer". Projectile back to v11 (ghost mask). The robe and mantle are 4-5 px narrower (shoulders and hem), the same parts.
 v12 - user: "violet orbs should be". The projectile is three glowing violet orbs (a big one in front,
 two smaller ones following), each a sphere lit from the top-left: white glint, magenta, purple, navy shade.
 v11 - user: "the shot is weak". The projectile is a ghostly white mask with burning magenta eyes
@@ -91,14 +91,8 @@ W1 = [
 W2 = edit(W1, [(13, 0, '...dd.....dd.d..')])
 for r in W1 + W2: assert len(r) == 16, r
 SMALL = [grid(W1, 16), grid(W2, 16)]
-PROJ = grid([
-    '...........mm...',
-    '..........mwmmp.',
-    '..........mmmmp.',
-    '....wm....pmmpn.',
-    '....mmp...ppppn.',
-    'mm..mpn....pnn..',
-    'pn...n..........',
-    '................',
-], 16)
+import io as _io, contextlib as _cl
+with _cl.redirect_stdout(_io.StringIO()):
+    import herald11
+PROJ = herald11.PROJ          # user: the v11 shot (ghost mask on a smoke trail) was better than the violet orbs
 FRAMES = BIG + SMALL + [PROJ]

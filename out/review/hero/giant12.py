@@ -29,7 +29,16 @@ def build():
         elif y >= 12: g[y][x] = 'd'
     for j, r in enumerate(GORGET):
         for i, c in enumerate(r): g[22 - LIFT + j][18 + i] = c
+    for j, r in enumerate(CHEST):                 # breastplate + a round-topped far pauldron (no old chin, no diagonal)
+        assert len(r) == 24, (j, len(r))
+        for i, c in enumerate(r): g[22 + j][17 + i] = c
     return [''.join(r) for r in g]
+CHEST = ['k' + 'll' + 'dddd' + 'k' * 16 + '.',
+         'k' + 'l' + 'ddddd' + 'k' + 'cuuuuuuuuuunnd' + 'k' + '.',
+         'k' + 'l' + 'ddddd' + 'k' + 'cuunnnnnnnnnnd' + 'd' + 'k',
+         'k' + 'd' + 'ddddd' + 'k' + 'unnnnnnnnnnddd' + 'd' + 'k',
+         'k' + 'd' + 'ddddd' + 'k' + 'unnnnnnddddddd' + 'd' + 'k',
+         'k' + 'd' + 'ddddd' + 'k' + 'nnnnnddddddddd' + 'k' + 'k']
 S = build()
 if __name__ == '__main__':
     import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

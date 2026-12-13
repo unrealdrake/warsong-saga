@@ -51,7 +51,14 @@ NEW_CLASSES = {
 # B9/B3: changes to original classes {class: {field: value}}
 OLD_CLASS_TWEAKS = {
     86: dict(df=34),        # Golem: DF 40 was nearly invulnerable under a Living Armor
-    60: dict(mp=24),        # Chaos: one Earthquake per battle instead of two (S20, S40)
+    60: dict(mp=24),        # Chaos of S20: one Earthquake per battle instead of two
+}
+
+# 2026-12-13: Chaos comes back in S40 much stronger than in S20 (the party is ~20 levels and a class tier further).
+# Classes 63 and 64 are empty in the original and lie in the commander range (< 65), so a copy of a boss class
+# there needs no change to the engine's 'class >= 65 is a mercenary' checks.  id -> (base, overrides)
+CLONE_CLASSES = {
+    63: (60, dict(at=45, df=42, mp=40, mv=8, cmd=6, cmd_at=8, cmd_df=8, xp=80)),   # Chaos (S40): two Earthquakes
 }
 
 TIER3_AURA, AURA_CAP = 2, 10     # tier-3 troop bonus step over the previous class, and its ceiling
@@ -164,6 +171,11 @@ def apply(b):
         sprite[cid] = r.o16(0x2C48C + 2 * base)
     for cid, ov in OLD_CLASS_TWEAKS.items():
         for k, v in ov.items(): setw(cls[cid], F[k], v)
+    for cid, (base, ov) in CLONE_CLASSES.items():
+        assert cid not in NEW_CLASSES and not names[cid].strip(b' \xff'), cid     # a free slot of the original
+        rec = bytearray(r.orig[0x2C542 + 128 * base: 0x2C542 + 128 * base + 128])
+        for k, v in ov.items(): setw(rec, F[k], v)
+        cls[cid], names[cid], sprite[cid] = rec, names[base], sprite[base]
     # new sprites drawn for every new class (saga/sprites.py)
     import pixelart
     from gfxenc import Resources, encode2
@@ -449,6 +461,8 @@ ap_out: movea.l (a1),a3
     import pixelart
     for c in range(N_CLASS_OLD, N_CLASS):
         anim.append(pixelart.anim_handler(c) if c in pixelart.DESIGNS else anim[65])
+    for cid, (base, _) in CLONE_CLASSES.items():
+        anim[cid] = anim[base]
     r.repoint([0xE280], 0xFCBE, r.add(b''.join(struct.pack('>H', v) for v in anim)), 'combat animation handlers')
     # combat scene: per-class graphics table at $FD74 (91 entries) and 'class + 29' icons
     r.repoint([0xDF30], 0xFD74, a_spr, 'combat class graphics')

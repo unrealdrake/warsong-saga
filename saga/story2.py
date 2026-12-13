@@ -31,6 +31,7 @@ SOLD, HORSE, DELF, LIZARD, RSOLD, SKEL, LEVI, GARG, BARB, GOLEM = 75, 76, 77, 78
 SAINT_, HKING, RUNEK, DRAGONLORD, ARCHSAGE, SONGK, SERAPH = 91, 92, 93, 99, 100, 102, 103
 PALEKING, DKNIGHT, LICHC, HERALDC, ASHW, VALK, WARLORD, DBISHOP, GRAVELORD = range(104, 113)
 GHOUL, BARCHER, DRIDER, WRAITH, PIKE, HOLYK, XBOW, TEMPLAR, SERPENT, DRAKE = range(113, 123)
+CHAOS40 = 63                             # Chaos of S40: a much stronger copy of class 60 (content.CLONE_CLASSES)
 
 # lines of the extra reinforcement waves (campaign.add_waves) for maps where "banners on the horizon" make no sense
 WAVES_HALL = ["More of them, from the {d} halls!", "Footsteps in the {d} corridors!",
@@ -807,13 +808,14 @@ S(n=39, title='The Dead Wood', map=3, music=(2, 8), cfg=1, money=3000, maxdep=7,
 # ====================================================================== 40
 S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
   roles={PALE: ('defend', 8)},   # p4 AI-14: the Pale King on his throne
+  pinned=(CHAOS,),                # Chaos returns at full strength (L9, 8 troops), the tuning keeps its hands off
   narr="At the top of the Spire of Seneferia, Chaos waited in the body of a king. Behind its eyes, a father was still fighting.",
   obj=('Defeat the Pale King', '', 'Garett, Mina or Baldarov'),
   deploy=[(23, 49), (25, 58), (27, 51), (29, 59), (34, 59), (36, 51), (38, 58), (40, 49)],
   enemies=[(PALE, PALEKING, 9, 32, 29, 8, DRIDER), (HOLLOW, LARMOR, 9, 57, 26, 8, SKEL), (GRAVEK, WIGHT, 9, 7, 26, 8, WRAITH),
            (DREAD1, DKNIGHT, 9, 57, 32, 8, DRIDER), (DREAD2, DKNIGHT, 9, 5, 32, 8, DRIDER), (LICH, LICHC, 9, 57, 56, 8, GHOUL),
            (MON[1], GDRAGON, 9, 6, 56, 0, SKEL)],
-  reinf={'chaos': [(CHAOS, 60, 9, 32, 12, 8, 90)]},
+  reinf={'chaos': [(CHAOS, CHAOS40, 9, 32, 12, 8, 90)]},
   events=[
     (('turn', 1), [('sound', 0x2A), ('say', [
         (E(0), "You came, little king. With the Songkeeper. How generous."),

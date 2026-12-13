@@ -374,7 +374,8 @@ def apply(b):
         fatal = {k for k, ns in FATAL.items() if n in ns} | set(spec.get('guests', ()))
         for c, acts in spec['events']:
             if c[0] in ('dead', 'herodead') and c[1] and any(a[0] in ('lose', 'losein') for a in acts): fatal.add(c[1])
-        su[n] = dict(en=info['enemies'], rg=rg, ev=ev, fatal=len(fatal), press=spec.get('press', 1.0))
+        su[n] = dict(en=info['enemies'], rg=rg, ev=ev, fatal=len(fatal), press=spec.get('press', 1.0),
+                     pinned=set(spec.get('pinned', ())))
     b.BALANCE = balance.tune(b, r, b.CLASS_REC, su)
     for info in b.SCEN_INFO:
         for u in info['enemies'] + [x for g in info['groups'].values() for x in reinf[g]]:

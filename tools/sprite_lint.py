@@ -14,6 +14,8 @@ Report:
   slabs    - 2x2 black blocks inside the figure (black slabs instead of 1px separators).
   stripes  - rows that change colour on more than half of their pixels (zebra / layered mush).
   shapes   - colour shapes per 100 px and their mean size: many small shapes = fragmented, few big ones = clean masses.
+  spikes   - lone black pixels sticking out of the silhouette (3 empty sides): stray dots, polygon corners.
+  double_black - two full black rows (4+ px) between coloured rows: a slab instead of a 1px line.
   accent   - horizontal accent lines (blue / light blue / gold, 3+ px) per colour: many = zebra (each plate rimmed).
   black    - share of black among the figure's pixels (>45% reads as a dark mass with no shapes).
   seams    - (with --parts) pixels where two different parts touch colour-to-colour without a black line.
@@ -101,9 +103,24 @@ def lint(g, parts=None, ref=None):
                 if x1 - x + 1 >= 3: accent.setdefault(c, []).append((y, x, x1))
                 x = x1 + 1
             else: x += 1
+    spikes = []                                    # lone black pixels sticking out of the silhouette (3+ empty sides)
+    for y in range(h):
+        for x in range(w):
+            if g[y][x] == K:
+                empty = sum(1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                            if not (0 <= x + dx < w and 0 <= y + dy < h) or g[y + dy][x + dx] == 0)
+                if empty >= 3: spikes.append((x, y))
+    dbl = []                                       # two black rows on top of each other inside the figure (a slab)
+    for y in range(h - 1):
+        for x in range(w - 3):
+            if all(g[y][x + i] == K and g[y + 1][x + i] == K for i in range(4)) and \
+                    all(y + 2 < h and g[y + 2][x + i] not in (0, K) for i in range(4)) and \
+                    all(y > 0 and g[y - 1][x + i] not in (0, K) for i in range(4)):
+                dbl.append((x, y))
     rep = {'pixels': n, 'crumbs': len(crumbs), 'crumbs/100px': round(100 * len(crumbs) / n, 2),
            'shapes/100px': round(100 * len(allc) / n, 2), 'mean_shape_px': round(sum(len(c) for _, c in allc) / max(1, len(allc)), 1), 'slab_px': len(slabs),
            'stripe_rows': stripes, 'black': round(black, 2),
+           'spikes': spikes, 'double_black': dbl,
            'accent_lines': {ACCENT[c]: len(v) for c, v in accent.items()}}
     seams = set()
     if parts:
@@ -127,7 +144,7 @@ def lint(g, parts=None, ref=None):
                         for p, b in sorted(boxes.items())}
     if ref:
         rep['diff_px'] = sum(1 for y in range(min(h, len(ref))) for x in range(min(w, len(ref[0]))) if g[y][x] != ref[y][x])
-    return rep, set(crumb_px), slabs, seams
+    return rep, set(crumb_px), slabs | set(spikes), seams
 
 PCOL = [(230, 80, 80), (80, 200, 90), (80, 120, 240), (230, 200, 60), (200, 90, 220), (60, 210, 220), (240, 150, 60),
         (150, 150, 150), (120, 60, 30), (255, 255, 255), (40, 120, 60), (90, 40, 140)]

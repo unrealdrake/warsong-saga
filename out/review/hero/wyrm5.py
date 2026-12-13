@@ -1,0 +1,58 @@
+"""Ash Wyrm 108 v5 - pose and proportions from the Battle for Wesnoth Fire Dragon (GPL), downscaled as an underlay
+and repainted by hand in ash tones (as sprites10 did with Wesnoth foot units)."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from draw import grid
+BASE = [
+'........................',
+'................w.......',
+'...............dn.......',
+'...............ndl......',
+'....pnl.......ndld......',
+'....pnnnw....pndll......',
+'.....nnnnw...nndld......',
+'....lnnnnn...pddnw......',
+'.....ndlnnd..nllnl......',
+'.....nnnnnnl.ndddld.....',
+'....ldddnnnndndllllw....',
+'.....nnnnnnnnnnddlll....',
+'.....lnddnnnnndddndn....',
+'....lldndndndddnnnndl...',
+'...dllnnnnddlldnnnndd...',
+'..llddnldlddlllnnnnnd...',
+'..dld.dlldddlldndn......',
+'..dld..l..dddnnndd......',
+'..dld..ll.lddnndll......',
+'...dl..wl..llnd..dll....',
+'...ndl......lw..........',
+'....dnddddw.llw.........',
+'..........ww.w..........',
+'........................',
+]
+S = [
+'........................',
+'................kk......',
+'...kk..........kldk.....',
+'...kldk.......kldnk.....',
+'...kndlk.....kldnnk.....',
+'...knndlk...kldnnnk.....',
+'..knnnndlk.kldnnndk.....',
+'..knknnndlkldnnnkdk.....',
+'..knnknnnddlnnnknnk.....',
+'..kknnknnndlnnknndk.....',
+'...kknnkndldnknnkkkkk...',
+'....kknnkldlkkkkldlldk..',
+'.....kkkldldkklddkrdldk.',
+'....kkldddlddkdldddddlk.',
+'...kldddndddddkkkkkkkkk.',
+'..kldkddndddbrbkdkwkwk..',
+'..kdkkdnnddbrbrkdlk.....',
+'..kdk.kdnnnkkkkkdlk.....',
+'..kdk.kkdlk....kdldk....',
+'..kdlk.kdlk.....kdlk....',
+'...kdlkkdldk...klkld....',
+'....kddllkld............',
+'.....kkkkk..............',
+'........................',
+]
+NUM = grid(S, 24)

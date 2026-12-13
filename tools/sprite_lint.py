@@ -14,6 +14,7 @@ Report:
   slabs    - 2x2 black blocks inside the figure (black slabs instead of 1px separators).
   stripes  - rows that change colour on more than half of their pixels (zebra / layered mush).
   shapes   - colour shapes per 100 px and their mean size: many small shapes = fragmented, few big ones = clean masses.
+  accent   - horizontal accent lines (blue / light blue / gold, 3+ px) per colour: many = zebra (each plate rimmed).
   black    - share of black among the figure's pixels (>45% reads as a dark mass with no shapes).
   seams    - (with --parts) pixels where two different parts touch colour-to-colour without a black line.
   parts    - (with --parts) each part's box and max width: check proportions (head vs shoulders vs torso).
@@ -29,6 +30,7 @@ from pixelart import RGB0
 LET = {'.': 0, 'l': 1, 'd': 2, 's': 3, 'b': 4, 'c': 5, 'u': 6, 'y': 7, 'r': 8, 'g': 9, 'G': 10, 'm': 11, 'p': 12,
        'n': 13, 'k': 14, 'w': 15, '_': 0, '+': 5, '*': 15}
 K = 14
+ACCENT = {6: 'blue', 5: 'light-blue', 7: 'gold'}
 
 def load(spec, outline=True):
     if spec.endswith('.png'):
@@ -88,9 +90,21 @@ def lint(g, parts=None, ref=None):
         ch = sum(1 for x in range(xs[0], xs[-1]) if g[y][x] != g[y][x + 1])
         if ch > 0.5 * (xs[-1] - xs[0] + 1): stripes.append(y)
     black = sum(1 for x, y in fill if g[y][x] == K) / n
+    accent = {}                                    # horizontal accent lines (blue 6, light blue 5, gold 7) of 3+ px
+    for y in range(h):
+        x = 0
+        while x < w:
+            c = g[y][x]
+            if c in ACCENT:
+                x1 = x
+                while x1 + 1 < w and g[y][x1 + 1] == c: x1 += 1
+                if x1 - x + 1 >= 3: accent.setdefault(c, []).append((y, x, x1))
+                x = x1 + 1
+            else: x += 1
     rep = {'pixels': n, 'crumbs': len(crumbs), 'crumbs/100px': round(100 * len(crumbs) / n, 2),
            'shapes/100px': round(100 * len(allc) / n, 2), 'mean_shape_px': round(sum(len(c) for _, c in allc) / max(1, len(allc)), 1), 'slab_px': len(slabs),
-           'stripe_rows': stripes, 'black': round(black, 2)}
+           'stripe_rows': stripes, 'black': round(black, 2),
+           'accent_lines': {ACCENT[c]: len(v) for c, v in accent.items()}}
     seams = set()
     if parts:
         for y in range(h):

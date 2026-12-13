@@ -16,8 +16,9 @@ ROM-хак Warsong (USA, Mega Drive): **Warsong Saga**, 40 сценариев, �
     (головы предка пиксель в пиксель, вид сбоку без носа, чёрные разделители, не перекрашивать тело предка по пикселю,
     без «каши» эффектов в 16×16 и т. д.);
   - [docs/claude/sprite-review-workflow.md](docs/claude/sprite-review-workflow.md).
-  - скилл **sprite-sanity** ([.claude/skills/sprite-sanity/SKILL.md](.claude/skills/sprite-sanity/SKILL.md)): карта частей и пропорции до пикселей,
-    `python tools/sprite_lint.py` (крошки, чёрные плиты, дробность, швы), «назови каждый кусок» перед показом.
+  - скилл **sprite-sanity** ([.claude/skills/sprite-sanity/SKILL.md](.claude/skills/sprite-sanity/SKILL.md)): требования пользователя к арту (анатомия, чёткое
+    разделение частей, цельный образ, взрослые пропорции, каждый пиксель осмыслен, эталон — оригиналы игры), карта частей `PARTS`
+    до пикселей, `python tools/sprite_lint.py --parts --orig` (швы без разделителя, оригиналы рядом), «назови каждый кусок» перед показом.
 - Сборка, ловушки движка, рецепты тестов в эмуляторе — [docs/claude/warsong-saga-build.md](docs/claude/warsong-saga-build.md).
 - Полная хронология и открытые вопросы — [docs/claude/warsong-saga-status.md](docs/claude/warsong-saga-status.md).
   Обновлять этот файл после каждого одобрения (дата, что одобрено, какой скрипт главный).

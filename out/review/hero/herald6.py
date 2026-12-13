@@ -47,6 +47,8 @@ def cast():
     low[0] = S[9][:14] + 'kunk' + '.' * 6           # hand left the hip: coat edge closes
     return top + low
 CAST = cast()
+S = S + ['.' * 24] * (24 - len(S)); CAST = CAST + ['.' * 24] * (24 - len(CAST))
+NUM = grid(S, 24)
 FALL = H5.FALL
 BIG = [grid(S, 24), grid(CAST, 24), grid(FALL, 24)]
 def sface(rows):

@@ -4,41 +4,31 @@ from draw import grid, paste, ROOT
 from pixelart import RGB0
 from PIL import Image
 import giant11
-W1 = [
-    '.m..............',
-    'mpm.l.....l.lwkl',
-    'mwm.ll...ll.lll.',
-    '.u..lknnnkl..d..',
-    '.u..knrnrnk..d..',
-    '.uu.kknnnkk..d..',
-    '..uuukkykkuuud..',
-    '...ddkulukdddd..',
-    '..ddkdnyndkdyd..',
-    '..dlkddrddkdkd..',
-    '.ddlkdrrrdkddd..',
-    '.dlkddryrddkdd..',
-    '.dlddkrrrkddkd..',
-    '.rdkddrrrddkrd..',
-    '.rddkdrrrdkddd..',
-    '..ddd.dk.dddd...',
+# v2 (2026-12-13): nothing touches the frame's edge (the outline fits), helm in three blues with the horns grown out
+# of it, a real skull, a tall flame, big pauldrons, the cloak in three greys widening to the hem, legs that step
+BODY = [
+    '................',
+    '..w.w......w....',
+    '.mwm.l....l.....',
+    '.pmp.luunnl.....',
+    '..u.dunrnrk.lwl.',
+    '..u.duunnnk.dwd.',
+    '..cud.knnk..lll.',
+    '.cuuunkyykuuud..',
+    '.unnnknnnnknuu..',
+    '..lddkyyyykd.d..',
+    '..ldddrrbddd.d..',
+    '.rldddrrbddd.d..',
+    '.rlddkrrbkdd.d..',
+    '.rlddkrrbkdd.d..',
 ]
-W2 = [
-    '..m.............',
-    '.mpm.l...l..lwkl',
-    '.mwm.ll.ll..lll.',
-    '..u.lknnnkl..d..',
-    '..u.knrnrnk..d..',
-    '..uukknnnkk..d..',
-    '...uukkykkuuud..',
-    '...ddkulukdddd..',
-    '..ddkdnyndkdyd..',
-    '..dlkddrddkdkd..',
-    '.ddlkdrrrdkddd..',
-    '.dlkddryrddkdd..',
-    '.dlddkrrrkddkd..',
-    '.rdkddrrrddkrd..',
-    '.rddkdrrrdkddd..',
-    '..dd.ddk.kddd...',
+W1 = BODY + [
+    '.rlddkrrbkdd.d..',
+    '..ll.nn..nn..d..',
+]
+W2 = [r.replace('.w.w', '.m.w', 1) if i == 1 else r for i, r in enumerate(BODY)] + [
+    '.rldddrrbddd.d..',
+    '...l.nn...nn.d..',
 ]
 F = [grid([r.replace(' ', '.') for r in f], 16) for f in (W1, W2)]
 if __name__ == '__main__':

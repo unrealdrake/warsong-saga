@@ -31,11 +31,12 @@ part('S', [(41, 13), (44, 13), (44, 79), (41, 79)])                          # s
 part('g', [(39, 37), (45, 37), (45, 40), (39, 40)])                          # near hand on the staff
 part('Z', [(37, 0), (47, 0), (47, 12), (37, 12)])                            # skull on the staff
 part('F', [(0, 0), (11, 0), (11, 8), (0, 8)])                                # flame
-def build():
+def build(order=None):
+    order = order or ORDER
     im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
-    for i, (c, p) in enumerate(ORDER): d.polygon(p, fill=i + 1)
+    for i, (c, p) in enumerate(order): d.polygon(p, fill=i + 1)
     px = im.load()
-    rows = [[ORDER[px[x, y] - 1][0] if px[x, y] else '.' for x in range(W)] for y in range(H)]
+    rows = [[order[px[x, y] - 1][0] if px[x, y] else '.' for x in range(W)] for y in range(H)]
     import giant11
     from giant_poses import SKULL
     for y in range(13):                           # flame and skull: their real pixels, not the placeholder boxes
@@ -52,6 +53,13 @@ def build():
                         rows[y][x] = '.'
     return [''.join(r) for r in rows]
 PARTS = build()
+# the finale pose: the near arm goes up out of the pauldron, the staff (a separate sprite) is thrown up into the fist
+ORDER_RAISED = []
+for c, p in ORDER:
+    if c in 'begSZ': continue
+    if c == 'R': ORDER_RAISED.append(('e', [(35, 8), (40, 8), (40, 22), (35, 22)]))
+    ORDER_RAISED.append((c, p))
+PARTS_RAISED = build(ORDER_RAISED)
 NAMES = dict(K='плащ', r='юбка доспеха', l='сапоги', T='табард', t='торс', B='пояс', n='горжет', a='дальнее предплечье',
              f='дальняя кисть', L='дальний наплечник', h='шлем', o='рога', b='ближнее плечо', e='ближнее предплечье',
              R='ближний наплечник', S='посох', g='кисть на посохе', Z='череп', F='пламя')

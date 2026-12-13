@@ -18,6 +18,7 @@ W_, GOLD, ORANGE, RED, MAG, PURP = 15, 7, 3, 8, 11, 12
 BODY, NOFL, RAIS = ART['body'], ART['noflame'], ART['raised']
 EYES = [tuple(e) for e in ART['eyes']]
 UP = ART['up']
+EBX, EBY = ART.get('eyebox', (19, 16))          # the 16x8 box of the eye sprites (glowing / plain)
 CX, CY = 6, 7                    # the flame in his raised hand (the orb grows out of it)
 
 
@@ -94,9 +95,9 @@ def build(walk10):
     fist = add(cut(ART['fist'], 0, 0, 8, 8))
     glow = canvas(16, 8); plain = canvas(16, 8)
     for (x, y) in EYES:
-        for ex, ey in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)): glow[ey - 16][ex - 19] = RED
+        for ex, ey in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)): glow[ey - EBY][ex - EBX] = RED
     for (x, y) in EYES:
-        glow[y - 16][x - 19] = BODY[y][x]; plain[y - 16][x - 19] = BODY[y][x]
+        glow[y - EBY][x - EBX] = BODY[y][x]; plain[y - EBY][x - EBX] = BODY[y][x]
     eyes_glow, eyes_plain = add(glow), add(plain)
     sp1 = canvas(8, 8); sp2 = canvas(8, 8)
     for (x, y), v in {(3, 3): W_, (4, 3): W_, (3, 4): W_, (4, 4): W_, (2, 3): MAG, (5, 4): MAG, (3, 2): MAG,
@@ -120,8 +121,8 @@ def build(walk10):
     T['nofl'] = table(body_ents(nofl))
     T['rais'] = table([ent(*ART['fist_xy'], 8, 8, fist), ent(sx, sy, 16, 16, skull), ent(sx + 4, sy + 16, 8, 32, shaft[0]),
                        ent(sx + 4, sy + 48, 8, 32, shaft[1]), ent(sx + 4, sy + 80, 8, 8, shaft[2])] + body_ents(rais))
-    T['glow'] = table([ent(19, 16, 16, 8, eyes_glow)])
-    T['plain'] = table([ent(19, 16, 16, 8, eyes_plain)])
+    T['glow'] = table([ent(EBX, EBY, 16, 8, eyes_glow)])
+    T['plain'] = table([ent(EBX, EBY, 16, 8, eyes_plain)])
     for s, (cn, r, quart) in enumerate(ORBS):
         ox, oy = orb_centre(s)
         if quart:

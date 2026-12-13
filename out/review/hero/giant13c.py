@@ -5,6 +5,7 @@ The staff skull and the flame are copied from the approved giant11."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import giant13, giant11
+import giant13 as P13
 from giant13 import PARTS, ORDER, W, H
 from giant_poses import SKULL
 from draw import grid, M
@@ -59,8 +60,9 @@ def build():
             if PARTS[y][x] in 'fa' and g[y][x] not in 'pmwk' and any(
                     0 <= y + dy < H and 0 <= x + dx < W and g[y + dy][x + dx] in 'pmw' for dx, dy in ((1, 0), (-1, 0), (0, -1))):
                 g[y][x] = 'k'
-    for (x, y) in SKULL:
-        if y <= 12 and G11[y][x]: g[y][x] = L11.get(G11[y][x], '.')
+    if any('Z' in r for r in PARTS):
+        for (x, y) in SKULL:
+            if y <= 12 and G11[y][x]: g[y][x] = L11.get(G11[y][x], '.')
     tidy(g)
     return [''.join(r) for r in g]
 def put(g, x, y, s):
@@ -121,10 +123,11 @@ def details(g):
     # staff: gold rings under the skull and below the hand
     for yy in (14, 50, 66):
         for x in range(41, 45):
-            if g[yy][x] != 'k': g[yy][x] = 'y'
+            if g[yy][x] != 'k' and PARTS[yy][x] == 'S': g[yy][x] = 'y'
     # near gauntlet: knuckles over the shaft
-    for j, r in enumerate(['kcuuunk', 'kununuk', 'knnnnnk']):      # the gauntlet around the shaft
-        for i, ch in enumerate(r): g[37 + j][39 + i] = ch
+    if PARTS[38][40] == 'g':
+        for j, r in enumerate(['kcuuunk', 'kununuk', 'knnnnnk']):      # the gauntlet around the shaft
+            for i, ch in enumerate(r): g[37 + j][39 + i] = ch
 def tidy(g):
     for x in (15, 32):                            # horn tips end in bone, with a 1px black point
         if g[1][x] == 'k' and g[2][x] in 'wld': g[1][x] = g[2][x]
@@ -135,6 +138,14 @@ def tidy(g):
     for (x, y) in ((16, 19), (31, 19)):           # polygon corners poking above the pauldrons
         if g[y][x] == 'k': g[y][x] = '.'
 S = build()
+def colour(parts, order):
+    """the same painting over another part map (the attack poses)"""
+    global PARTS, RANK
+    keep = PARTS, RANK
+    PARTS = parts; RANK = {}
+    for i, (c, _) in enumerate(order): RANK.setdefault(c, i)
+    try: return build()
+    finally: PARTS, RANK = keep
 if __name__ == '__main__':
     from PIL import Image
     from draw import paste

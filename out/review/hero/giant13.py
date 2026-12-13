@@ -18,8 +18,8 @@ part('T', [(19, 47), (28, 47), (29, 75), (18, 75)])                          # r
 part('t', [(16, 21), (31, 21), (31, 31), (29, 44), (18, 44), (16, 31)])      # breastplate + abdomen
 part('B', [(17, 43), (30, 43), (30, 46), (17, 46)])                          # belt
 part('n', [(20, 17), (27, 17), (28, 21), (19, 21)])                          # gorget (neck)
-part('a', [(3, 13), (8, 13), (11, 24), (6, 24)])                             # far forearm, raised
-part('f', [(3, 9), (8, 9), (8, 13), (3, 13)])                              # far hand (holds the flame)
+part('a', [(3, 16), (8, 16), (11, 24), (6, 24)])                             # far forearm, raised
+part('f', [(2, 12), (9, 12), (9, 16), (2, 16)])                              # far hand (holds the flame)
 part('L', [(8, 20), (16, 19), (18, 22), (18, 28), (14, 31), (8, 30), (5, 26), (5, 22)])     # far pauldron
 part('h', [(20, 6), (27, 6), (28, 8), (28, 15), (26, 17), (21, 17), (19, 15), (19, 8)])    # helmet
 part('o', [(19, 8), (19, 11), (16, 9), (14, 5), (14, 1), (16, 0), (16, 4), (18, 6)],        # horns
@@ -27,15 +27,30 @@ part('o', [(19, 8), (19, 11), (16, 9), (14, 5), (14, 1), (16, 0), (16, 4), (18, 
 part('b', [(33, 29), (39, 29), (39, 37), (33, 37)])                          # near upper arm
 part('e', [(33, 36), (39, 35), (41, 37), (41, 42), (35, 42), (33, 40)])      # near forearm
 part('R', [(31, 19), (39, 20), (41, 22), (41, 26), (39, 30), (33, 31), (29, 28), (29, 22)])  # near pauldron
-part('S', [(41, 12), (43, 12), (43, 79), (41, 79)])                          # staff shaft
-part('g', [(39, 37), (44, 37), (44, 42), (39, 42)])                          # near hand on the staff
+part('S', [(41, 13), (44, 13), (44, 79), (41, 79)])                          # staff shaft
+part('g', [(39, 37), (45, 37), (45, 42), (39, 42)])                          # near hand on the staff
 part('Z', [(37, 0), (47, 0), (47, 12), (37, 12)])                            # skull on the staff
 part('F', [(0, 0), (11, 0), (11, 8), (0, 8)])                                # flame
 def build():
     im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
     for i, (c, p) in enumerate(ORDER): d.polygon(p, fill=i + 1)
     px = im.load()
-    return [''.join(ORDER[px[x, y] - 1][0] if px[x, y] else '.' for x in range(W)) for y in range(H)]
+    rows = [[ORDER[px[x, y] - 1][0] if px[x, y] else '.' for x in range(W)] for y in range(H)]
+    import giant11
+    from giant_poses import SKULL
+    for y in range(13):                           # flame and skull: their real pixels, not the placeholder boxes
+        for x in range(W):
+            if x <= 10 and y <= 11 and giant11.S[y][x] in 'pmw': rows[y][x] = 'F'
+            elif rows[y][x] == 'F': rows[y][x] = '.'
+            if rows[y][x] == 'Z': rows[y][x] = 'Z' if ((x, y) in SKULL and giant11.S[y][x] != '.') else '.'
+    for y in range(13):                           # the black outline around them belongs to them too
+        for x in range(W):
+            if rows[y][x] == '.':
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    u, v = x + dx, y + dy
+                    if 0 <= u < W and 0 <= v < 13 and rows[v][u] in 'FZ' and not (giant11.S[v][u] == '.'):
+                        rows[y][x] = '.'
+    return [''.join(r) for r in rows]
 PARTS = build()
 NAMES = dict(K='плащ', r='юбка доспеха', l='сапоги', T='табард', t='торс', B='пояс', n='горжет', a='дальнее предплечье',
              f='дальняя кисть', L='дальний наплечник', h='шлем', o='рога', b='ближнее плечо', e='ближнее предплечье',

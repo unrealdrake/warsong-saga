@@ -25,6 +25,11 @@ BODY = [
 W1 = BODY
 W2 = BODY[:14] + ['.lkdnkdkkdknndk.', '.lkndk.kd.kdnnk.']   # the right boot lifted
 SMALL = [grid(f, 16) for f in (W1, W2)]
+# the 16x16 combat frames and the projectile stay what the class had (the giant fights with its own handler,
+# saga/giant104.py); frozen from sprites2_classes before 104 joined hero_art.json
+import json as _json
+_REST = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giant13_map_rest.json')))
+BATTLE, PROJ = _REST['battle'], _REST['proj']
 
 if __name__ == '__main__':
     from PIL import Image, ImageDraw

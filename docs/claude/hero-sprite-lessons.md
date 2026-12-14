@@ -30,3 +30,14 @@ Workflow: main frame -> user OK -> strike/rear 24x24 -> walk 16x16 + projectile 
 17. Final-tier classes (2026-12-10, Sword Saint): "на последнюю степень всё должно быть максимально серьёзно, величественно,
     воинственно, опасно". No pale/white robes for warriors (the white cuirass of saint2 read as "белая ряса"): dark armour in the
     ancestor's colours, gold trim, a big cape, a long weapon held ready. Offer 24x24 battle frames for small classes.
+
+18. (2026-12-14, Herald 107 / Ash Wyrm 108: 14 and 20 versions) Concept from the story first: grep the class's lines in saga/story*.py
+    ("a figure in a white mask", "came and went like smoke") and write the image in 2 lines before drawing; my invented horn-herald
+    cost 7 rounds. Two image-level critiques of one silhouette ("смешной", "детский", "собака") = change the concept, not pixels;
+    give 2-3 variants of a contested part side by side.
+19. Hand-drawn letter grids only: geometric capsules with auto-shading and downscaled foreign tiles (Wesnoth, DCSS) were mush every time.
+20. Dragon silhouette: long legs + short back + upright neck = dog. Use a long S-neck, membrane wing with fingers and scallops,
+    a serpent body, short clawed legs (lindworm) or none. Standing figures show feet/boot toes and a ground shadow (else "levitating").
+    Masked/faced characters face 3/4 toward the viewer. Slim adults: robe ~9-10 px wide in 24x24, hood not wider than the shoulders.
+21. Big classes (BIG, riders' handler $1DAA): frames are stand, strike, WIND-UP - the third frame is shown before the strike, not as a
+    death; a fallen frame there makes the unit lie down at the start of the battle (caught in the emulator, Herald v14).

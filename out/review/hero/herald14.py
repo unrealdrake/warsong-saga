@@ -72,7 +72,16 @@ FALL = [
 ]
 for r in CAST + FALL: assert len(r) == 24, r
 NUM = grid(S, 24)
-BIG = [NUM, grid(CAST, 24), grid(FALL, 24)]
+# REAR (the big-class handler shows its third frame as the wind-up before the strike, not as a death frame):
+# the staff lifted one row, the gem gathering violet light
+R = [list(r) for r in S]
+for y in range(0, 22):
+    for x in range(17, 24):
+        R[y][x] = S[y + 1][x] if y + 1 < 22 else '.'
+R[21][20] = '.'; R[21][21] = '.'
+REAR = edit([''.join(r) for r in R], [(1, 20, 'm'), (0, 19, 'm'), (0, 21, 'm'), (2, 18, 'p'), (2, 22, 'p')])
+for r in REAR: assert len(r) == 24, r
+BIG = [NUM, grid(CAST, 24), grid(REAR, 24)]      # FALL kept for reference (big frames have no death frame)
 W1 = [
     '.....ppnn...lwl.',
     '....pppnnn..lml.',

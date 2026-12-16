@@ -8,15 +8,15 @@ S = [
 '...www..................',  # 0
 '..wwlwk.kkkk............',  # 1
 '..wlkkkkwllwk...........',  # 2
-'...k..kwlllldk....kk....',  # 3
-'......kyyyyyyk...kdwk...',  # 4
-'......klkkklldk.kdwwlk..',  # 5
-'......kwllllddkkdwwkwlk.',  # 6
-'.....kkkdlllkkkkdwwwwwlk',  # 7
-'....klwlkuukkldkdlwwwwwl',  # 8
-'..kkkllkuunkllkkdllwwwwd',  # 9
-'.kuuyuukluukdlkkdlkklwwd',  # 10
-'.kuuyuukdunkkllkdk..kkkk',  # 11
+'...k..kwlllldk....y.....',  # 3
+'......kyyyyyyk...kky....',  # 4
+'......klkkklldk.kllkk...',  # 5
+'......kwllllddkkldcuk...',  # 6
+'.....kkkdlllkkkkldwcuk..',  # 7
+'....klwlkuukkldldwwkudk.',  # 8
+'..kkkllkuunkllkkdwllcuk.',  # 9
+'.kuuyuukluukdlkdwlddlcuk',  # 10
+'.kuuyuukdunkklllwlkkdydk',  # 11
 '.kyyyyykkkkkkkkkwwwwllld',  # 12
 '.kuuyuukuuunkkkkkkkkkk..',  # 13
 '.kuuyuukuunkkuuuunk.....',  # 14
@@ -53,15 +53,15 @@ BIG = [grid(S, 24), grid(G_A, 24), grid(G_B, 24)]
 # ---- walk 16x16 (map): plume, helm, shield with the cross, white horse head, blue caparison
 W1 = [
 '.ww.............',
-'.wlkkkk.........',
-'..kwllldk...kk..',
-'..kyyyyyk..kdwk.',
-'..klkkldk.kdwwlk',
-'..kwlllkk.kdwkwk',
-'.kkkkukkkkdwwwwk',
-'kuuykuukldkwwlwk',
-'kyyykdukldkdkkkk',
-'kuuykuuksskkwwwk',
+'.wlkkkk...kk....',
+'..kwllldk.kwkk..',
+'..kyyyyyk.klylk.',
+'..klkkldk.lwkuwk',
+'..kwlllkk.lwwwuk',
+'.kkkkukkkkwwlkk.',
+'kuuykuukldwwk...',
+'kyyykdukldwlk...',
+'kuuykuukllkkwwwk',
 'kkuykkkkkkkkkkk.',
 'kuuuuuuuunnnk...',
 'knuuuuuuuunnk...',

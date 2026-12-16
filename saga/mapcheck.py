@@ -366,18 +366,23 @@ class MapCase:
         if per < 5: self.w(f'{per:.1f} landmarks per 32x32 - a bland map, the player will not remember a single place')
         if per > 22 or self.stats.get('specks', 0) > W * H // 40:
             self.w('very busy map (many tiny landmarks or specks) - keep lanes readable, group details')
-        # interest score 0..100: coverage, variety of places, story spread, routes, terrain mix, no dead walls
-        cov = 1 - len(empty) / nz
-        var = min(1, len(kinds) / (5 if self.ts not in (6, 7) else 3))
-        dens = max(0, 1 - abs(per - 11) / 11)
-        spread = (self.stats.get('story_quadrants', 2) - 1) / 3
-        routes = min(1, self.stats.get('routes_to_boss', 2) / 3)
-        mix = min(1, self.stats.get('kinds', 3) / 5) if self.ts not in (6, 7) else 1
-        score = 100 * (0.35 * cov ** 2 + 0.2 * var + 0.15 * dens + 0.1 * spread + 0.1 * routes + 0.1 * mix)
-        score -= 5 * len(dead_walls)
-        self.stats['interest'] = int(max(0, score))
-        if score < 55: self.w(f'interest score {int(score)}/100 - the map reads as filler, see the zones and landmarks')
-
+        # detail density: share of distinct 3x3 tile patches. Originals: outdoor 0.64-0.89, halls/caves 0.3-0.5.
+        # Low = big flat fields of one picture, copy-pasted rows; this is what makes a map look empty at a glance.
+        G = self.grid
+        P = {tuple(G[y + j][x + i] & 0x7F for j in range(3) for i in range(3)) for y in range(H - 2) for x in range(W - 2)}
+        det = len(P) / (W * H)
+        self.stats['detail'] = round(det, 2)
+        self.stats['tiles_used'] = len({v & 0x7F for r in G for v in r})
+        floor = 0.45 if self.ts in (6, 7) else 0.70
+        if det < floor:
+            self.w(f'detail {det:.2f} (originals: {"0.3-0.5 for halls" if self.ts in (6, 7) else "0.64-0.89 outdoors"}) - '
+                   f'big flat areas of one picture; the map looks empty next to the originals')
+        # buildings: closed rings with an inside. Originals: S14 village ~9 houses+fences+ponds, castles with towers/keep.
+        nb = sum(1 for k, _ in L if k in ('building', 'hall', 'ruin'))
+        self.stats['structures'] = nb
+        if self.ts not in (6, 7) and nb < 4 and self.n not in getattr(self, 'wild_ok', ()):
+            self.w(f'only {nb} built structures - a player finds nothing to explore; originals have 5-12 buildings, '
+                   f'fences, wells, gates per outdoor map (if it is wilderness by design say so in the passport)')
     # ---------------------------------------------------------------- pictures
     def pictures(self, rom):
         from PIL import Image, ImageDraw
@@ -408,6 +413,14 @@ class MapCase:
         for i in range(0, self.W, 8): dr.line([i * 16, 0, i * 16, 4], fill=(255, 255, 255))
         for i in range(0, self.H, 8): dr.line([0, i * 16, 4, i * 16], fill=(255, 255, 255))
         im.save(p)
+        clean = os.path.join(OUT, 's%02d_clean.png' % self.n)
+        render(rom, self.ts, self.grid, clean, [])
+        cim = Image.open(clean).resize((self.W * 24, self.H * 24), Image.NEAREST)      # like in the game: no marks
+        cim.save(clean)
+        qw, qh = max(self.W // 2, 16), max(self.H // 2, 16)
+        for qi, (qx, qy) in enumerate((x, y) for y in range(0, self.H, qh) for x in range(0, self.W, qw)):
+            cim.crop((qx * 24, qy * 24, min(self.W, qx + qw) * 24, min(self.H, qy + qh) * 24)).save(
+                os.path.join(OUT, 's%02d_q%d.png' % (self.n, qi + 1)))
         t = Image.new('RGB', (self.W, self.H))
         t.putdata([FLAT[self.T(x, y)] for y in range(self.H) for x in range(self.W)])
         t.resize((self.W * 6, self.H * 6), Image.NEAREST).save(os.path.join(OUT, 's%02d_terrain.png' % self.n))
@@ -447,6 +460,21 @@ def parse(arg):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if args and args[0] == 'orig':          # the benchmark: the 20 original maps as clean pictures + their detail density
+        from romlib import Rom
+        from campaign import MapInfo
+        from mapgen import render
+        from PIL import Image
+        rom = Rom(open(os.path.join(ROOT, 'rom', 'Warsong (USA).gen'), 'rb').read())
+        os.makedirs(os.path.join(OUT, 'orig'), exist_ok=True)
+        for k in range(20):
+            mi = MapInfo(rom, k)
+            g = [[mi.g[y * mi.W + x] & 0x7F for x in range(mi.W)] for y in range(mi.H)]
+            pth = os.path.join(OUT, 'orig', 'o%02d.png' % (k + 1))
+            render(rom, rom.o16(0x23EE6 + 2 * k), g, pth, [])
+            Image.open(pth).resize((mi.W * 24, mi.H * 24), Image.NEAREST).save(pth)
+        print('originals: out/review/maps/orig/oNN.png - LOOK at them before designing')
+        return
     fast = '--fast' in sys.argv
     ns = parse(args[0] if args else 'all')
     src = os.path.join(ROOT, 'rom', 'Warsong (USA).gen')
@@ -485,12 +513,23 @@ def main():
     for c in cases:
         c.run(); c.pictures(rom)
         lines.append(f'== S{c.n}  tileset {c.ts}' + (f' (theme {c.theme})' if c.theme else '') + f'  {c.stats}')
-        lines.append(f"  interest {c.stats.get('interest')}/100, empty zones {c.stats.get('empty_zones')}, landmarks {c.stats.get('landmarks')}")
+        lines.append(f"  detail {c.stats.get('detail')}, structures {c.stats.get('structures')}, empty zones {c.stats.get('empty_zones')}, landmarks {c.stats.get('landmarks')}")
         lines += ['  ERROR ' + m for m in c.err] + ['  warn  ' + m for m in c.warn] + ['  note  ' + m for m in c.note]
     if len(cases) > 1:
         pairs = sorted(((similarity(a, b), a.n, b.n) for i, a in enumerate(cases) for b in cases[i + 1:]), reverse=True)
         lines.append('== most similar pairs (layout+terrain mix, 1.0 = same; >= 0.8 look like copies):')
         lines += [f'  S{a} ~ S{b}: {s}' for s, a, b in pairs[:10]]
+    if len(cases) > 1:       # contact sheet: all maps at once - copies and monotony show up before any metric
+        from PIL import Image, ImageDraw
+        th = []
+        for c in cases:
+            im = Image.open(os.path.join(OUT, 's%02d_clean.png' % c.n)); k = 200 / max(im.size)
+            im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k)))); ImageDraw.Draw(im).text((3, 2), 'S%d' % c.n, fill=(255, 255, 0))
+            th.append(im)
+        cols = 6; rows = (len(th) + cols - 1) // cols
+        sheet = Image.new('RGB', (cols * 206, rows * 206), (20, 20, 20))
+        for i, im in enumerate(th): sheet.paste(im, ((i % cols) * 206, (i // cols) * 206))
+        sheet.save(os.path.join(OUT, 'sheet.png'))
     rep = '\n'.join(lines)
     with open(os.path.join(OUT, 'report.txt'), 'w', encoding='utf-8') as f: f.write(rep + '\n')
     print(rep)

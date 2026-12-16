@@ -40,6 +40,22 @@ L('...kyyyyyyyyyyyyyk', H),
 L('.....kddk...kddk', 'kdk..'),
 '..________________......',
 ]
+# detail pass (lint crumbs 7.5 -> target 14+): rivets and plate lines on the pauldrons, fold shadows in the cope,
+# embroidered crosses on the stole, gems on the hem, light on the hood
+def edit(rows, ed):
+    R = [list(r) for r in rows]
+    for y, x, t in ed:
+        for i, c in enumerate(t):
+            if c != ' ': R[y][x + i] = c
+    return [''.join(r) for r in R]
+S = edit(S, [
+    (10, 4, 'w'), (10, 16, 's'), (11, 4, 'k'), (11, 16, 'k'), (10, 14, 'w'),       # rivets / plate line on the pauldrons
+    (5, 5, 'w'), (8, 4, 'w'),                                                       # light on the hood
+    (14, 6, 'n'), (15, 6, 'n'), (16, 6, 'n'), (17, 6, 'n'), (18, 6, 'n'), (19, 6, 'n'), (20, 6, 'n'),  # one fold in the far cope
+    (13, 15, 'd'), (14, 15, 'd'),                                                   # fold and sheen in the near cope
+    (21, 6, 'r'), (21, 10, 'r'), (21, 14, 'r'),                                    # gems on the hem
+    (22, 6, 'l'), (22, 13, 'l'),                                                    # boot toe highlights
+])
 assert len(S) == W
 NUM = grid(S, W)
 FRAMES = [NUM]

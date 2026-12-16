@@ -15,17 +15,20 @@ def seg(x0, *parts, tail=''):
     r = '.' * x0 + ''.join(parts)
     return r.ljust(W - len(tail), '.')[:W - len(tail)] + tail
 TT = '.kbk.'
+# v8 (user: 'head like a stump, thin; study the original - the space behind the neck is filled by a hood'):
+# the face sits inside a deep hood of the same cloth as the cope; the hood falls from the mitre to the shoulders,
+# so the outline widens smoothly head -> shoulders (bell), no neck, no pin head on a wide body
 S = [
-'.........kk.....' + '..kkkkk.',
-'........kpyk....' + '.kwllllk',
-'.......kpyyyk...' + '.kwkkyk.',
-'.......kppypnk..' + '.kwkkrk.',
-'.......kyyyyyk..' + '..k.kyk.',
-'.......kbsskrk..' + '.+..kyk.',
-'.......kbsssbk..' + '+...kbk.',
-'.......kbbsbsk..' + '....kbk.',
-'........kbssk...' + '....kbk.',
-seg(3, 'k', 'll', 'ddd', 'kkk', 'y', 'nnnn', 'k', tail='..kbk.'),           # shoulders top
+'...........kk...' + '..kkkkk.',
+'..........kpyk..' + '.kwllllk',
+'.........kpyyyk.' + '.kwkkyk.',
+'......kkkkppynk.' + '.kwkkrk.',
+'.....klldkyyyyk.' + '..k.kyk.',
+'.....klddkbsrsnk' + '.+..kbk.',
+'.....klddkbsssnk' + '+...kbk.',
+'....kldddkbbsbnk' + '....kbk.',
+'....klddddkbsknnk' + '...kbk.',
+'...kllddddkkknnnnk' + '..kbk.',
 seg(2, 'k', 'l', 'dddddd', 'y', 'r', 'y', 'nnnnn', 'k', tail='.kbk.'),         # widest: the shoulders (17)
 seg(2, 'k', 'l', 'dddddd', 'k', 'r', 'k', 'nnnnn', 'k', tail='kssk.'),
 seg(3, 'k', 'l', 'dd', 'n', 'k', 'rr', 'y', 'b', 'k', 'nnn', 'k', tail='kssk.'),  # body: straight, 15 wide

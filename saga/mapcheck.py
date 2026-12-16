@@ -1,0 +1,387 @@
+"""Map analyser for the map-review skill (.claude/skills/map-review): numbers and pictures a designer checks
+before showing a new or changed map to the user.
+
+    python saga/mapcheck.py 27            # one scenario (full build pipeline, ~1.5 min: units, goals, class moves)
+    python saga/mapcheck.py 21-40 --fast  # terrain only (no units, no build), seconds per map
+    python saga/mapcheck.py all           # every scenario + the pairwise similarity table
+
+Writes out/review/maps/sNN.png (the map at 16 px per cell with the findings circled: red = error, orange =
+warning, blue = deploy, green = allies, red squares = enemies, orange squares = reinforcements, yellow = goal
+rects), out/review/maps/sNN_terrain.png (terrain kinds as flat colours, to judge the composition) and
+out/review/maps/report.txt. The checks are listed in the skill; this script only measures, the verdict about
+story, beauty and logic is the designer's.
+"""
+import os, sys, math, struct, collections
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+ROOT = os.path.join(HERE, '..')
+OUT = os.path.join(ROOT, 'out', 'review', 'maps')
+
+NAMES = ['pave', 'meadow', 'plain', 'road', 'forest', 'highmnt', 'shallow', 'deep', 'fort', 'wall', 'castle',
+         'bridge', 'floor', 'rubble', 'void']
+FLAT = [(200, 190, 170), (120, 200, 90), (170, 210, 120), (220, 190, 120), (40, 120, 50), (120, 100, 90),
+        (110, 170, 230), (30, 70, 170), (150, 150, 150), (80, 80, 80), (190, 170, 210), (170, 120, 60),
+        (210, 200, 180), (130, 110, 90), (0, 0, 0)]
+WET, WALLS, DRY_OPEN = {6, 7}, {8, 9}, {0, 1, 2, 3, 12, 13}
+# fast mode (no build): foot soldier (class 1) passability by terrain kind; the full mode reads the real table
+FOOT = {0: 1, 1: 1, 2: 1, 3: 1, 4: 2, 5: 0, 6: 3, 7: 0, 8: 0, 9: 0, 10: 1, 11: 1, 12: 1, 13: 2, 14: 0}
+MIN_CELLS = 32 * 32          # the smallest original battlefield
+
+
+def n4(x, y, W, H):
+    return [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < W and 0 <= y + dy < H]
+
+
+def components(W, H, pred):
+    seen, comps = set(), []
+    for y in range(H):
+        for x in range(W):
+            if (x, y) in seen or not pred(x, y): continue
+            comp, st = [], [(x, y)]; seen.add((x, y))
+            while st:
+                p = st.pop(); comp.append(p)
+                for q in n4(*p, W, H):
+                    if q not in seen and pred(*q): seen.add(q); st.append(q)
+            comps.append(comp)
+    return comps
+
+
+def disjoint_routes(W, H, ok, src, dst, cap=4):
+    """how many cell-disjoint routes lead from the cells src to the cells dst (max-flow with unit cell capacity,
+    stops at cap): 1 = the whole battle hangs on one chokepoint, 3+ = room to manoeuvre"""
+    src, dst = set(src), set(dst)
+    if not src or not dst: return 0
+    INN, OUTN = 0, 1
+    flow = {}
+    def cap_of(a, b):
+        (pa, sa), (pb, sb) = a, b
+        if pa == pb and sa == INN and sb == OUTN: return 1
+        if sa == OUTN and sb == INN and pb in n4(*pa, W, H): return 1
+        return 0
+    def nbrs(node):
+        p, s = node
+        if s == INN:
+            yield (p, OUTN)
+            for q in n4(*p, W, H):
+                if ok(*q): yield (q, OUTN)        # residual back-edges of OUT(q)->IN(p)
+        else:
+            yield (p, INN)
+            for q in n4(*p, W, H):
+                if ok(*q): yield (q, INN)
+    total = 0
+    while total < cap:
+        prev = {}
+        frontier = collections.deque()
+        for p in src:
+            if ok(*p): n = (p, INN); prev[n] = None; frontier.append(n)
+        end = None
+        while frontier and end is None:
+            u = frontier.popleft()
+            for v in nbrs(u):
+                if v in prev: continue
+                r = cap_of(u, v) - flow.get((u, v), 0) + flow.get((v, u), 0)
+                if r <= 0: continue
+                prev[v] = u
+                if v[1] == OUTN and v[0] in dst: end = v; break
+                frontier.append(v)
+        if end is None: break
+        v = end
+        while prev[v] is not None:
+            u = prev[v]
+            if flow.get((v, u), 0) > 0: flow[(v, u)] -= 1
+            else: flow[(u, v)] = flow.get((u, v), 0) + 1
+            v = u
+        total += 1
+    return total
+
+
+def bfs_dist(W, H, ok, starts):
+    d = {s: 0 for s in starts if ok(*s)}
+    q = collections.deque(d)
+    while q:
+        p = q.popleft()
+        for r in n4(*p, W, H):
+            if r not in d and ok(*r): d[r] = d[p] + 1; q.append(r)
+    return d
+
+
+class MapCase:
+    def __init__(self, n, ts, theme, grid, terr, info=None, foot=None, tile_ok=None):
+        self.n, self.ts, self.theme, self.grid, self.terr = n, ts, theme, grid, terr
+        self.H, self.W = len(grid), len(grid[0])
+        self.info = info or {}
+        self.foot = foot or (lambda x, y: FOOT[self.T(x, y)] > 0)
+        self.tile_ok = tile_ok          # (a, b, 'right'|'down') -> the pair exists in an original map
+        self.err, self.warn, self.note = [], [], []
+        self.marks = []                 # (x, y, colour)
+
+    def T(self, x, y):
+        return self.terr[self.grid[y][x] & 0x7F]
+
+    def e(self, msg, cells=()):
+        self.err.append(msg); self.marks += [(x, y, (255, 40, 40)) for x, y in cells]
+
+    def w(self, msg, cells=()):
+        self.warn.append(msg); self.marks += [(x, y, (255, 160, 0)) for x, y in cells]
+
+    # ---------------------------------------------------------------- checks
+    def run(self):
+        self.size(); self.composition(); self.seams(); self.transitions(); self.playability(); self.structures()
+        return self
+
+    def size(self):
+        cells = self.W * self.H
+        walk = sum(self.foot(x, y) for y in range(self.H) for x in range(self.W))
+        self.stats = dict(size=f'{self.W}x{self.H}', cells=cells, walkable=round(walk / cells, 2))
+        if cells < MIN_CELLS: self.e(f'map {self.W}x{self.H} is smaller than the smallest original (32x32)')
+        if walk < 0.45 * cells: self.w(f'only {walk * 100 // cells}% of the map is walkable on foot - cramped')
+        if walk < 500: self.e(f'only {walk} walkable cells - too small for a battle of 6-8 groups of 9')
+
+    def composition(self):
+        cnt = collections.Counter(self.T(x, y) for y in range(self.H) for x in range(self.W))
+        tot = self.W * self.H
+        share = {NAMES[k]: round(v / tot, 3) for k, v in cnt.most_common()}
+        ent = -sum(v / tot * math.log2(v / tot) for v in cnt.values())
+        kinds = sum(1 for v in cnt.values() if v / tot >= 0.03)
+        self.stats.update(share=share, entropy=round(ent, 2), kinds=kinds)
+        self.hist = [cnt.get(k, 0) / tot for k in range(15)]
+        top, topv = cnt.most_common(1)[0]
+        indoor = self.ts in (6, 7)          # halls and caves: floor is the stage, walls/void the design
+        if topv / tot > 0.6 and not indoor: self.w(f'{NAMES[top]} covers {topv * 100 // tot}% of the map - monotonous')
+        if kinds < 3: self.w(f'only {kinds} terrain kinds above 3% - little to fight over')
+        # the largest featureless open field (plain/meadow) - an empty square where nothing happens
+        big = max((c for c in components(self.W, self.H, lambda x, y: self.T(x, y) in (1, 2))), key=len, default=[])
+        sq = self._largest_square(lambda x, y: self.T(x, y) in (1, 2))
+        self.stats['open_square'] = sq
+        if sq[0] >= 12: self.w(f'an empty {sq[0]}x{sq[0]} field of grass at {sq[1]},{sq[2]} - add cover, a ruin, a hill', [(sq[1] + sq[0] // 2, sq[2] + sq[0] // 2)])
+        # specks: single cells of a kind surrounded by another (noise, not design)
+        specks = []
+        for y in range(self.H):
+            for x in range(self.W):
+                t = self.T(x, y)
+                if t in (3, 11, 12, 0): continue
+                nb = [self.T(*p) for p in n4(x, y, self.W, self.H)]
+                if len(nb) == 4 and all(v != t for v in nb) and len(set(nb)) == 1: specks.append((x, y))
+        self.stats['specks'] = len(specks)
+        if len(specks) > self.W * self.H // 150:
+            self.w(f'{len(specks)} lone single cells of a terrain (noise) e.g. {specks[:4]}', specks[:12])
+
+    def _largest_square(self, pred):
+        best = (0, 0, 0)
+        dp = [[0] * (self.W + 1) for _ in range(self.H + 1)]
+        for y in range(self.H):
+            for x in range(self.W):
+                if pred(x, y):
+                    dp[y + 1][x + 1] = 1 + min(dp[y][x], dp[y + 1][x], dp[y][x + 1])
+                    if dp[y + 1][x + 1] > best[0]: best = (dp[y + 1][x + 1], x - dp[y + 1][x + 1] + 1, y - dp[y + 1][x + 1] + 1)
+        return best
+
+    def seams(self):
+        if not self.tile_ok: return
+        bad = []
+        for y in range(self.H):
+            for x in range(self.W):
+                a = self.grid[y][x] & 0x7F
+                if x + 1 < self.W and not self.tile_ok(a, self.grid[y][x + 1] & 0x7F, 'right'): bad.append((x, y))
+                if y + 1 < self.H and not self.tile_ok(a, self.grid[y + 1][x] & 0x7F, 'down'): bad.append((x, y))
+        self.stats['seams'] = len(bad)
+        lim = self.W * self.H // 60
+        (self.e if len(bad) > 2 * lim else self.w if len(bad) > lim else (lambda *a: None))(
+            f'{len(bad)} tile pairs never seen side by side in an original map (broken shores/walls/forest edges)', bad[:40])
+
+    def transitions(self):
+        W, H, T = self.W, self.H, self.T
+        # deep water straight against dry land with no bank tile: in the originals a deep river is edged by shallows
+        # or a shore picture; a wall/fort/bridge may touch it (moats, quays)
+        raw = [(x, y) for y in range(H) for x in range(W) if T(x, y) == 7 and
+               any(T(*p) in (1, 2, 4, 13) for p in n4(x, y, W, H))]
+        self.stats['deep_on_land'] = len(raw)
+        # bridges: every bridge cell needs water at both sides across, and road/land at the ends
+        for comp in components(W, H, lambda x, y: T(x, y) == 11):
+            cs = set(comp)
+            # water on the left/right of a bridge cell = the bridge runs north-south (ends above/below), and back
+            lr = sum(1 for (x, y) in comp for p in ((x - 1, y), (x + 1, y)) if 0 <= p[0] < W and T(*p) in WET)
+            ud = sum(1 for (x, y) in comp for p in ((x, y - 1), (x, y + 1)) if 0 <= p[1] < H and T(*p) in WET)
+            if lr == 0 and ud == 0: self.e(f'bridge at {comp[0]} spans no water', comp); continue
+            step = ((0, -1), (0, 1)) if lr >= ud else ((-1, 0), (1, 0))
+            ends = {(x + dx, y + dy) for (x, y) in comp for dx, dy in step} - cs
+            bad = [p for p in ends if 0 <= p[0] < W and 0 <= p[1] < H and T(*p) in WALLS | {5, 7}]
+            if bad: self.w(f'bridge at {comp[0]} ends in {NAMES[T(*bad[0])]} at {bad[0]}', bad)
+            if not any(not (0 <= p[0] < W and 0 <= p[1] < H) or T(*p) not in WET | WALLS | {5} for p in ends):
+                self.e(f'bridge at {comp[0]} leads nowhere (no dry land at its ends)', comp)
+        # roads: dead ends that are not at the edge, a gate, a bridge, a building or a ford
+        dead = []
+        for y in range(H):
+            for x in range(W):
+                if T(x, y) != 3: continue
+                nb = [T(*p) for p in n4(x, y, W, H)]
+                edge = x in (0, W - 1) or y in (0, H - 1)
+                if not edge and sum(v in (3, 11, 0, 12, 10) for v in nb) <= 1 and not any(v in WALLS | WET | {10} for v in nb):
+                    dead.append((x, y))
+        self.stats['road_dead_ends'] = len(dead)
+        if len(dead) > 2: self.w(f'{len(dead)} roads end in the open field: {dead[:6]} (a road leads somewhere)', dead)
+        # water: puddles of 1-3 cells that are not a well/fountain by design
+        for comp in components(W, H, lambda x, y: T(x, y) in WET):
+            if len(comp) <= 3: self.w(f'a {len(comp)}-cell puddle at {comp[0]}', comp)
+        # mountains: a lone peak cell in a plain is a pimple, real ranges are 3+ cells
+        for comp in components(W, H, lambda x, y: T(x, y) == 5):
+            if len(comp) <= 2: self.w(f'a {len(comp)}-cell lone peak at {comp[0]}', comp)
+
+    def structures(self):
+        """walls and forts: short stubs, enclosed rooms with no door, rooms only reachable through walls"""
+        W, H, T = self.W, self.H, self.T
+        for comp in components(W, H, lambda x, y: T(x, y) in WALLS):
+            if len(comp) <= 3: self.w(f'a {len(comp)}-cell wall stub at {comp[0]} (a building is a ring, a ruin keeps its outline)', comp)
+        # floor/pave/castle pockets that no foot soldier can enter from the outside world
+        inside = components(W, H, lambda x, y: T(x, y) in (0, 10, 12))
+        reach = getattr(self, 'reach_from_deploy', None)
+        if reach is None: return
+        for comp in inside:
+            if len(comp) >= 4 and not any(p in reach for p in comp):
+                self.w(f'a {len(comp)}-cell room at {comp[0]} has no door from where the heroes start', comp[:6])
+
+    def playability(self):
+        info, W, H = self.info, self.W, self.H
+        dep = info.get('dep') or []
+        if not dep:
+            self.note.append('no units (fast mode): playability not checked')
+            return
+        dist = bfs_dist(W, H, self.foot, dep)
+        self.reach_from_deploy = set(dist)
+        enemies = [(e[4], e[5]) for e in info.get('enemies', [])]
+        near = lambda p: min((dist[q] for q in [p] + n4(*p, W, H) if q in dist), default=None)
+        far = [p for p in enemies if near(p) is None]
+        if far: self.note.append(f'{len(far)} enemy commanders not reachable on foot (fine only for flyers/swimmers): {far}')
+        ds = [near(p) for p in enemies if near(p) is not None]
+        if ds:
+            self.stats['first_contact'] = min(ds); self.stats['farthest_enemy'] = max(ds)
+            if min(ds) <= 3: self.w(f'an enemy starts {min(ds)} steps from the heroes - no time to deploy')
+            if max(ds) > 3 * (W + H) // 2: self.w(f'an enemy sits {max(ds)} steps away - long empty marches')
+        goals = []
+        for cond, _ in info.get('spec', {}).get('events', []):
+            if cond[0] == 'rect': goals.append(cond[1:5])
+            if cond[0] == 'charrect': goals.append(cond[2:6])
+        self.goals = goals
+        if enemies:     # the boss: the first enemy record is the commander in almost every scenario
+            tgt = set(n4(*enemies[0], W, H)) | {enemies[0]}
+            routes = disjoint_routes(W, H, self.foot, dep, tgt, cap=4)
+            self.stats['routes_to_boss'] = routes
+            if routes == 1: self.w('one single cell-wide route to the enemy commander - the battle is a queue')
+        for g in goals:
+            cells = [(x, y) for x in range(g[0], g[2] + 1) for y in range(g[1], g[3] + 1)]
+            if not any(c in dist for c in cells): self.e(f'goal rect {g} cannot be reached on foot from the deploy slots')
+
+    # ---------------------------------------------------------------- pictures
+    def pictures(self, rom):
+        from PIL import Image, ImageDraw
+        from mapgen import render
+        os.makedirs(OUT, exist_ok=True)
+        info = self.info
+        units = [(x, y, (60, 120, 255)) for x, y in info.get('dep', [])]
+        units += [(a[4], a[5], (60, 220, 60)) for a in info.get('allies', [])]
+        units += [(e[4], e[5], (230, 40, 40)) for e in info.get('enemies', [])]
+        for nm, recs, _ in info.get('rgroups', []):
+            units += [(u[4], u[5], (255, 160, 0)) for u in recs]
+        p = os.path.join(OUT, 's%02d.png' % self.n)
+        render(rom, self.ts, self.grid, p, [])
+        im = Image.open(p).resize((self.W * 16, self.H * 16), Image.NEAREST)
+        dr = ImageDraw.Draw(im)
+        for (x, y, col) in units:
+            dr.rectangle([x * 16 + 3, y * 16 + 3, x * 16 + 12, y * 16 + 12], fill=col, outline=(255, 255, 255))
+        for g in getattr(self, 'goals', []):
+            dr.rectangle([g[0] * 16, g[1] * 16, g[2] * 16 + 15, g[3] * 16 + 15], outline=(255, 230, 0), width=2)
+        for (x, y, col) in self.marks[:400]:
+            dr.ellipse([x * 16 - 2, y * 16 - 2, x * 16 + 17, y * 16 + 17], outline=col, width=2)
+        for i in range(0, self.W, 8): dr.line([i * 16, 0, i * 16, 4], fill=(255, 255, 255))
+        for i in range(0, self.H, 8): dr.line([0, i * 16, 4, i * 16], fill=(255, 255, 255))
+        im.save(p)
+        t = Image.new('RGB', (self.W, self.H))
+        t.putdata([FLAT[self.T(x, y)] for y in range(self.H) for x in range(self.W)])
+        t.resize((self.W * 6, self.H * 6), Image.NEAREST).save(os.path.join(OUT, 's%02d_terrain.png' % self.n))
+
+    def signature(self):
+        """coarse layout (4x4 blocks of the dominant terrain group) + terrain histogram, for the similarity table"""
+        grp = {0: 'b', 1: 'o', 2: 'o', 3: 'r', 4: 'f', 5: 'm', 6: 'w', 7: 'w', 8: 'b', 9: 'b', 10: 'b', 11: 'r',
+               12: 'b', 13: 'o', 14: 'm'}
+        blocks = []
+        for by in range(8):
+            for bx in range(8):
+                c = collections.Counter(grp[self.T(x, y)] for y in range(by * self.H // 8, (by + 1) * self.H // 8)
+                                        for x in range(bx * self.W // 8, (bx + 1) * self.W // 8))
+                blocks.append(c.most_common(1)[0][0])
+        return blocks, self.hist
+
+
+def similarity(a, b):
+    ba, ha = a.signature(); bb, hb = b.signature()
+    lay = max(sum(x == y for x, y in zip(ba, v)) for v in (bb, flip_h(bb), flip_v(bb))) / 64
+    mix = 1 - sum(abs(x - y) for x, y in zip(ha, hb)) / 2
+    return round(0.6 * lay + 0.4 * mix, 2)
+
+
+def flip_h(b): return [b[r * 8 + 7 - c] for r in range(8) for c in range(8)]
+def flip_v(b): return [b[(7 - r) * 8 + c] for r in range(8) for c in range(8)]
+
+
+def parse(arg):
+    if arg == 'all': return list(range(1, 41))
+    out = []
+    for part in arg.split(','):
+        a, _, b = part.partition('-')
+        out += list(range(int(a), int(b or a) + 1))
+    return out
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    fast = '--fast' in sys.argv
+    ns = parse(args[0] if args else 'all')
+    src = os.path.join(ROOT, 'rom', 'Warsong (USA).gen')
+    import mapsP1, mapsP2
+    from campaign import GridInfo
+    cases = []
+    if fast:
+        from romlib import Rom
+        rom = Rom(open(src, 'rb').read())
+        for n in ns:
+            ts, grid, _ = (mapsP1 if n <= 20 else mapsP2).build(rom, n)
+            gi = GridInfo(rom, ts, grid)
+            R = mapsP1.rules(rom, ts)
+            cases.append(MapCase(n, ts, mapsP2.THEME.get(n), grid, gi.terr,
+                                 tile_ok=lambda a, b, d, R=R: b in (R.right if d == 'right' else R.down).get(a, ())))
+    else:
+        from build import Builder
+        import campaign
+        from campaign import Placer
+        bd = Builder(src); bd.patch_code(); campaign.apply(bd)
+        rom = bd.rom
+        for info in bd.SCEN_INFO:
+            n = info['n']
+            if n not in ns: continue
+            mi = info['mi']
+            ts = int.from_bytes(bd.t['tileset'][n - 1], 'big')
+            ts = mapsP2.SIZE[n][0] if n > 20 else ts
+            grid = [[mi.g[y * mi.W + x] & 0x7F for x in range(mi.W)] for y in range(mi.H)]
+            R = mapsP1.rules(rom, ts)
+            pl = Placer(bd, mi)
+            cases.append(MapCase(n, ts, mapsP2.THEME.get(n), grid, mi.terr, info,
+                                 foot=lambda x, y, pl=pl: pl.cost(1, x, y) > 0,
+                                 tile_ok=lambda a, b, d, R=R: b in (R.right if d == 'right' else R.down).get(a, ())))
+    os.makedirs(OUT, exist_ok=True)
+    lines = []
+    for c in cases:
+        c.run(); c.pictures(rom)
+        lines.append(f'== S{c.n}  tileset {c.ts}' + (f' (theme {c.theme})' if c.theme else '') + f'  {c.stats}')
+        lines += ['  ERROR ' + m for m in c.err] + ['  warn  ' + m for m in c.warn] + ['  note  ' + m for m in c.note]
+    if len(cases) > 1:
+        pairs = sorted(((similarity(a, b), a.n, b.n) for i, a in enumerate(cases) for b in cases[i + 1:]), reverse=True)
+        lines.append('== most similar pairs (layout+terrain mix, 1.0 = same; >= 0.8 look like copies):')
+        lines += [f'  S{a} ~ S{b}: {s}' for s, a, b in pairs[:10]]
+    rep = '\n'.join(lines)
+    with open(os.path.join(OUT, 'report.txt'), 'w', encoding='utf-8') as f: f.write(rep + '\n')
+    print(rep)
+    print(f'pictures: {os.path.normpath(OUT)}/sNN.png, sNN_terrain.png')
+
+
+if __name__ == '__main__':
+    main()

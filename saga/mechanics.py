@@ -1849,11 +1849,134 @@ g6_f:   move.w  #78,d6
         bra.w   gw_x
 INIT100RAW:
 """
-    SIZE[0] = 0x1600; a = r.alloc(0x1600)
+    # ---- 2026-12-16 enemy commanders 110 Warlord, 111 Dark Bishop, 112 Grave Lord (big, 24x24) ----
+    # User: 'the shots of the Grave Lord and the Bishop must leave their staffs; the Warlord's attack moves dumbly,
+    # add in-between frames'. The riders' attack state $1EE0 shows the frame cycle 0,1,2,1 (stand, strike, wind-up,
+    # strike: a gallop) 4 ticks each and spawns the shot ($0CFC, homing) at the body's centre. These three share the
+    # Archsage's handler and table T100 (pixelart.anim_handler); ATK100 / ATKST send them to ATKX: a script per class,
+    # one entry a tick (tile of the frame, x / y shift of the 24x24 sprite, flags 1 = the shot, 2 = the end). Their
+    # resource has a 4th 24x24 frame at tile $25 (37+). The sprite list is kept in the body itself ($46-$49), the
+    # frame tile in $44 (ARFA returns it); XSHOT is $1F10's spawn with the shot moved to the weapon (XOFF).
+    XS_S, XS_ST, XS_WD, XS_EX = 0x0A, 0x13, 0x1C, 0x25
+    def xs(*parts):
+        out = []
+        for n, t, dx, dy, *fl in parts: out += [(t, dx, dy, fl[0] if fl else 0)] * n
+        return out + [(XS_S, 0, 0, 2)]
+    XSCRS = [xs((1, XS_S, 0, 0), (4, XS_WD, -1, 0), (2, XS_WD, -2, 0), (2, XS_EX, 0, 0), (1, XS_ST, 2, 0, 1),
+                (3, XS_ST, 3, 0), (2, XS_ST, 2, 0), (1, XS_ST, 1, 0)),                          # 110 the axe swing
+             xs((1, XS_S, 0, 0), (4, XS_WD, -1, 0), (4, XS_EX, 0, -1), (1, XS_ST, 1, -1, 1), (4, XS_ST, 1, -1)),  # 111
+             xs((1, XS_S, 0, 0), (4, XS_WD, 0, 0), (4, XS_EX, 0, -1), (1, XS_ST, 1, -1, 1), (4, XS_ST, 1, -1))]   # 112
+    XOFFS = [(11, -2), (9, -15), (9, 2)]           # the shot leaves: the axe blade, the orb, the censer
+    xsof, o = [], 0
+    for sc in XSCRS: xsof.append(o); o += 4 * len(sc)
+    b8 = lambda v: '$%02x' % (v & 255)
+    XSRC = f"""
+; Z/C (bls): the commander a6 is one of 110-112, d0 = class - 110
+ISX:    move.l  a0,-(sp)
+        lea     $ffffe3da.l,a0
+        btst.b  #0,$22(a6)
+        beq.w   ix_0
+        lea     $ffffe422.l,a0
+ix_0:   move.w  (a0),d0
+        movea.l (sp)+,a0
+        subi.w  #110,d0
+        cmpi.w  #2,d0
+        rts
+ATKX:   move.w  #${A_ARFA:x},$2(a6)
+        move.w  a6,d0
+        addi.w  #$46,d0
+        move.w  d0,$4(a6)
+        move.w  #$e80a,$46(a6)
+        move.w  #$f400,$48(a6)
+        move.w  #$a,$44(a6)
+        clr.w   $1e(a6)
+        move.w  #${A_ATKST:x},(a6)
+ATKXS:  movem.l d1-d7/a1-a6,-(sp)
+        addq.w  #1,$20(a6)
+        bsr.w   ISX
+        add.w   d0,d0
+        lea     XSOF.l,a0
+        move.w  0(a0,d0.w),d1
+        lea     XSCR.l,a0
+        adda.w  d1,a0
+        move.w  $1e(a6),d1
+        lsl.w   #2,d1
+        adda.w  d1,a0
+        moveq   #0,d0
+        move.b  (a0),d0
+        move.w  d0,$44(a6)
+        move.b  1(a0),d0
+        addi.b  #$f4,d0
+        move.b  d0,$48(a6)
+        move.b  2(a0),d0
+        addi.b  #$e8,d0
+        move.b  d0,$46(a6)
+        btst.b  #0,3(a0)
+        beq.w   xs_ns
+        bsr.w   XSHOT
+xs_ns:  btst.b  #1,3(a0)
+        beq.w   xs_nx
+        movea.w $36(a6),a1
+        move.w  (a1),(a6)
+        bra.w   xs_d
+xs_nx:  addq.w  #1,$1e(a6)
+xs_d:   jsr     $ebd6.l
+        movem.l (sp)+,d1-d7/a1-a6
+        rts
+; the shot ($1F10's spawn), from the weapon: XOFF dx forward, dy from the feet line
+XSHOT:  movem.l d0-d3/a0-a2,-(sp)
+        bsr.w   ISX
+        add.w   d0,d0
+        lea     XOFF.l,a0
+        move.b  0(a0,d0.w),d2
+        ext.w   d2
+        move.b  1(a0,d0.w),d3
+        ext.w   d3
+        jsr     $f4c2.l
+        bmi.w   xh_1
+        neg.w   d2
+xh_1:   jsr     $6544.l
+        movea.l a0,a1
+        jsr     $e748.l
+        movea.l a0,a2
+        move.w  #$cfc,(a1)
+        move.w  a6,$34(a1)
+        move.w  a2,$28(a1)
+        move.w  $e(a6),d0
+        add.w   d2,d0
+        move.w  d0,$6(a1)
+        move.w  d0,$e(a1)
+        jsr     $ebb2.l
+        add.w   d3,d0
+        move.w  d0,$8(a1)
+        move.w  d0,$12(a1)
+        clr.w   $22(a1)
+        move.b  $22(a6),d0
+        andi.b  #1,d0
+        move.b  d0,$22(a1)
+        bset.b  #0,$23(a1)
+        bset.b  #5,$22(a1)
+        move.w  #-8,$24(a1)
+        move.w  #8,$26(a1)
+        move.w  #$1a,$1e(a1)
+        move.w  $30(a6),$30(a1)
+        subq.w  #1,$2e(a6)
+        bne.w   xh_x
+        bset.b  #4,$22(a6)
+xh_x:   movem.l (sp)+,d0-d3/a0-a2
+        rts
+XSOF:   dc.w    {','.join('$%x' % v for v in xsof)}
+XOFF:   dc.b    {','.join(b8(v) for dx, dy in XOFFS for v in (dx, dy))}
+XSCR:   dc.b    {','.join(b8(v) for sc in XSCRS for e in sc for v in e)}
+        even
+"""
+    SIZE[0] = 0x1700; a = r.alloc(0x1700)
     src = f"""
 ; attack state: the charge - his rear frame, the rumble $24, the siren - CHG frames, then the bolts
 ATK100: cmpi.w  #${T104:x},$36(a6)
         beq.w   ATK104
+        bsr.w   ISX
+        bls.w   ATKX
         movea.w $36(a6),a0
         move.w  $8(a0),$2(a6)
         move.w  $a(a0),$4(a6)
@@ -1867,6 +1990,8 @@ ATK100: cmpi.w  #${T104:x},$36(a6)
         move.w  (sp)+,d0
 ATKST:  cmpi.w  #${T104:x},$36(a6)
         beq.w   GSTATE
+        bsr.w   ISX
+        bls.w   ATKXS
         tst.w   $1e(a6)
         beq.w   at_go
         bsr.w   IS101
@@ -2329,9 +2454,13 @@ bd_s:   add.w   d0,d0
 bd_x:   movem.l (sp)+,d1-d7/a1-a6
         rts
 ; his frames: the attack state is the charge (rear); once the bolts fly his arms stay out (strike) until they end
-ARFA:   moveq   #$1c,d0
+ARFA:   bsr.w   ISX
+        bls.w   af_x
+        moveq   #$1c,d0
         rts
-ARFI:   moveq   #$a,d0
+af_x:   move.w  $44(a6),d0
+        rts
+{XSRC}ARFI:   moveq   #$a,d0
         tst.b   $20(a6)
         bpl.w   ar_x
         moveq   #$13,d0

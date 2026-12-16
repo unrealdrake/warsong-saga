@@ -35,7 +35,13 @@ WIND = edit(S, [
     (18, 20, 'G'), (19, 19, 'GGG'), (20, 19, 'GGG'),                             # smouldering
     (13, 22, 'd'), (11, 21, 'd'), (12, 22, '.'),                                 # smoke rising
 ])
-BIG = [grid(S, W), grid(CAST, W), grid(WIND, W)]
+# 2026-12-16 extra frame: the censer flares up, green sparks rising - between the smoulder and the burst
+CHG = edit(S, [
+    (18, 20, 'g'), (19, 19, 'gwg'), (20, 19, 'ggg'),
+    (15, 22, 'g'), (16, 22, 'G'), (13, 22, '*'), (14, 17, '*'),
+    (4, 11, 'g'),
+])
+BIG = [grid(S, W), grid(CAST, W), grid(WIND, W), grid(CHG, W)]
 NUM = BIG[0]
 # walk 16x16: bone crown, skull face, navy shroud, sash, censer on a chain in front
 G1 = [
@@ -69,4 +75,4 @@ PROJ = grid([
 '................',
 '................',
 ], 16)
-FRAMES = BIG + SMALL + [PROJ]
+FRAMES = [BIG[0], BIG[2], BIG[3], BIG[1]] + SMALL + [PROJ]

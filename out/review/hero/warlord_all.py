@@ -42,7 +42,18 @@ put(R, [(12, 16, 'b'), (13, 15, 'b'),                                   # butt e
 put(R, [(0, 19, 'w'), (0, 20, 'l'), (1, 18, 'w'), (1, 19, 'l'), (1, 20, 'l'), (1, 21, 'd'), (2, 18, 'l'), (2, 19, 'l'),
         (2, 20, 'd'), (2, 22, 'y'), (3, 19, 'd'), (2, 21, 'b')])
 WIND = fin(R)
-BIG = [grid(S, W), grid(STRIKE, W), grid(WIND, W)]
+# mid-swing (2026-12-16, user: 'the attack moves dumbly - add in-between frames'): the axe swung over the head and
+# forward, the blade in front of the helm, a trail of the swing behind it; between the wind-up and the strike
+R = body_only(S)
+put(R, [(11, 16, 's'), (11, 17, 's'), (12, 16, 's'), (12, 17, 's'), (13, 15, 'b')])
+put(R, [(10, 18, 'b'), (9, 18, 'b'), (9, 19, 'b'), (8, 19, 'b'), (8, 20, 'b'), (7, 20, 'k')])
+put(R, [(5, 22, 'k'), (6, 21, 'k'), (6, 22, 'l'), (6, 23, 'w'), (7, 21, 'd'), (7, 22, 'l'), (7, 23, 'w'),
+        (8, 21, 'd'), (8, 22, 'l'), (8, 23, 'w'), (9, 21, 'd'), (9, 22, 'l'), (9, 23, 'l'), (10, 22, 'd'),
+        (10, 23, 'l'), (11, 23, 'k')])
+put(R, [(1, 18, '*'), (2, 20, '*'), (3, 22, '*')])
+MID = fin(R)
+# BIG: stand, strike, wind-up (the engine's three frames), then the extra frame (tiles 37+, mechanics ATKX)
+BIG = [grid(S, W), grid(STRIKE, W), grid(WIND, W), grid(MID, W)]
 NUM = BIG[0]
 # walk 16x16: horned helm, red beard, fur mantle, axe on the shoulder, red cloak; two leg phases
 W1 = [
@@ -77,4 +88,4 @@ PROJ = grid([
 '.....kk.....k...',
 '................',
 ], 16)
-FRAMES = BIG + SMALL + [PROJ]
+FRAMES = [BIG[0], BIG[2], BIG[3], BIG[1]] + SMALL + [PROJ]

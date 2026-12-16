@@ -30,7 +30,28 @@ WIND = tails(S, {
     3: 'ykunuky',
     4: '+ykkky+',
 })
-BIG = [grid(S, W), grid(CAST, W), grid(WIND, W)]
+def lift(rows, k=1):
+    """the staff and the hand on it raised k rows (cols 17-23 moved up, the butt leaves the ground)"""
+    R = list(rows)
+    for y in range(W - 1):
+        src = R[y + k][17:] if y + k < W - 1 else '.......'
+        R[y] = R[y][:17] + src
+    return R
+# 2026-12-16 (user: 'the shots must come out of the staffs; in-between frames'): the staff is raised for the charge
+# and the cast, the orb charges cyan (CHG, the extra frame) and blazes white (CAST); the shot leaves the orb
+CHG = tails(lift(S), {
+    0: '*.kkk.*',
+    1: '+kcwck+',
+    2: 'ykcccky',
+    3: '*ykkky*',
+})
+CAST = tails(lift(S), {
+    0: '*+cwc+*',
+    1: '+cwwwc+',
+    2: 'ykcwcky',
+    3: '+ykkky+',
+})
+BIG = [grid(S, W), grid(CAST, W), grid(WIND, W), grid(CHG, W)]
 NUM = BIG[0]
 def L(body, tail):
     assert len(body) == 12 and len(tail) == 4, (body, tail)
@@ -67,4 +88,4 @@ PROJ = grid([
 '................',
 '................',
 ], 16)
-FRAMES = BIG + SMALL + [PROJ]
+FRAMES = [BIG[0], BIG[2], BIG[3], BIG[1]] + SMALL + [PROJ]

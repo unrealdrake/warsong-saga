@@ -90,7 +90,7 @@ def face_features(c, S, hair_dark, eyes, lip, cx=CX, ey=26, gap=4):
 def vesna():
     pal = [(0, 0, 0), (0, 0, 0),
            (3, 2, 1), (5, 3, 2), (6, 5, 3), (7, 6, 5),          # 2-5 skin: deep, shadow, base, light
-           (3, 2, 0), (5, 4, 0), (7, 6, 1),                      # 6-8 hair: dark, base, light
+           (2, 1, 0), (5, 4, 0), (7, 7, 3),                      # 6-8 hair: dark, base, light
            (7, 7, 7), (0, 2, 4), (3, 5, 7),                      # 9 white, 10-11 iris dark/light
            (6, 2, 2), (0, 1, 4), (1, 3, 6), (5, 5, 6)]           # 12 lip, 13-14 panel, 15 silver
     c = Canvas(pal)
@@ -116,15 +116,36 @@ def vesna():
     c.poly([(CX + 6, 15), (CX + 10, 17), (CX + 11, 30), (CX + 8, 38), (CX + 3, 42), (CX + 5, 33), (CX + 7, 24)], S3, over=(S4, S3))
     c.poly([(CX + 9, 24), (CX + 11, 28), (CX + 9, 37), (CX + 7, 36), (CX + 8, 30)], S2, over=(S3,))
     c.ell(19, 20, 6, 4, S5, over=(S4,)); c.ell(17.5, 33, 3.5, 3, S5, over=(S4,))
+    c.poly([(14, 13), (34, 13), (34, 17), (24, 15), (14, 17)], S3, over=(S4, S3))        # forehead shadow under bangs
+    c.poly([(14, 30), (18, 34), (22, 40), (19, 41), (14, 37)], S3, over=(S4,))           # left cheek shade
+    c.poly([(21, 42), (27, 42), (24, 45), (21, 44)], S2, over=(S3, S4))                  # under chin
     face_features(c, (S1, S2, S3, S4, S5), HD, (9, 10, 11, K), (12, 5), ey=26)
+    c.line(19, 24, 22, 23, HD); c.line(26, 23, 29, 24, HD)                              # heavier brows
+    c.px(24, 32, S5); c.px(23, 32, S5); c.px(20, 30, S5); c.px(28, 30, S3)
     # ---- front locks: hanging beside the face, bangs
     c.part()
-    c.ribbon([(22, 4), (16, 9), (12, 17), (10, 27), (10, 40)], [4, 7, 7, 6, 2], HB, light=HL, dark=HD, edge_l=K, ticks=1)
-    c.ribbon([(25, 4), (31, 9), (36, 17), (38, 27), (38, 40)], [4, 7, 7, 6, 2], HB, light=None, dark=HD, edge_l=K, ticks=1)
+    c.ribbon([(22, 4), (17, 9), (14, 17), (13, 27), (13, 41)], [4, 8, 9, 8, 3], HB, light=HL, dark=HD, edge_l=K, ticks=1)
+    c.ribbon([(25, 4), (30, 9), (34, 17), (35, 27), (35, 41)], [4, 8, 9, 8, 3], HB, light=None, dark=HD, edge_l=K, ticks=1)
     c.ribbon([(24, 4), (20, 10), (17, 17), (16, 24)], [3, 6, 5, 1], HB, light=HL, dark=HD, edge_l=K)
     c.ribbon([(25, 4), (28, 10), (31, 16), (32, 22)], [3, 6, 5, 1], HB, light=None, dark=HD, edge_l=K)
+    strands(c, HB, HD, HL, 7)
     c.outline()
     return c
+
+
+def strands(c, base, dark, light, seed):
+    import random
+    rnd = random.Random(seed)
+    for _ in range(260):
+        x = rnd.randint(4, 43); y = rnd.randint(3, 44)
+        if c.g[y][x] != base: continue
+        sgn = -1 if x < 24 else 1
+        n = rnd.randint(5, 12); dx = sgn * 0.35 * (1 if y < 30 else 0.5)
+        col = dark if rnd.random() < 0.55 else (light if x < 26 else dark)
+        for k in range(n):
+            xx = int(round(x + dx * k)); yy = y + k
+            if 0 <= xx < 48 and yy < 48 and c.g[yy][xx] == base: c.g[yy][xx] = col
+            else: break
 
 
 if __name__ == '__main__':

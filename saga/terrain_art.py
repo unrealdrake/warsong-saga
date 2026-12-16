@@ -26,7 +26,7 @@ TABLE, ORIG_N = 0x23F10, 9
 WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
 THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7),
           14: ('sky', 3), 15: ('skyash', 3),
-          16: ('snow', 3), 17: ('autumn', 3), 18: ('desert', 3)}   # new id -> (painter, source id)
+          16: ('snow', 3), 17: ('autumn', 3), 18: ('desert', 3), 19: ('crystal', 6), 20: ('marble', 7), 21: ('harbour', 2)}   # new id -> (painter, source id)
 
 
 def h(x, y, s):
@@ -155,6 +155,8 @@ def ledge_tile(kind, m, N):
 
 def paint(theme, m, t, px, N):
     """repaint meta tile m (terrain t) given as rows of palette indices; returns new rows"""
+    import terrain_new
+    if theme in terrain_new.PAINTERS: return terrain_new.PAINTERS[theme](m, t, px, N)
     sky_kind = None
     if theme in ('sky', 'skyash'):
         sky_kind = theme

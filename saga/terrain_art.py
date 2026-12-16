@@ -194,53 +194,54 @@ def paint(theme, m, t, px, N):
                     o = c
             elif theme in ('snow', 'autumn', 'desert'):
                 o = c
+                water = t in (6, 7) or (t == 11 and wet)
+                rock = t in (5, 9) and (c in STONE | WATER | {15})
                 if theme == 'snow':
-                    if wet:                                   # frozen river and lake: pale ice with cracks
-                        v = 0.5 * n1 + 0.5 * n2
-                        o = (10 if v < 0.3 else 5 if v < 0.65 else 15) if t == 6 else (11 if v < 0.35 else 10 if v < 0.75 else 5)
-                        if r > 0.985: o = 15
-                    elif c in GREEN or (t == 2 and c in EARTH):   # snowfield: drifts, blue shadow
-                        v = 0.6 * n1 + 0.4 * n2
-                        o = 15 if v > 0.4 else 5 if v > 0.2 else 10
-                        if r < 0.02: o = 5
-                    elif t == 3 and c in EARTH:               # trodden road: grey slush
-                        o = 12 if n2 < 0.5 else 5 if n2 < 0.85 else 2
-                    elif t == 1 and c in GREEN:               # firs under snow
-                        o = 7 if L < 4 or n2 < 0.5 else 15
-                        if L >= 4 and n1 > 0.55: o = 5
+                    if water:                                 # frozen water: ice blue with white cracks, dark deep
+                        if c == 15 or c == 5: o = 15
+                        elif t == 7: o = 11 if c == 11 else 10
+                        else: o = 10 if c == 11 else 5
+                        if o != 15 and r > 0.97: o = 15
+                    elif rock:                                # snow-capped crags
+                        o = [0, 13, 12, 12, 5, 15, 15][L]
+                        if c in (10, 11): o = 12 if c == 11 else 5
+                    elif c in GREEN and t == 1:               # firs: dark needles, snow on the light side
+                        o = 7 if c == 7 else 15
                     elif t == 4 and c in EARTH:               # frosted ledges
                         o = [0, 13, 12, 12, 5, 15, 15][L]
-                    elif t in (5, 9) and c in STONE | {15}:   # ice-blue crags
-                        o = [0, 11, 12, 5, 5, 15, 15][L]
-                        if L in (3, 4) and n2 > 0.7: o = 10
+                    elif t == 3 and c in EARTH:               # trodden road: grey slush
+                        o = 12 if c in (2, 4) else 5
+                    elif c in GREEN or (t == 2 and c in EARTH):   # snowfield: white, faint blue-grey hollows
+                        o = 5 if c in (4, 2) else 15
+                        if c == 7 and r > 0.9: o = 5
+                        if r > 0.985: o = 10
                 elif theme == 'autumn':
-                    if c in GREEN or (t == 2 and c in EARTH):   # ochre grass and fallen leaves
-                        v = 0.6 * n1 + 0.4 * n2
-                        o = 2 if v < 0.18 else 1 if v < 0.62 else 9
-                        if r < 0.03: o = 3
-                        elif r > 0.985: o = 4
-                    elif t == 1 and c in GREEN:               # russet and golden crowns
-                        o = (4 if L < 3 else 3 if n2 < 0.45 else 9 if n2 < 0.8 else 1)
+                    if c in GREEN and t == 1:                 # russet and golden crowns
+                        o = 3 if c == 7 else 9
+                        if c == 7 and n2 > 0.75: o = 2
                     elif t == 3 and c in EARTH:               # leaf-strewn track
-                        o = 4 if n2 < 0.35 else 2 if n2 < 0.8 else 3
+                        o = c if r > 0.06 else 3
                     elif t == 4 and c in EARTH:               # bracken slopes
-                        o = [0, 4, 4, 2, 3, 9, 9][L]
+                        o = {9: 9, 1: 9, 3: 3, 2: 3, 4: 4}[c]
+                    elif c in GREEN or (t == 2 and c in EARTH):   # ochre grass, scattered leaves
+                        o = 2 if c in (7, 4) else 1 if c in (6, 2) else c
+                        if r > 0.975: o = 3
+                        elif r < 0.02: o = 9
                 elif theme == 'desert':
-                    if c in GREEN or (t == 2 and c in EARTH):   # dunes: ripple bands of sand
-                        v = 0.5 * vn(x + y // 2, y, N, 8, 17) + 0.5 * n2
-                        o = 2 if v < 0.16 else 9 if v < 0.45 else 1
-                        if r > 0.99: o = 5
-                    elif t == 1 and c in GREEN:               # dry scrub and dead acacias
-                        o = 4 if L < 3 else 2 if n2 < 0.5 else 1
-                    elif t == 3 and c in EARTH:               # caravan road: packed brown
-                        o = 2 if n2 < 0.6 else 4
-                    elif t == 4 and c in EARTH:               # sandstone terraces
-                        o = [0, 4, 2, 3, 2, 1, 9][L]
-                    elif t in (5, 9) and c in STONE | {15}:   # red canyon walls
-                        o = [0, 4, 4, 3, 3, 2, 9][L]
-                        if L == 6: o = 1
-                    elif wet:                                 # oasis: bright water stays blue, shores sandy
+                    if water:
                         o = c
+                    elif rock:                                # red canyon walls
+                        o = [0, 4, 4, 3, 3, 2, 1][L]
+                        if c in (10, 11): o = 4 if c == 11 else 3
+                    elif c in GREEN and t == 1:               # dry scrub, olive-brown
+                        o = 2 if c == 7 else 9
+                    elif t == 4 and c in EARTH:               # sandstone terraces
+                        o = {9: 1, 1: 1, 3: 2, 2: 3, 4: 4}[c]
+                    elif t == 3 and c in EARTH:               # caravan road: packed brown
+                        o = 2 if c in (1, 9) else 4
+                    elif c in GREEN or (t == 2 and c in EARTH):   # sand with ripples
+                        o = 9 if c in (7, 4, 2) else 1
+                        if r > 0.985: o = 2
                     elif t in (8, 13) and c in STONE:
                         o = {5: 1, 12: 2, 13: 4}[c]
             elif theme == 'skyland':

@@ -126,7 +126,7 @@ class MapCase:
 
     # ---------------------------------------------------------------- checks
     def run(self):
-        self.size(); self.composition(); self.seams(); self.transitions(); self.playability(); self.structures()
+        self.size(); self.composition(); self.seams(); self.transitions(); self.playability(); self.structures(); self.world()
         return self
 
     def size(self):
@@ -271,6 +271,113 @@ class MapCase:
             cells = [(x, y) for x in range(g[0], g[2] + 1) for y in range(g[1], g[3] + 1)]
             if not any(c in dist for c in cells): self.e(f'goal rect {g} cannot be reached on foot from the deploy slots')
 
+
+    # ---------------------------------------------------------------- is it a small world?
+    def landmarks(self):
+        """places a player would name: buildings, bridges, fords, lakes, woods, ranges, ruins, crossroads, gates"""
+        W, H, T = self.W, self.H, self.T
+        L = []                                       # (kind, cells)
+        def add(kind, comp): L.append((kind, comp))
+        for comp in components(W, H, lambda x, y: T(x, y) == 11): add('bridge', comp)
+        lab = {}                                     # dry banks: a ford is shallow water joining two of them
+        for i, comp in enumerate(components(W, H, lambda x, y: T(x, y) not in WET)):
+            for p in comp: lab[p] = i
+        for comp in components(W, H, lambda x, y: T(x, y) == 6):
+            banks = {lab[q] for p in comp for q in n4(*p, W, H) if q in lab}
+            if len(banks) >= 2 and len(comp) <= 60: add('ford', comp)
+        for comp in components(W, H, lambda x, y: T(x, y) in WET):
+            if len(comp) >= 12:
+                edge = any(x in (0, W - 1) or y in (0, H - 1) for x, y in comp)
+                add('river' if edge else 'lake', comp)
+        for comp in components(W, H, lambda x, y: T(x, y) == 4):
+            if len(comp) >= 6: add('wood', comp)
+        for comp in components(W, H, lambda x, y: T(x, y) == 5):
+            if len(comp) >= 4: add('range', comp)
+        for comp in components(W, H, lambda x, y: T(x, y) == 13):
+            if len(comp) >= 2: add('ruin', comp)
+        for comp in components(W, H, lambda x, y: T(x, y) in (0, 10, 12)):
+            walls = {q for p in comp for q in n4(*p, W, H) if T(*q) in WALLS}
+            if walls and len(comp) >= 4: add('hall' if len(comp) >= 40 else 'building', comp + list(walls))
+            elif len(comp) >= 6: add('square', comp)
+        cross = [(x, y) for y in range(H) for x in range(W) if T(x, y) == 3 and
+                 sum(T(*q) in (3, 11) for q in n4(x, y, W, H)) >= 3]
+        for comp in components(W, H, lambda x, y: (x, y) in set(cross)): add('crossroads', comp)
+        for comp in components(W, H, lambda x, y: T(x, y) == 14):
+            if len(comp) >= 6 and self.ts in (6, 7): add('chasm', comp)
+        return L
+
+    def world(self):
+        W, H, T = self.W, self.H, self.T
+        info = self.info
+        L = self.landmarks()
+        self.lm = L
+        kinds = collections.Counter(k for k, _ in L)
+        self.stats['landmarks'] = dict(kinds)
+        # story points on the map: units, reinforcement entries, goal rects
+        story = [(x, y) for x, y in info.get('dep', [])] + [(e[4], e[5]) for e in info.get('enemies', [])]
+        story += [(a[4], a[5]) for a in info.get('allies', [])]
+        for nm, recs, _ in info.get('rgroups', []): story += [(u[4], u[5]) for u in recs[:1]]
+        for g in getattr(self, 'goals', []): story.append(((g[0] + g[2]) // 2, (g[1] + g[3]) // 2))
+        # zones of 8x8 cells: each must hold something - a landmark, a terrain edge worth a fight, a story point
+        Z = 8
+        zx, zy = (W + Z - 1) // Z, (H + Z - 1) // Z
+        lm_zone = collections.defaultdict(set)
+        GRP = {0: 'b', 1: 'o', 2: 'o', 3: 'r', 4: 'f', 5: 'm', 6: 'w', 7: 'w', 8: 'b', 9: 'b', 10: 'b', 11: 'r',
+               12: 'b', 13: 'o', 14: 'v'}
+        for k, comp in L:
+            big = len(comp) > 64          # a big hall/lake/wood counts only where it meets something else
+            for x, y in comp:
+                if not big or any(GRP[T(*q)] != GRP[T(x, y)] for q in n4(x, y, W, H)):
+                    lm_zone[(x // Z, y // Z)].add(k)
+        st_zone = collections.Counter((x // Z, y // Z) for x, y in story)
+        empty, dead_walls = [], []
+        for by in range(zy):
+            for bx in range(zx):
+                cells = [(x, y) for y in range(by * Z, min(H, by * Z + Z)) for x in range(bx * Z, min(W, bx * Z + Z))]
+                c = collections.Counter(GRP[T(x, y)] for x, y in cells)
+                rich = sum(1 for v in c.values() if v >= len(cells) * 0.15)
+                if not st_zone[(bx, by)] and (len(lm_zone[(bx, by)]) == 0 and rich <= 1 or len(lm_zone[(bx, by)]) == 0 and rich <= 2 and len(cells) >= 48 and c.most_common(1)[0][1] >= len(cells) * 0.75):
+                    empty.append((bx, by))
+        self.empty_zones = empty
+        nz = zx * zy
+        self.stats['empty_zones'] = f'{len(empty)}/{nz}'
+        if len(empty) > nz // 4:
+            self.w(f'{len(empty)} of {nz} zones (8x8) hold nothing - no landmark, no story point, one terrain: '
+                   f'{[(bx * Z, by * Z) for bx, by in empty[:8]]}')
+        # walls that serve nothing: free-standing wall runs in the open, touching no room, water, road or gate
+        for comp in components(W, H, lambda x, y: T(x, y) in WALLS):
+            nb = {T(*q) for p in comp for q in n4(*p, W, H)} - WALLS
+            if len(comp) >= 4 and not nb & {0, 3, 6, 7, 10, 11, 12, 14}:
+                dead_walls.append(comp)
+                self.w(f'a {len(comp)}-cell wall at {comp[0]} stands in the open and encloses nothing - what is it for?', comp[:8])
+        # landmarks far from anything that happens (only with units): scenery is fine, but name its purpose
+        if story:
+            idle = [k + str(comp[0]) for k, comp in L if k in ('building', 'hall', 'ruin', 'bridge', 'ford') and
+                    min(abs(x - sx) + abs(y - sy) for x, y in comp for sx, sy in story) > max(W, H) // 2]
+            if idle: self.note.append(f'landmarks far from every unit and goal (scenery or forgotten?): {idle[:6]}')
+        # spread: the action uses the map, not one corner
+        if story:
+            quads = {(2 * x // W, 2 * y // H) for x, y in story}
+            self.stats['story_quadrants'] = len(quads)
+            if len(quads) <= 1: self.w('all units and goals sit in one quarter of the map - the rest is backdrop')
+        # density balance: too few places = bland, too many tiny ones = clutter
+        per = len(L) * 1024 / (W * H)
+        self.stats['landmarks_per_32x32'] = round(per, 1)
+        if per < 5: self.w(f'{per:.1f} landmarks per 32x32 - a bland map, the player will not remember a single place')
+        if per > 22 or self.stats.get('specks', 0) > W * H // 40:
+            self.w('very busy map (many tiny landmarks or specks) - keep lanes readable, group details')
+        # interest score 0..100: coverage, variety of places, story spread, routes, terrain mix, no dead walls
+        cov = 1 - len(empty) / nz
+        var = min(1, len(kinds) / (5 if self.ts not in (6, 7) else 3))
+        dens = max(0, 1 - abs(per - 11) / 11)
+        spread = (self.stats.get('story_quadrants', 2) - 1) / 3
+        routes = min(1, self.stats.get('routes_to_boss', 2) / 3)
+        mix = min(1, self.stats.get('kinds', 3) / 5) if self.ts not in (6, 7) else 1
+        score = 100 * (0.35 * cov ** 2 + 0.2 * var + 0.15 * dens + 0.1 * spread + 0.1 * routes + 0.1 * mix)
+        score -= 5 * len(dead_walls)
+        self.stats['interest'] = int(max(0, score))
+        if score < 55: self.w(f'interest score {int(score)}/100 - the map reads as filler, see the zones and landmarks')
+
     # ---------------------------------------------------------------- pictures
     def pictures(self, rom):
         from PIL import Image, ImageDraw
@@ -290,6 +397,12 @@ class MapCase:
             dr.rectangle([x * 16 + 3, y * 16 + 3, x * 16 + 12, y * 16 + 12], fill=col, outline=(255, 255, 255))
         for g in getattr(self, 'goals', []):
             dr.rectangle([g[0] * 16, g[1] * 16, g[2] * 16 + 15, g[3] * 16 + 15], outline=(255, 230, 0), width=2)
+        for bx, by in getattr(self, 'empty_zones', []):      # empty zones: grey hatch
+            for k in range(0, 128, 8):
+                dr.line([bx * 128 + k, by * 128, bx * 128, by * 128 + k], fill=(160, 160, 160))
+        for k, comp in getattr(self, 'lm', []):
+            x, y = comp[len(comp) // 2]
+            dr.text((x * 16 + 1, y * 16 + 2), k[:5], fill=(255, 255, 255), stroke_width=1, stroke_fill=(0, 0, 0))
         for (x, y, col) in self.marks[:400]:
             dr.ellipse([x * 16 - 2, y * 16 - 2, x * 16 + 17, y * 16 + 17], outline=col, width=2)
         for i in range(0, self.W, 8): dr.line([i * 16, 0, i * 16, 4], fill=(255, 255, 255))
@@ -372,6 +485,7 @@ def main():
     for c in cases:
         c.run(); c.pictures(rom)
         lines.append(f'== S{c.n}  tileset {c.ts}' + (f' (theme {c.theme})' if c.theme else '') + f'  {c.stats}')
+        lines.append(f"  interest {c.stats.get('interest')}/100, empty zones {c.stats.get('empty_zones')}, landmarks {c.stats.get('landmarks')}")
         lines += ['  ERROR ' + m for m in c.err] + ['  warn  ' + m for m in c.warn] + ['  note  ' + m for m in c.note]
     if len(cases) > 1:
         pairs = sorted(((similarity(a, b), a.n, b.n) for i, a in enumerate(cases) for b in cases[i + 1:]), reverse=True)

@@ -72,13 +72,13 @@ def face_features(c, S, hair_dark, eyes, lip, cx=CX, ey=26, gap=4):
     eyes: (white, iris dark, iris light, lid); lip: (dark, light)"""
     S1, S2, S3, S4, S5 = S
     wh, idk, ilt, lid = eyes
-    L = ['.kkkkkkk.', 'kkwddhdwk', '.kwdlldwk', '..kSSSSk.']
+    L = ['kkkkkkk', 'kwddhdw', '.wdlldw', '..SSSS.']
     leg = {'k': lid, 'w': wh, 'd': idk, 'l': ilt, 'h': wh, 'S': S3}
     for sgn in (-1, 1):
         rows = L if sgn < 0 else [r[::-1] for r in L]
-        x0 = cx - gap // 2 - 9 if sgn < 0 else cx + gap // 2
+        x0 = cx - gap // 2 - 7 if sgn < 0 else cx + gap // 2
         c.stamp(rows, x0, ey, leg)
-        c.line(x0 + 1, ey - 1, x0 + 7, ey - 1, S3)                                   # lid shadow
+        c.line(x0, ey - 1, x0 + 6, ey - 1, S3)                                   # lid shadow
     c.curve([(cx - 11, ey - 2), (cx - 8, ey - 4), (cx - 3, ey - 4)], hair_dark)
     c.curve([(cx + 3, ey - 4), (cx + 8, ey - 4), (cx + 11, ey - 2)], hair_dark)
     c.px(cx, ey + 2, S3); c.px(cx, ey + 3, S3); c.px(cx + 1, ey + 4, S2); c.px(cx, ey + 5, S2); c.px(cx + 1, ey + 5, S2)
@@ -119,13 +119,13 @@ def vesna():
     c.poly([(14, 13), (34, 13), (34, 17), (24, 15), (14, 17)], S3, over=(S4, S3))        # forehead shadow under bangs
     c.poly([(14, 30), (18, 34), (22, 40), (19, 41), (14, 37)], S3, over=(S4,))           # left cheek shade
     c.poly([(21, 42), (27, 42), (24, 45), (21, 44)], S2, over=(S3, S4))                  # under chin
-    face_features(c, (S1, S2, S3, S4, S5), HD, (9, 10, 11, K), (12, 5), ey=26)
+    face_features(c, (S1, S2, S3, S4, S5), HD, (9, 10, 11, K), (12, 5), ey=25, gap=3)
     c.line(19, 24, 22, 23, HD); c.line(26, 23, 29, 24, HD)                              # heavier brows
     c.px(24, 32, S5); c.px(23, 32, S5); c.px(20, 30, S5); c.px(28, 30, S3)
     # ---- front locks: hanging beside the face, bangs
     c.part()
-    c.ribbon([(22, 4), (17, 9), (14, 17), (13, 27), (13, 41)], [4, 8, 9, 8, 3], HB, light=HL, dark=HD, edge_l=K, ticks=1)
-    c.ribbon([(25, 4), (30, 9), (34, 17), (35, 27), (35, 41)], [4, 8, 9, 8, 3], HB, light=None, dark=HD, edge_l=K, ticks=1)
+    c.ribbon([(22, 4), (17, 9), (13, 17), (12, 27), (12, 41)], [4, 7, 8, 7, 3], HB, light=HL, dark=HD, edge_l=K, ticks=1)
+    c.ribbon([(25, 4), (30, 9), (35, 17), (36, 27), (36, 41)], [4, 7, 8, 7, 3], HB, light=None, dark=HD, edge_l=K, ticks=1)
     c.ribbon([(24, 4), (20, 10), (17, 17), (16, 24)], [3, 6, 5, 1], HB, light=HL, dark=HD, edge_l=K)
     c.ribbon([(25, 4), (28, 10), (31, 16), (32, 22)], [3, 6, 5, 1], HB, light=None, dark=HD, edge_l=K)
     strands(c, HB, HD, HL, 7)

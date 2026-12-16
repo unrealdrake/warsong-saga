@@ -16,14 +16,14 @@ ST = [
 '..lGGdGGdGGGw...',
 '..GGdlGGdGGGGw..',
 '..GG.dGGdGGGww..',
-'.GG..GbbbG.ww...',
-'.Gd..GbsbG......',
+'..Gd.GbbbG.ww...',
+'.....GbsbG......',
 '....GG..GG......',
 '....Gl..Gl......',
 '...lww.lww......',
 ]
 W2 = list(ST)
-W2[12] = '.Gd..GbsbG......'
+W2[12] = '.....GbsbG......'
 W2[13] = '...GG....GG.....'
 W2[14] = '...Gl.....Gl....'
 W2[15] = '..lww....lww....'

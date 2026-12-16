@@ -61,7 +61,7 @@ W1 = [
 '...pnnnynn..ld..',  # 6
 '..ppkunlnuunsd..',  # 7
 '..ppkuynlnnksd..',  # 8
-'..ppkunlnnnkld..',  # 9
+'..ppkkkykkkkld..',  # 9
 '.pppkunlnnnkld..',  # 10
 '.pppkunlnwnkld..',  # 11
 '.pppkunlnnnkld..',  # 12
@@ -80,7 +80,7 @@ W2 = [
 '...pnnnynnunsd..',  # 7
 '..ppkunlnuuksd..',  # 8
 '..ppkuynlnnkld..',  # 9
-'.pppkunlnnnkld..',  # 10
+'.pppkkkykkkkld..',  # 10
 '.pppkunlnwnkld..',  # 11
 '.pppkunlnnnkld..',  # 12
 'ppppkunlnnnkld..',  # 13

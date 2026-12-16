@@ -116,7 +116,7 @@ King 10 ур. → High King):
 **Враги:** Revenant (класс Pale King, переименован в p6 — UI-21), Death Knight, Lich, Herald, Ash Wyrm, Valkyrie, Warlord, Dark Bishop, Grave Lord;
 войска нежити Ghoul, Bonebow, Reaver, Wraith.
 
-**Враги-звери:** Moon Lord (123) и Dire Wolf (124): в 14-м сценарии в них превращается стая, в 23-м они идут волной.
+**Враги-звери:** Moon Lord (123, с 2026-12-16 — лунный колдун) и Chimera (124, бывший Dire Wolf): в 14-м сценарии в них превращается стая, в 23-м они идут волной.
 
 **Новые механики (видны на карте):**
 

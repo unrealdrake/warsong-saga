@@ -10,7 +10,7 @@ import sys, os, io, json, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'spr')]
 import importlib
-NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7 dk_all lich_all herald14 wyrm20 warlord_all bishop_all grave_all ghoul2 bonebow2 wraith2 pike2 arb2 templar1 drake2'.split()
+NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7 dk_all lich_all herald14 wyrm20 warlord_all bishop_all grave_all ghoul2 bonebow2 wraith2 pike2 arb2 templar1 drake2 reaver6 paladin1 serpent1 moon4 chim1'.split()
 for n in NAMES:                       # some scripts read files relative to the cwd at import time
     os.chdir(HERE)
     with contextlib.redirect_stdout(io.StringIO()): globals()[n] = importlib.import_module(n)
@@ -45,6 +45,11 @@ HEROES = {
     119: (arb2, arb2.PROJ),            # 2026-12-16 mercenary (small), kettle helm, brigandine, crossbow
     120: (templar1, templar1.PROJ),    # 2026-12-16 mercenary (small), great helm, white surcoat, red cross
     122: (drake2, drake2.PROJ),        # 2026-12-16 mercenary (small), red dragonling, brown wing
+    115: (reaver6, reaver6.PROJ),      # 2026-12-16 mercenary (big), grey-black horse after 38, green hood, huge lance
+    118: (paladin1, paladin1.PROJ),    # 2026-12-16 mercenary (big), white horse with the 17 head and a blue chanfron
+    121: (serpent1, serpent1.PROJ),    # 2026-12-16 mercenary (big), green sea serpent, red crest
+    123: (moon4, moon4.PROJ),          # 2026-12-16 mercenary (big), hooded moon sorcerer, floating crescent
+    124: (chim1, chim1.PROJ),          # 2026-12-16 mercenary (big), chimera: lion, goat head, serpent tail
 }
 def px(f, w, h):
     f = [[int(v) for v in r] for r in f]

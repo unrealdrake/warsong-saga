@@ -45,7 +45,7 @@ NEW_CLASSES = {
     121: ('Serpent',   87, dict(at=28, df=17, cost=40, xp=4), [], {}),
     122: ('Drake',         70, dict(at=29, df=18, mv=8, cost=100, xp=5), [], {}),
     123: ('Moon Lord',     49, dict(at=36, df=27, mv=8, cmd=5, cmd_at=6, cmd_df=4, xp=24), [], {T_INF: (3, 0)}),
-    124: ('Dire Wolf',     82, dict(at=30, df=20, mv=8, xp=5), [], {}),
+    124: ('Chimera',       82, dict(at=30, df=20, mv=8, xp=5), [], {}),
 }
 
 # B9/B3: changes to original classes {class: {field: value}}

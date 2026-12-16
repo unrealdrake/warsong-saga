@@ -11,35 +11,44 @@ def L(fig, tail):
     assert len(r) == W, (len(r), r)
     return r
 H = 'kbk..'
+# v11 (user: 'sick with scoliosis'): one vertical axis at col 10 for the mitre, the face, the hood, the brooch, the stole,
+# the hem and the feet (checked with axis()); hood even on both sides with a gold rim around the face; 3/4 only in the eyes
+R = "rryrb"
 S = [
-L('...........kk', '+..*..+'),
-L('..........kpyk', '..kkk..'),
-L('.........kpyyyk', '.kcwck.'),
-L('......kkkkppynkk', 'ykcuuky'),
-L('.....klldkyyyyknk', '.ykkky.'),
-L('.....klldkbrsrsnk', '..yby..'),
-L('.....klddkbsssbnk', '..kbk..'),
-L('....kldddkbskksynk', '.kbk..'),
-L('....klddddkbkdkynk', '.kbk..'),
-L('..kkkkklddkkkykkkkk', H),
-L('.kysbbykddkrkyysbyk', H),
-L('.kybbbykddkkkyybbyk', 'kssk.'),
-L('..kyyyykdddkykyyyyk', 'kssk.'),
-L('...klddnkrrybknnnk', H),
-L('...klddnkrrybknnnk', H),
-L('...klddnkyyyyknnnk', H),
-L('...klddnkrrybknknk', H),
-L('...klddnkrkybknknk', H),
-L('...klddnkrrybknknk', H),
-L('...klddnkrkybknknk', H),
-L('...klddnkrrybknknk', H),
+L('.........kpk', '+..*..+'),
+L('........kpypk', '..kkk..'),
+L('.......kpyyypk', '.kcwck.'),
+L('.....kkkppyppkk', 'ykcuuky'),
+L('....kldkyyyyykdnk', '.ykkky.'),
+L('....kldybsrsrydnk', '..yby..'),
+L('....kldybsssbydnk', '..kbk..'),
+L('....kldybskksynnk', '.kbk..'),
+L('...kllddkbdbkddnnk', '.kbk..'),
+L('..kkkkkldkykdlkkkkk', H),
+L('..kysbbykdrdkybbsyk', H),
+L('..kybbbykdddkybbbyk', 'kssk.'),
+L('...kyyyykryrkyyyyk', 'kssk.'),
+L('...klddk' + R + 'knnnk', H),
+L('...klddk' + R + 'knnnk', H),
+L('...klddkyyyyyknnnk', H),
+L('...klddkrkyrbknknk', H),
+L('...klddk' + R + 'knknk', H),
+L('...klddkrkyrbknknk', H),
+L('...klddk' + R + 'knknk', H),
+L('...klddkrkyrbknknk', H),
 L('...kyyyyyyyyyyyyyk', H),
-L('....kddk...kddk', 'kdk..'),
+L('.....kddk...kddk', 'kdk..'),
 '..________________......',
 ]
 assert len(S) == W
 NUM = grid(S, W)
 FRAMES = [NUM]
+def axis(rows):
+    out = []
+    for r in rows:
+        xs = [i for i, c in enumerate(r[:19]) if c not in '._+*']
+        out.append((min(xs) + max(xs)) / 2 if xs else None)
+    return out
 if __name__ == '__main__':
     for r in S:
         xs = [i for i, c in enumerate(r[:19]) if c not in '._+*']

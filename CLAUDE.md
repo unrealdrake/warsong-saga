@@ -17,7 +17,7 @@ ROM-хак Warsong (USA, Mega Drive): **Warsong Saga**, 40 сценариев, �
     без «каши» эффектов в 16×16 и т. д.);
   - [docs/claude/sprite-review-workflow.md](docs/claude/sprite-review-workflow.md).
 - Карты и местность: при любой правке уровня/карты/тайлсета — скилл **map-review**
-  ([.claude/skills/map-review/SKILL.md](.claude/skills/map-review/SKILL.md)) и анализатор `python saga/mapcheck.py N [--fast]`.
+  ([.claude/skills/map-review/SKILL.md](.claude/skills/map-review/SKILL.md)) и анализатор `python saga/mapcheck.py N [--fast]`; постройки берутся из каталога `saga/structures.py` (`python saga/catalog.py` — картинки).
 - Сборка, ловушки движка, рецепты тестов в эмуляторе — [docs/claude/warsong-saga-build.md](docs/claude/warsong-saga-build.md).
 - Полная хронология и открытые вопросы — [docs/claude/warsong-saga-status.md](docs/claude/warsong-saga-status.md).
   Обновлять этот файл после каждого одобрения (дата, что одобрено, какой скрипт главный).

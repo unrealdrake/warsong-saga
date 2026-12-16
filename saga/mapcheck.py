@@ -257,6 +257,7 @@ class MapCase:
             self.stats['first_contact'] = min(ds); self.stats['farthest_enemy'] = max(ds)
             if min(ds) <= 3: self.w(f'an enemy starts {min(ds)} steps from the heroes - no time to deploy')
             if max(ds) > 3 * (W + H) // 2: self.w(f'an enemy sits {max(ds)} steps away - long empty marches')
+        self.sky_check(dist)
         goals = []
         for cond, _ in info.get('spec', {}).get('events', []):
             if cond[0] == 'rect': goals.append(cond[1:5])
@@ -271,6 +272,33 @@ class MapCase:
             cells = [(x, y) for x in range(g[0], g[2] + 1) for y in range(g[1], g[3] + 1)]
             if not any(c in dist for c in cells): self.e(f'goal rect {g} cannot be reached on foot from the deploy slots')
 
+
+    def sky_check(self, dist):
+        """sky / chasm maps: foot units cannot cross 'highmnt' (5) or walls (9), flyers can (cost 1, only 'void' 14 blocks all).
+        Every ground group must stand on an island the heroes can walk to; flyer-only islets are allowed only for flyers."""
+        W, H, T = self.W, self.H, self.T
+        sky = sum(1 for y in range(H) for x in range(W) if T(x, y) == 5)
+        self.stats['sky_share'] = round(sky / (W * H), 2)
+        if sky / (W * H) < 0.2: return
+        fly = lambda x, y: T(x, y) != 14
+        info = self.info
+        fdist = bfs_dist(W, H, fly, info.get('dep') or [])
+        self.stats['flyer_only_cells'] = sum(1 for p in fdist if p not in dist)
+        flyers = {c for c in range(0, 125) if c in (23, 24, 58, 59, 70, 88, 90, 99, 108, 109, 122, 116, 62)}
+        stranded = []
+        for e in info.get('enemies', []):
+            p = (e[4], e[5])
+            if e[1] not in flyers and p not in dist and not any(q in dist for q in n4(*p, W, H)):
+                stranded.append((e[0], p))
+        if stranded:
+            self.e(f'ground enemy groups on islands the heroes cannot walk to (they would never move): {stranded}',
+                   [p for _, p in stranded])
+        islands = components(W, H, lambda x, y: self.foot(x, y))
+        cut = [c for c in islands if len(c) >= 12 and not any(p in dist for p in c)]
+        if cut: self.note.append(f'{len(cut)} ground islands (>=12 cells) cut off from the heroes by sky: reachable by flyers only '
+                                 f'(intended? loot/secret = fine, a goal or a ground army = error)')
+        if not any(T(x, y) == 11 for y in range(H) for x in range(W)):
+            self.w('a sky map without a single bridge: the ground army has no route at all')
 
     # ---------------------------------------------------------------- is it a small world?
     def landmarks(self):

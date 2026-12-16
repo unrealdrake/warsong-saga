@@ -3058,3 +3058,46 @@ mg_no:  rts
             bytes.fromhex('303c00fe4a78aeaa6704303c000e'), 'victory jingle: none after S39, the main theme after S40')
     # A6: the story events' sound / music ops jump to SFX / MUS
     b.ev.set_sound(LF['SFX'], LF['MUS'])
+    # 2026-12-16 battle sprite order (user: 'in the paladins' fight part of the sprites vanish'). The VDP draws at most
+    # 320 sprite dots per line and drops the sprites last in the list; the battle sort ($EBF6) put explosions
+    # (flag bit 5 of $23) first and dust / shots among the fighters, so with 8 big (24 px) troops plus effects
+    # (up to 416 dots on a line) the VDP cut the fighters. Now fighters (objects with a class table, $36 <> 0) come
+    # first, explosions next, dust and shots last: an overloaded line loses an effect, not a soldier.
+    a = r.alloc(0x60)
+    code, LSO = assemble("""
+SCMP:   move.l  a0,-(sp)
+        move.l  d1,-(sp)
+        movea.l a4,a0
+        bsr.w   SPRI
+        move.w  d0,d1
+        movea.l a5,a0
+        bsr.w   SPRI
+        cmp.w   d1,d0
+        blt.w   sc_sw
+        bgt.w   sc_no
+        btst    #5,$23(a5)
+        bne.w   sc_sw
+        move.w  $12(a4),d0
+        cmp.w   $12(a5),d0
+        bgt.w   sc_no
+sc_sw:  moveq   #1,d0
+        bra.w   sc_x
+sc_no:  moveq   #0,d0
+sc_x:   move.l  (sp)+,d1
+        movea.l (sp)+,a0
+        tst.w   d0
+        rts
+SPRI:   moveq   #0,d0
+        tst.w   $36(a0)
+        bne.w   sp_x
+        moveq   #2,d0
+        btst    #5,$23(a0)
+        beq.w   sp_x
+        moveq   #1,d0
+sp_x:   rts
+""", a)
+    r.put(a, code); assert len(code) <= 0x60, len(code)
+    new = bytes.fromhex('4eb9') + LSO['SCMP'].to_bytes(4, 'big') + bytes.fromhex('670e') + bytes.fromhex('6008') + bytes.fromhex('4e71') * 4
+    assert len(new) == 0xEC14 - 0xEC02
+    r.patch(0xEC02, new, r.orig[0xEC02:0xEC14], 'battle draw order: fighters first, explosions, then dust and shots')
+

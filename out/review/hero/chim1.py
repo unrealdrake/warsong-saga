@@ -52,6 +52,12 @@ for y in range(24):
         if B[y][x] == 'r' and y > 6: B[y][x] = 'y'
 B[2][5:7] = list('ww'); B[1][6:9] = list('.ww')   # the goat tosses its horns
 G_B = [''.join(r) for r in B]
+# 2026-12-16 gallop: the engine runs frames 0,1,2,1 (stand, strike, wind-up) while the troop moves, as the
+# original riders' leg phases - user: 'horses and chimeras do not step, they float'. Legs differ per frame.
+_GA = {18: '..kbsbk..kbk...kbbsk....', 19: '.kbsk...kbk.....kbbsk...', 20: 'kbsk...kbk.......kbbsk..', 21: 'wbwk..kwk.........kwbwk.', 22: '______________..______..'}
+_GB = {18: '.....kbsbkkbk..kbsk.....', 19: '......kbsk.kbk.kbsk.....', 20: '.......kbsk.kbkbsk......', 21: '......kwbwk.kwbwk.......', 22: '.....____________.......'}
+G_A = [(_GA[i] if i in _GA else r) for i, r in enumerate(G_A)]
+G_B = [(_GB[i] if i in _GB else r) for i, r in enumerate(G_B)]
 BIG = [grid(S, 24), grid(G_A, 24), grid(G_B, 24)]
 
 # ---- walk 16x16 (map): the same beast small - lion right, goat head on the back, serpent tail

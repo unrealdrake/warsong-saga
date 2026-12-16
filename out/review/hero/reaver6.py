@@ -49,22 +49,23 @@ LANCE_S = [(13, 6, 's'), (14, 6, 'b'), (14, 5, 's'), (15, 5, 'b'), (16, 5, 'b'),
 S = [''.join(r) for r in _put(_cp(S0), LANCE_S, True)]
 NUM = grid(S, 24)
 
-# strike: the arm drops and the lance is couched across the horse's chest, past its muzzle (as the original 38),
-# the pennon flutters back under it
-A = _cp(S0)
-A[7][12:15] = list('k..')
-for y in (9, 10, 11, 12): A[y][12] = 's'
-A[13][12:24] = list('sbbbbbbbywwl')
-A[12][13:24] = list('kkkkkkkkkkk')[:11]
-A[12][21:24] = list('kl.')
-A[14][12:24] = list('kkkkkkkkkkl.')
-A = _put(A, [(17, 15, 'r'), (18, 15, 'r'), (19, 15, 'r'), (18, 16, 'r')])
+# strike / wind-up: the same lance angle as the stand (the engine also runs these frames as the gallop cycle 0,1,2,1,
+# so the lance must not jump): strike - lance thrust 1 px forward, wind-up - drawn 1 px back and down
+def _lance(dx, dy):
+    g = _cp(S0)
+    pts = [(x + dx, y + dy, c) for x, y, c in LANCE_S if 0 <= x + dx < 24 and 0 <= y + dy < 24]
+    if dx < 0: g[7][13] = 'k'
+    return _put(g, pts, True)
+A = _lance(1, 0); A[6][13] = 's'
 G_A = [''.join(r) for r in A]
-# windup: the lance swung upright, head high over the hood, pennon flying back
-B = _put(_cp(S0), [(13, 6, 's'), (14, 6, 'b'), (13, 5, 's'), (14, 5, 'b'), (13, 4, 's'), (14, 4, 'b'), (13, 3, 's'),
-                   (14, 3, 'b'), (13, 2, 'y'), (14, 2, 'y'), (13, 1, 'w'), (14, 1, 'l'), (13, 0, 'w'), (14, 0, 'l'),
-                   (15, 2, 'r'), (16, 2, 'r'), (15, 3, 'r'), (16, 3, 'r'), (17, 3, 'r')], True)
+B = _lance(-1, 1)
 G_B = [''.join(r) for r in B]
+# 2026-12-16 gallop: the engine runs frames 0,1,2,1 (stand, strike, wind-up) while the troop moves, as the
+# original riders' leg phases - user: 'horses and chimeras do not step, they float'. Legs differ per frame.
+_GA = {20: '.kdlk.........kdllk.....', 21: 'kdlk...........kdlk.....', 22: '.lkkkkkkkkkkkkkkkkkkkk..'}
+_GB = {19: 'kkkkkkkkkdddkkdllllk....', 20: '.k..kdlk.......kdlk.....', 21: '....kdlk................', 22: '.kkkkllkkkkkkkkkkkkkkk..'}
+G_A = [(_GA[i] if i in _GA else r) for i, r in enumerate(G_A)]
+G_B = [(_GB[i] if i in _GB else r) for i, r in enumerate(G_B)]
 BIG = [grid(S, 24), grid(G_A, 24), grid(G_B, 24)]
 
 # ---- walk 16x16 (map): the ancestor 76's walk (green-hooded rider on a bay) with the scarf and the raised lance

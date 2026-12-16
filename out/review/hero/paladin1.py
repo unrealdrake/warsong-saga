@@ -48,6 +48,12 @@ for x in range(12, 24): B[12][x] = '.'
 for x, c in zip(range(11, 22), 'kkkkwwwwlld'): B[12][x] = c
 B[11][21] = '.'; B[11][22] = 'k'
 G_A, G_B = [''.join(r) for r in A], [''.join(r) for r in B]
+# 2026-12-16 gallop: the engine runs frames 0,1,2,1 (stand, strike, wind-up) while the troop moves, as the
+# original riders' leg phases - user: 'horses and chimeras do not step, they float'. Legs differ per frame.
+_GA = {20: 'kkkwlkkkkkkkkkwlk.......', 21: '..kwlk.........kwlk.....', 22: '.kddkkkkkkkkkkkkkkdkk...'}
+_GB = {20: 'kkkkwlkkkkkkkkwllk......', 21: '....kwlk.......kkk......', 22: '..kkkddkkkkkkkkkkkkkk...'}
+G_A = [(_GA[i] if i in _GA else r) for i, r in enumerate(G_A)]
+G_B = [(_GB[i] if i in _GB else r) for i, r in enumerate(G_B)]
 BIG = [grid(S, 24), grid(G_A, 24), grid(G_B, 24)]
 
 # ---- walk 16x16 (map): plume, helm, shield with the cross, white horse head, blue caparison

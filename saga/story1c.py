@@ -409,12 +409,12 @@ S(n=16, music=(6, 12), cfg=2, money=1600, maxdep=8,
   ])
 
 # ====================================================================== 17  Wings over Seneferia
-S(n=17, music=(7, 8), cfg=2, money=1800, maxdep=8,
+S(n=17, music=(7, 8), cfg=2, money=1800, maxdep=8,       # sky level: floating isles of Seneferia (saga/skymaps.py)
   obj=('Destroy all enemies', '', 'Garett/Mina/Calais/Lance'),
-  deploy=[(12, 59), (15, 59), (18, 59), (21, 59), (13, 61), (16, 61), (19, 61), (22, 61)],
-  enemies=[(VORN, GRAVELORD, 6, 15, 4, 7, GHOUL), (73, WYVERN, 6, 28, 30, 7, GARG), (73, WYVERN, 6, 3, 24, 7, GARG),
-           (73, WYVERN, 5, 27, 8, 7, DRAKE), (73, WYVERN, 5, 3, 44, 7, DRAKE), (72, GORGO, 5, 18, 30, 7, STYRA),
-           (73, WYVERN, 4, 29, 50, 7, GARG), (73, WYVERN, 4, 2, 4, 7, GARG)],
+  deploy=[(10, 58), (13, 59), (19, 59), (22, 58), (11, 61), (15, 61), (19, 61), (23, 61)],
+  enemies=[(VORN, GRAVELORD, 6, 16, 4, 7, GHOUL), (73, WYVERN, 6, 29, 36, 7, GARG), (73, WYVERN, 6, 2, 26, 7, GARG),
+           (73, WYVERN, 5, 29, 15, 7, DRAKE), (73, WYVERN, 5, 2, 36, 7, DRAKE), (72, GORGO, 5, 16, 19, 7, STYRA),
+           (73, WYVERN, 4, 29, 49, 7, GARG), (73, WYVERN, 4, 2, 15, 7, GARG)],
   events=[
     (('turn', 1), [('script', 0x385AA)]),
     (('turn', 3), [('say', [

@@ -54,6 +54,10 @@ ROM-хак Warsong (USA, Mega Drive): **Warsong Saga**, 40 сценариев, �
 
 ## Окружение
 
+- **Окончания строк:** `saga/*.py` старых файлов (campaign, mapgen, story*, terrain_art и др.) — CRLF. Правя их скриптом на Python,
+  открывать/писать в бинарном режиме или вернуть `\r\n` — иначе git покажет diff на тысячи строк. Новые файлы (mapcheck, structures,
+  catalog, skymaps) — LF.
+
 - `pip install -r requirements.txt` (Pillow, numpy, capstone, unicorn).
 - Скрипты не завязаны на `C:/dev/p/warsong`: корень вычисляется от `__file__`. Старые одноразовые скрипты в
   неотслеживаемых папках `out/` могут ещё содержать абсолютные пути.

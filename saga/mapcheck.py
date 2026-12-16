@@ -133,8 +133,9 @@ class MapCase:
         cells = self.W * self.H
         walk = sum(self.foot(x, y) for y in range(self.H) for x in range(self.W))
         self.stats = dict(size=f'{self.W}x{self.H}', cells=cells, walkable=round(walk / cells, 2))
+        self.is_sky = sum(1 for y in range(self.H) for x in range(self.W) if self.T(x, y) == 5) >= 0.2 * cells     # sky map: highmnt = open air
         if cells < MIN_CELLS: self.e(f'map {self.W}x{self.H} is smaller than the smallest original (32x32)')
-        if walk < 0.45 * cells: self.w(f'only {walk * 100 // cells}% of the map is walkable on foot - cramped')
+        if walk < 0.45 * cells and not self.is_sky: self.w(f'only {walk * 100 // cells}% of the map is walkable on foot - cramped')
         if walk < 500: self.e(f'only {walk} walkable cells - too small for a battle of 6-8 groups of 9')
 
     def composition(self):
@@ -147,7 +148,7 @@ class MapCase:
         self.hist = [cnt.get(k, 0) / tot for k in range(15)]
         top, topv = cnt.most_common(1)[0]
         indoor = self.ts in (6, 7)          # halls and caves: floor is the stage, walls/void the design
-        if topv / tot > 0.6 and not indoor: self.w(f'{NAMES[top]} covers {topv * 100 // tot}% of the map - monotonous')
+        if topv / tot > 0.6 and not indoor and not self.is_sky: self.w(f'{NAMES[top]} covers {topv * 100 // tot}% of the map - monotonous')
         if kinds < 3: self.w(f'only {kinds} terrain kinds above 3% - little to fight over')
         # the largest featureless open field (plain/meadow) - an empty square where nothing happens
         big = max((c for c in components(self.W, self.H, lambda x, y: self.T(x, y) in (1, 2))), key=len, default=[])
@@ -177,7 +178,7 @@ class MapCase:
         return best
 
     def seams(self):
-        if not self.tile_ok: return
+        if not self.tile_ok or self.is_sky: return        # sky maps are composed tile by tile, not quilted from the originals
         bad = []
         for y in range(self.H):
             for x in range(self.W):
@@ -202,12 +203,15 @@ class MapCase:
             # water on the left/right of a bridge cell = the bridge runs north-south (ends above/below), and back
             lr = sum(1 for (x, y) in comp for p in ((x - 1, y), (x + 1, y)) if 0 <= p[0] < W and T(*p) in WET)
             ud = sum(1 for (x, y) in comp for p in ((x, y - 1), (x, y + 1)) if 0 <= p[1] < H and T(*p) in WET)
+            if self.is_sky:
+                lr = sum(1 for (x, y) in comp for p in ((x - 1, y), (x + 1, y)) if 0 <= p[0] < W and T(*p) == 5)
+                ud = sum(1 for (x, y) in comp for p in ((x, y - 1), (x, y + 1)) if 0 <= p[1] < H and T(*p) == 5)
             if lr == 0 and ud == 0: self.e(f'bridge at {comp[0]} spans no water', comp); continue
             step = ((0, -1), (0, 1)) if lr >= ud else ((-1, 0), (1, 0))
             ends = {(x + dx, y + dy) for (x, y) in comp for dx, dy in step} - cs
-            bad = [p for p in ends if 0 <= p[0] < W and 0 <= p[1] < H and T(*p) in WALLS | {5, 7}]
+            bad = [p for p in ends if 0 <= p[0] < W and 0 <= p[1] < H and T(*p) in WALLS | ({7} if self.is_sky else {5, 7})]
             if bad: self.w(f'bridge at {comp[0]} ends in {NAMES[T(*bad[0])]} at {bad[0]}', bad)
-            if not any(not (0 <= p[0] < W and 0 <= p[1] < H) or T(*p) not in WET | WALLS | {5} for p in ends):
+            if not any(not (0 <= p[0] < W and 0 <= p[1] < H) or T(*p) not in WET | WALLS | {5} | set() for p in ends) and not self.is_sky:
                 self.e(f'bridge at {comp[0]} leads nowhere (no dry land at its ends)', comp)
         # roads: dead ends that are not at the edge, a gate, a bridge, a building or a ford
         dead = []
@@ -225,13 +229,13 @@ class MapCase:
             if len(comp) <= 3: self.w(f'a {len(comp)}-cell puddle at {comp[0]}', comp)
         # mountains: a lone peak cell in a plain is a pimple, real ranges are 3+ cells
         for comp in components(W, H, lambda x, y: T(x, y) == 5):
-            if len(comp) <= 2: self.w(f'a {len(comp)}-cell lone peak at {comp[0]}', comp)
+            if len(comp) <= 2 and not self.is_sky: self.w(f'a {len(comp)}-cell lone peak at {comp[0]}', comp)
 
     def structures(self):
         """walls and forts: short stubs, enclosed rooms with no door, rooms only reachable through walls"""
         W, H, T = self.W, self.H, self.T
         for comp in components(W, H, lambda x, y: T(x, y) in WALLS):
-            if len(comp) <= 3: self.w(f'a {len(comp)}-cell wall stub at {comp[0]} (a building is a ring, a ruin keeps its outline)', comp)
+            if len(comp) <= 3 and not self.is_sky: self.w(f'a {len(comp)}-cell wall stub at {comp[0]} (a building is a ring, a ruin keeps its outline)', comp)
         # floor/pave/castle pockets that no foot soldier can enter from the outside world
         inside = components(W, H, lambda x, y: T(x, y) in (0, 10, 12))
         reach = getattr(self, 'reach_from_deploy', None)
@@ -267,7 +271,8 @@ class MapCase:
             tgt = set(n4(*enemies[0], W, H)) | {enemies[0]}
             routes = disjoint_routes(W, H, self.foot, dep, tgt, cap=4)
             self.stats['routes_to_boss'] = routes
-            if routes == 1: self.w('one single cell-wide route to the enemy commander - the battle is a queue')
+            if routes == 1 and not self.is_sky: self.w('one single cell-wide route to the enemy commander - the battle is a queue')
+            elif routes == 1: self.note.append('sky map: one bridge route to the enemy commander (fine if the bridges are the designed chokepoints; flyers go round)')
         for g in goals:
             cells = [(x, y) for x in range(g[0], g[2] + 1) for y in range(g[1], g[3] + 1)]
             if not any(c in dist for c in cells): self.e(f'goal rect {g} cannot be reached on foot from the deploy slots')
@@ -423,7 +428,7 @@ class MapCase:
         for nm, recs, _ in info.get('rgroups', []):
             units += [(u[4], u[5], (255, 160, 0)) for u in recs]
         p = os.path.join(OUT, 's%02d.png' % self.n)
-        render(rom, self.ts, self.grid, p, [])
+        render(rom, self.ts, self.grid, p, [], self.theme)
         im = Image.open(p).resize((self.W * 16, self.H * 16), Image.NEAREST)
         dr = ImageDraw.Draw(im)
         for (x, y, col) in units:
@@ -442,7 +447,7 @@ class MapCase:
         for i in range(0, self.H, 8): dr.line([0, i * 16, 4, i * 16], fill=(255, 255, 255))
         im.save(p)
         clean = os.path.join(OUT, 's%02d_clean.png' % self.n)
-        render(rom, self.ts, self.grid, clean, [])
+        render(rom, self.ts, self.grid, clean, [], self.theme)
         cim = Image.open(clean).resize((self.W * 24, self.H * 24), Image.NEAREST)      # like in the game: no marks
         cim.save(clean)
         qw, qh = max(self.W // 2, 16), max(self.H // 2, 16)
@@ -529,11 +534,13 @@ def main():
             if n not in ns: continue
             mi = info['mi']
             ts = int.from_bytes(bd.t['tileset'][n - 1], 'big')
-            ts = mapsP2.SIZE[n][0] if n > 20 else ts
+            import terrain_art
+            theme = ts if ts in terrain_art.THEMES else None          # a painted tileset (10..15): rules/terrain come from its source
+            if theme: ts = terrain_art.THEMES[ts][1]
             grid = [[mi.g[y * mi.W + x] & 0x7F for x in range(mi.W)] for y in range(mi.H)]
             R = mapsP1.rules(rom, ts)
             pl = Placer(bd, mi)
-            cases.append(MapCase(n, ts, mapsP2.THEME.get(n), grid, mi.terr, info,
+            cases.append(MapCase(n, ts, theme, grid, mi.terr, info,
                                  foot=lambda x, y, pl=pl: pl.cost(1, x, y) > 0,
                                  tile_ok=lambda a, b, d, R=R: b in (R.right if d == 'right' else R.down).get(a, ())))
     os.makedirs(OUT, exist_ok=True)

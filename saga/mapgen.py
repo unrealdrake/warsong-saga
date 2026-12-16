@@ -171,14 +171,19 @@ class Sketch:
         return True
 
 
-def render(rom, tileset, grid, path, units=()):
-    """grid of tile ids -> PNG (8 px per tile) with optional unit markers [(x, y, colour)]"""
+def render(rom, tileset, grid, path, units=(), theme=None):
+    """grid of tile ids -> PNG (8 px per tile) with optional unit markers [(x, y, colour)]; theme = id of a terrain_art
+    tileset (10..15) painted over the source tileset, so pictures show what the game shows"""
     sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
     import gfx
     from PIL import Image, ImageDraw
     d = 0x23F10
     while rom.o16(d) != tileset: d += 18
     g = gfx.decode_res(rom.o16(d + 2)) + gfx.decode_res(rom.o16(d + 4))
+    if theme:
+        import terrain_art
+        art = terrain_art.themed(rom, terrain_art.THEMES[theme][0], tileset)
+        g = art[(0, 16)] + art[(1, 16)]
     pal = gfx.palette(0x23DF4)
     tiles = {}
     H, W = len(grid), len(grid[0])

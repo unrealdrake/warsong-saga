@@ -24,7 +24,8 @@ TABLE, ORIG_N = 0x23F10, 9
 # palette line 3: 0 black 1 tan 2 brown 3 rust-red 4 dark brown 5 light grey 6 green 7 dark green 8 lavender
 # 9 gold 10 blue 11 navy 12 grey 13 charcoal 14 black 15 white
 WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
-THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7)}   # new id -> (painter, source id)
+THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7),
+          14: ('sky', 3), 15: ('skyash', 3)}   # new id -> (painter, source id)
 
 
 def h(x, y, s):
@@ -89,8 +90,76 @@ def crack(px, N, s, glow, core, mask, n=2):
             y += 1 if h(k, j, s) < 0.55 else 0
 
 
+def sky_tile(kind, m, N):
+    """open air (terrain highmnt = impassable on foot, cost 1 for flyers): flat sky with small puffs that never touch the
+    tile edge, so any two sky tiles join without a seam.  m == 25 is instead the underside of an island (rock face with a
+    jagged edge, sky showing below it) - it is placed under the southern shore of every island."""
+    import random
+    rnd = random.Random(m * 131 + N)
+    ash = kind == 'skyash'
+    deep = m in (30, 31, 32, 36, 37)                     # the lower sky: darker, with soft lavender clouds far below
+    base = (4 if deep else 0) if ash else (11 if deep else 10)
+    out = [[base] * N for _ in range(N)]
+    if m == 25:
+        rock = [13, 12, 4, 0] if ash else [2, 12, 4, 13]
+        edge = [int(N * (0.55 + 0.3 * h(x, 0, 41) * (1 if (x // 3) % 2 else 0.5))) for x in range(N)]
+        for x in range(N):
+            for y in range(N):
+                if y < edge[x]:
+                    v = vn(x, y, N, 4, 17)
+                    o = rock[0] if v < 0.4 else rock[1] if v < 0.7 else rock[2]
+                    if y >= edge[x] - 2: o = rock[3] if (x + y) % 3 else rock[2]
+                    if y < 2: o = 7 if not ash else 12            # a lip of turf / slag where the island begins
+                    out[y][x] = o
+        if ash:
+            for _ in range(3):
+                x, y = rnd.randrange(N), rnd.randrange(N // 2)
+                if out[y][x] in (13, 12): out[y][x] = 3
+        return out
+    top, under, shade = ((3, 13, 13) if deep else (12, 13, 13)) if ash else ((8, 10, 10) if deep else (15, 5, 8))
+    for _ in range(0 if m in (28, 30, 36) else rnd.choice((0, 1, 1))):
+        w = rnd.randint(N // 4, N // 2); hh = max(2, w // 3)
+        cx = rnd.randint(w // 2 + 2, N - w // 2 - 3); cy = rnd.randint(hh + 2, N - hh - 3)
+        cells = set()
+        for k in range(3):
+            ex, ey = cx + (k - 1) * w // 3, cy - (k % 2)
+            for yy in range(N):
+                for xx in range(N):
+                    if ((xx - ex) / (w / 2.6)) ** 2 + ((yy - ey) / (hh / 1.1 + 0.5)) ** 2 <= 1: cells.add((xx, yy))
+        for (xx, yy) in cells:
+            if 1 <= xx < N - 1 and 1 <= yy < N - 1:
+                low = (xx, yy + 1) not in cells
+                out[yy][xx] = under if low else top
+                if low and (xx, yy - 1) in cells and (xx + yy) % 2 == 0 and not ash: out[yy][xx] = shade
+    if ash:
+        for _ in range(N // 3):
+            x, y = rnd.randrange(1, N - 1), rnd.randrange(1, N - 1)
+            if out[y][x] == base: out[y][x] = rnd.choice((3, 3, 9)) if deep else rnd.choice((13, 13, 3))
+    return out
+
+
+def ledge_tile(kind, m, N):
+    """a walkable rocky ledge at the rim of an island (terrain forest/hills: foot cost 2)"""
+    ash = kind == 'skyash'
+    out = [[0] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            v = 0.5 * vn(x, y, N, 6, 5 + m) + 0.5 * vn(x, y, N, 3, 9 + m)
+            if ash: o = 13 if v < 0.4 else 12 if v < 0.75 else 5
+            else: o = 12 if v < 0.35 else 2 if v < 0.65 else 5
+            if h(x, y, 77 + m) > 0.93: o = 7 if not ash else 3
+            out[y][x] = o
+    return out
+
+
 def paint(theme, m, t, px, N):
     """repaint meta tile m (terrain t) given as rows of palette indices; returns new rows"""
+    sky_kind = None
+    if theme in ('sky', 'skyash'):
+        sky_kind = theme
+        if t == 5: return sky_tile(theme, m, N)
+        if t == 4: return ledge_tile(theme, m, N)
+        theme = 'ash' if theme == 'skyash' else 'skyland'
     s = m * 31 + N
     src = [row[:] for row in px]
     out = [row[:] for row in px]
@@ -122,6 +191,11 @@ def paint(theme, m, t, px, N):
                     o = 13 if L < 3 else 12
                 else:
                     o = c
+            elif theme == 'skyland':
+                if wet and t == 11: o = 10                # what was water under a bridge is open sky
+                elif c in STONE and t in (8, 9, 13): o = {5: 15, 12: 5, 13: 12}.get(c, c)    # marble
+                elif c in (8, 10, 11) and t in (8, 9, 13): o = 5    # blue shading of the stone -> light grey
+                else: o = c
             elif theme == 'bog':
                 if wet:                                   # black still water with scum and pale glints
                     v = 0.5 * n1 + 0.5 * n2

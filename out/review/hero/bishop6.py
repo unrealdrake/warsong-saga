@@ -11,33 +11,46 @@ def cope(lit, d, robe, right, flare=False):
     s = ('.k' if flare else '..k') + 'l' + 'd' * d + 'k' + robe + 'k' + 'n' * right + 'k'
     return s
 T, T2 = '.kbk.', 'kbk.'
+def seg(x0, *parts, tail=''):
+    r = '.' * x0 + ''.join(parts)
+    return r.ljust(W - len(tail), '.')[:W - len(tail)] + tail
+TT = '.kbk.'
 S = [
 '.........kk.....' + '..kkkkk.',
-'........kpnk....' + '.kwllllk',
-'........kpnyk...' + '.kwkkyk.',
-'.......kppyyyk..' + '.kwkkrk.',
-'.......kpnnynk..' + '.+k.kyk.',
-'.......kyyyyyk..' + '+...kbk.',
-'.......kbsskrk..' + '....kbk.',
-'.......kbsssbk..' + '....kbk.',
+'........kpyk....' + '.kwllllk',
+'.......kpyyyk...' + '.kwkkyk.',
+'.......kppypnk..' + '.kwkkrk.',
+'.......kyyyyyk..' + '..k.kyk.',
+'.......kbsskrk..' + '.+..kyk.',
+'.......kbsssbk..' + '+...kbk.',
 '.......kbbsbsk..' + '....kbk.',
 '........kbssk...' + '....kbk.',
-'...kldddddkkkynnnnk' + T,
-'..klddddddyrynnnnnk' + T,
-cope(1, 6, 'ry', 4) + 'kssk.',
-cope(1, 6, 'ry', 4) + 'kssk.',
-cope(1, 5, 'rryb', 3) + T,
-cope(1, 5, 'yyyy', 3) + T,
-cope(1, 3, 'krrryb', 3) + T,
-cope(1, 4, 'rrrybb', 2) + T,
-cope(1, 4, 'rkrybb', 2) + T,
-cope(1, 5, 'rrrybb', 3, True) + T2,
-cope(1, 5, 'rkrybb', 3, True) + T2,
-'.kyyyyyykyyyyyykyyyk' + T2,
-'..kkkkk.kddkkddk.kk.' + 'kdk.',
+seg(3, 'k', 'll', 'ddd', 'kkk', 'y', 'nnnn', 'k', tail='..kbk.'),           # shoulders top
+seg(2, 'k', 'l', 'dddddd', 'y', 'r', 'y', 'nnnnn', 'k', tail='.kbk.'),         # widest: the shoulders (17)
+seg(2, 'k', 'l', 'dddddd', 'k', 'r', 'k', 'nnnnn', 'k', tail='kssk.'),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rr', 'y', 'b', 'k', 'nnn', 'k', tail='kssk.'),  # body: straight, 15 wide
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rr', 'y', 'b', 'k', 'nnn', 'k', tail=TT),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'yy', 'y', 'y', 'k', 'nnn', 'k', tail=TT),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rr', 'y', 'b', 'k', 'nkn', 'k', tail=TT),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rk', 'y', 'b', 'k', 'nkn', 'k', tail=TT),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rr', 'y', 'b', 'k', 'nkn', 'k', tail=TT),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rk', 'y', 'b', 'k', 'nkn', 'k', tail=TT),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rr', 'y', 'b', 'k', 'nkn', 'k', tail=TT),
+seg(3, 'k', 'l', 'dd', 'n', 'k', 'rk', 'y', 'b', 'k', 'nkn', 'k', tail=TT),
+seg(3, 'k', 'yyyyyyyyyyyyy', 'k', tail=TT),
+seg(4, 'kddk', '...', 'kddk', tail='.kdk.'),
 '..________________......',
 ]
-S = [r[:6] + 'n' + r[7:] if 12 <= i <= 20 and r[6] == 'd' else r for i, r in enumerate(S)]
+S = [list(r) for r in S]
+for y, x, t in ():
+    for i, c in enumerate(t):
+        if c != '.': S[y][x + i] = c
+S = [''.join(r) for r in S]
+assert len(S) == W, len(S)
 for r in S: assert len(r) == W, (len(r), r)
 NUM = grid(S, W)
 FRAMES = [NUM]
+if __name__ == '__main__':
+    for r in S:
+        body = r[:19]; xs = [i for i, c in enumerate(body) if c not in '._+*']
+        print(r, (min(xs), max(xs)) if xs else '')

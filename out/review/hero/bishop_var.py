@@ -52,6 +52,13 @@ RING = {(0, 7): 'y', (0, 14): 'y', (1, 6): 'y', (1, 15): 'y', (2, 5): 'y', (3, 5
 for (y, x), c in RING.items():
     if G[y][x] == '.': G[y][x] = c
 C = [''.join(r) for r in G]
+# C v2 (user: 'a girl and unclear red dots'): the ring framed the face like hair -> a filled dark halo disc with a gold rim
+# behind the mitre, no red dots; a dark beard and a gaunt cheek make him a grim man
+TOP = ['.......yyykkyyy..', '......ynnkpnknny.', '.....ynnnkpynknny', '.....ynnkpnyyykny', '.....ynnkpnnynkny',
+       '.....ynnkyyyyykny', '......ynkbssrsky.', '.......ykbsssdky.', '......npkkdddkkn.']
+TAIL = ['.kkkkk.', 'kwllllk', 'kwkkyk.', 'kwkkrk.', '.k.kyk.', '..kbk..', '..kbk..', '..kbk..', '..kbk..']
+C = [t + u for t, u in zip(TOP, TAIL)] + C[9:]
+C[9] = '..kpppnnykddynnnnk.kbk..'
 for n in 'ABC':
     assert len(globals()[n]) == W and all(len(r) == W for r in globals()[n]), n
 FRAMES = [grid(A, W), grid(B, W), grid(C, W)]

@@ -257,23 +257,23 @@ WARLORD = """
 ....kkkdrrsrrkk..kdkdk..
 """.split() + WARLORD[10:]
 BISHOP = """
-.*....*...kk......kkkkk.
-...rr....kpnk....kwllllk
-..rwrr...kpynk...kwkkyk.
-..rrrb..kpnyyyk..kwkkrk.
-...rb...kpnnynk...k.kyk.
-...ss...kyyyyyk.....kbk.
-..kppk.nkbssrsk.....kbk.
-..kppnknkbssssk.....kbk.
-..kppnnpkkbsskkn....kbk.
+..........kk......kkkkk.
+.........kpnk....kwllllk
+.....kkk.kpynk...kwkkyk.
+....kwppkpnyyyk..kwkkrk.
+...kwpppkpnnynk...k.kyk.
+...kppnnkyyyyyk.....kbk.
+..kpppnnkbssrsk.....kbk.
+..kppnnnkbssssk.....kbk.
+..kppnnnkkbsskkn....kbk.
 ..kpppnnykkkynnnnk..kbk.
 ..kppppnnnyrynnnnk..kyk.
 ..kpppppnnnynnnnnknkssk.
 ...kpnkuunnynynnnknkssk.
 ...kpnkuunnynynnnk..kbk.
-...kpnkuunnynynnnk..kbk.
-...kpnkuknnyyynnnk..kbk.
-...kpnkuknnynynnnk..kbk.
+...kpnkukwrkynynnk..kbk.
+...kpnkukrbkyyynnk..kbk.
+...kpnkukssknynnnk..kbk.
 ...kpnkuknnynynnkk..kyk.
 ...kpnkuunnynynnnk..kbk.
 ...kpnkuunnyrynnnk..kbk.

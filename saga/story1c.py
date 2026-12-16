@@ -355,16 +355,24 @@ S(n=14, music=(7, 12), cfg=2, money=1500, maxdep=6, band=(1, 0),   # B10: levels
     (('turn', 1), [('script', 0x37558)]),
     (('turn', 2), [('script', 0x378CE), ('reinf', 'pack'), ('script', 0x37608)]),
     (('turn', 5), [('script', 0x377C4)]),
-    (('turn', 8), [('script', 0x3771E), ('transform', WEREWOLF, 123), ('transform', WOLFM, 124),
-                   ('sound', 0x22), ('sound', 0x24)]),     # p5 A6: moonrise, a bell and a boom
+    # 2026-12-16: 123 is now a hooded moon sorcerer and 124 a chimera (user: 'rewrite the scenario'): at moonrise the
+    # pack leaders shed their wolf skins - the Herald's moon priests - and the bitten villagers swell into chimeras
+    (('turn', 8), [('say', [
+        (0x5B, "The moon is rising! Look at the pack leaders... they're tearing off their own hides!"),
+        (0x5C, "Those aren't wolves! Men in dark hoods, with a crescent on the chest!"),
+    ]), ('transform', WEREWOLF, 123), ('transform', WOLFM, 124), ('sound', 0x22), ('sound', 0x24), ('say', [
+        (G, "Moon priests. The Herald's priests were leading the pack all along."),
+        (0x5B, "And the wolves are swelling... a lion's jaws, goat horns, a serpent for a tail!"),
+        (G, "Chimeras. The priests are twisting our people into worse. Cut down the priests first!"),
+    ])]),     # p5 A6: moonrise, a bell and a boom
     (('turnalive', 10, 11), [('betray', 11), ('sound', 0x2A), ('say', [      # only if the guard captain is still alive (B10: turn 10)
         (0x5B, "The moon... I can't hold it back... GET AWAY FROM ME!"),
-        (0x000, "The guard captain was bitten! He's one of them now!"),
+        (0x000, "The guard captain was bitten! The moon is twisting him too!"),
     ])]),
     (('alldead',), [('say', [      # ST-06: a victory text instead of a mid-battle line
         (G, "It's over. The moon is setting."),
-        (0x5C, "Highness... the wolves. They're turning back into people. Our neighbors."),
-        (0x5B, "There was a white mask nailed to the well, Highness."),
+        (0x5C, "Highness... the chimeras. They're shrinking back into people. Our neighbors."),
+        (0x5B, "The priests left only empty robes. And a white mask nailed to the well."),
         (G, "The Herald did this. Every one of them had a name. Bury them with honor."),
     ]), ('win',)]),
     (('dead', 12), [('say', [(0x5B, "The villagers in the west quarter... they're gone.")]), ('lose',)]),

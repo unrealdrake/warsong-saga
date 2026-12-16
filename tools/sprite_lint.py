@@ -149,6 +149,46 @@ def lint(g, parts=None, ref=None):
 PCOL = [(230, 80, 80), (80, 200, 90), (80, 120, 240), (230, 200, 60), (200, 90, 220), (60, 210, 220), (240, 150, 60),
         (150, 150, 150), (120, 60, 30), (255, 255, 255), (40, 120, 60), (90, 40, 140)]
 
+def shape(g, x0=0, x1=None):
+    """silhouette numbers (bishop 111, 2026-12-16): widest row, rows below it that are wider (a triangle / flare),
+    head height (rows from the top until the outline reaches 60% of the widest row), the vertical axis spread.
+    x0..x1 = the body columns (leave the weapon out)."""
+    h = len(g); x1 = len(g[0]) - 1 if x1 is None else x1
+    naive = []
+    for y in range(h):
+        xs = [x for x in range(x0, x1 + 1) if g[y][x]]
+        if xs: naive.append((min(xs) + max(xs)) / 2)
+    c = sorted(naive)[len(naive) // 2] if naive else w // 2 if (w := len(g[0])) else 0
+    rows = []                                      # per row: the run of filled pixels around the figure's middle
+    for y in range(h):
+        xs = [x for x in range(x0, x1 + 1) if g[y][x]]
+        if not xs: rows.append(None); continue
+        s0 = min(xs, key=lambda x: abs(x - c)); a = b = s0
+        while a - 1 >= x0 and g[y][a - 1]: a -= 1
+        while b + 1 <= x1 and g[y][b + 1]: b += 1
+        rows.append((a, b))
+    ws = [(r[1] - r[0] + 1) if r else 0 for r in rows]
+    body = [y for y in range(h) if ws[y] >= 3][:-1] or [0]   # drop the last row (ground shadow)
+    wmax = max(ws[y] for y in body); top = body[0]
+    widest = [y for y in body if ws[y] == wmax]
+    hgt = body[-1] - top + 1
+    shoulders = max(ws[y] for y in body if y < top + hgt / 2)
+    low = [y for y in body if y >= top + hgt * 3 / 4 and y != body[-1]]
+    flare = [y for y in low if ws[y] > shoulders]           # the hem wider than the shoulders: a triangle
+    sh_y = next((y for y in body if ws[y] >= 0.8 * shoulders), top)   # first shoulder-wide row
+    head = sh_y - top
+    head_w = max((ws[y] for y in body if y < sh_y), default=0)
+    head_ratio = round(head_w / shoulders, 2) if shoulders else 0
+    mids = [(rows[y][0] + rows[y][1]) / 2 for y in body if ws[y] >= 0.4 * wmax]
+    spread = round(max(mids) - min(mids), 1) if mids else 0
+    warn = []
+    if flare: warn.append('flare: rows below the shoulders are wider (triangle)')
+    if head > hgt * 0.42: warn.append('head: head + headwear taller than ~0.4 of the figure')
+    if head >= 3 and head_ratio < 0.45: warn.append('head: a thin head on wide shoulders (pin head / triangle)')
+    if spread > 2.5: warn.append('axis: the middle of the rows wanders (scoliosis)')
+    return {'shoulders': shoulders, 'hem': max((ws[y] for y in low), default=0), 'flare_rows': flare, 'head_rows': head, 'head/shoulders': head_ratio,
+            'height': body[-1] - top + 1, 'axis_spread': spread, 'WARN': warn}
+
 def originals(ids):
     import orig
     out = []
@@ -200,11 +240,14 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('sprite'); ap.add_argument('--ref'); ap.add_argument('--parts')
     ap.add_argument('--out'); ap.add_argument('--flip', action='store_true')
     ap.add_argument('--orig', help='original class ids to put beside, e.g. 7,8,27 (frame 3, battle stance)')
+    ap.add_argument('--body', help='body columns x0,x1 for the silhouette check (leave the weapon out), e.g. 0,18')
     a = ap.parse_args()
     g = load(a.sprite); ref = load(a.ref) if a.ref else None
     parts = [''.join(r) for r in load(a.parts, outline=False)] if a.parts else None
     rep, crumbs, slabs, seams = lint(g, parts, ref)
     for k, v in rep.items(): print(f'{k:14s} {v}')
+    b0, b1 = (int(v) for v in a.body.split(',')) if a.body else (0, None)
+    for k, v in shape(g, b0, b1).items(): print(f'{k:14s} {v}')
     if len(g) > 40:                                # big sprites: the same numbers at the originals' scale
         r2 = lint(half(g))[0]
         print('half-scale    ', {k: r2[k] for k in ('crumbs/100px', 'shapes/100px', 'mean_shape_px', 'black')})

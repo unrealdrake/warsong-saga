@@ -25,7 +25,8 @@ TABLE, ORIG_N = 0x23F10, 9
 # 9 gold 10 blue 11 navy 12 grey 13 charcoal 14 black 15 white
 WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
 THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7),
-          14: ('sky', 3), 15: ('skyash', 3)}   # new id -> (painter, source id)
+          14: ('sky', 3), 15: ('skyash', 3),
+          16: ('snow', 3), 17: ('autumn', 3), 18: ('desert', 3)}   # new id -> (painter, source id)
 
 
 def h(x, y, s):
@@ -191,6 +192,57 @@ def paint(theme, m, t, px, N):
                     o = 13 if L < 3 else 12
                 else:
                     o = c
+            elif theme in ('snow', 'autumn', 'desert'):
+                o = c
+                if theme == 'snow':
+                    if wet:                                   # frozen river and lake: pale ice with cracks
+                        v = 0.5 * n1 + 0.5 * n2
+                        o = (10 if v < 0.3 else 5 if v < 0.65 else 15) if t == 6 else (11 if v < 0.35 else 10 if v < 0.75 else 5)
+                        if r > 0.985: o = 15
+                    elif c in GREEN or (t == 2 and c in EARTH):   # snowfield: drifts, blue shadow
+                        v = 0.6 * n1 + 0.4 * n2
+                        o = 15 if v > 0.4 else 5 if v > 0.2 else 10
+                        if r < 0.02: o = 5
+                    elif t == 3 and c in EARTH:               # trodden road: grey slush
+                        o = 12 if n2 < 0.5 else 5 if n2 < 0.85 else 2
+                    elif t == 1 and c in GREEN:               # firs under snow
+                        o = 7 if L < 4 or n2 < 0.5 else 15
+                        if L >= 4 and n1 > 0.55: o = 5
+                    elif t == 4 and c in EARTH:               # frosted ledges
+                        o = [0, 13, 12, 12, 5, 15, 15][L]
+                    elif t in (5, 9) and c in STONE | {15}:   # ice-blue crags
+                        o = [0, 11, 12, 5, 5, 15, 15][L]
+                        if L in (3, 4) and n2 > 0.7: o = 10
+                elif theme == 'autumn':
+                    if c in GREEN or (t == 2 and c in EARTH):   # ochre grass and fallen leaves
+                        v = 0.6 * n1 + 0.4 * n2
+                        o = 2 if v < 0.18 else 1 if v < 0.62 else 9
+                        if r < 0.03: o = 3
+                        elif r > 0.985: o = 4
+                    elif t == 1 and c in GREEN:               # russet and golden crowns
+                        o = (4 if L < 3 else 3 if n2 < 0.45 else 9 if n2 < 0.8 else 1)
+                    elif t == 3 and c in EARTH:               # leaf-strewn track
+                        o = 4 if n2 < 0.35 else 2 if n2 < 0.8 else 3
+                    elif t == 4 and c in EARTH:               # bracken slopes
+                        o = [0, 4, 4, 2, 3, 9, 9][L]
+                elif theme == 'desert':
+                    if c in GREEN or (t == 2 and c in EARTH):   # dunes: ripple bands of sand
+                        v = 0.5 * vn(x + y // 2, y, N, 8, 17) + 0.5 * n2
+                        o = 2 if v < 0.16 else 9 if v < 0.45 else 1
+                        if r > 0.99: o = 5
+                    elif t == 1 and c in GREEN:               # dry scrub and dead acacias
+                        o = 4 if L < 3 else 2 if n2 < 0.5 else 1
+                    elif t == 3 and c in EARTH:               # caravan road: packed brown
+                        o = 2 if n2 < 0.6 else 4
+                    elif t == 4 and c in EARTH:               # sandstone terraces
+                        o = [0, 4, 2, 3, 2, 1, 9][L]
+                    elif t in (5, 9) and c in STONE | {15}:   # red canyon walls
+                        o = [0, 4, 4, 3, 3, 2, 9][L]
+                        if L == 6: o = 1
+                    elif wet:                                 # oasis: bright water stays blue, shores sandy
+                        o = c
+                    elif t in (8, 13) and c in STONE:
+                        o = {5: 1, 12: 2, 13: 4}[c]
             elif theme == 'skyland':
                 if wet and t == 11: o = 10                # what was water under a bridge is open sky
                 elif c in STONE and t in (8, 9, 13): o = {5: 15, 12: 5, 13: 12}.get(c, c)    # marble

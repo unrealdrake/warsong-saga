@@ -25,7 +25,7 @@ Warsong Saga is built by `saga/build.py` from `rom/Warsong (USA).gen` into `out/
 - Original engine bug: reinforcement placement ($145A4 commander, $146EE troops) walks the 24-entry offset table at $31B92 with no end check -> endless loop when the entry area is crowded. Patched in content.py; keep reinforcement/wave spawns in open areas anyway.
 - Part I maps overwrite table entries 0..19; Part II must copy map/ai16/waypts from a snapshot (orig_t in campaign.py), not from t[] after Part I is built.
 - Stall diagnosis: state long at $FF8010 (6f48 = turn start, 139f8 = prep screen after a defeat); the 68k PC can be found in a GPGX savestate at offset 0x23454 (LE u32).
-- Test switches: SAGA_NEAR=n:k:x:y puts enemy group k next to (x,y) for combat-scene captures (saga/combat3.py); SAGA_NOWAVES=1 disables Part II waves.
+- Test switches: SAGA_NEAR=n:k:x:y[:size[:class[:merc]]] puts enemy group k next to (x,y) for combat-scene captures (saga/combat3.py); size = troops, class = its commander, merc = its troops' class; SAGA_NOWAVES=1 disables Part II waves.
 - $FF311A char->unit table has only 16 entries: player-side units with char id >= 16 (guest allies) overflowed into $FF3158 group counts; stores at $1451C/$1498A are now bounded. Keep guest ally ids in mind.
 - Third unbounded placement loop: battle-start troop placement $14BDC (counter $E89E, list $E8AC). campaign.fit_deploy + lint.check_deploy keep a full 8-troop party placeable.
 - Jump tests (poke $AEAC) only have Garett+Baldarov; use saga/campaign_run.py (one continuous game S1->S40, ~1h) to catch party-size bugs. Prep states: 130e2 "Select a Leader", 13458 item screen, 139f8 hire, 115d2/11356 deploy who/where. Fallen heroes leave the party for good (engine rule at $196C0).

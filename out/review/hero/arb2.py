@@ -17,7 +17,7 @@ ST = [
 '..kbybybyk.klk..',
 '..kkbbbbkk.kwk..',
 '..kbkklwkk..k...',
-'.kkbkkllkk......',
+'.kkbkkdlkk......',
 '.kllbkkkkblk....',
 'kkwlkkkkklwkk...',
 'klwlkkkkklwlk...',

@@ -4,27 +4,27 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from draw import grid
 ST = [
-'.....kkkkk......',
-'...kkllwwwk..kkk',
-'..klllwwwwkkkdlk',
-'.kllkkkkkkkkllk.',
-'.kklllwlwkdlkkdk',
-'.kkkkkllkllkddkk',
-'.kllkkkkkkkkkkk.',
+'.....kkkkk....kk',
+'...kkllwwwk..kwk',
+'..klllwwwwk.kwlk',
+'.kllkkkkkkkkwlk.',
+'.kklllwlwkykkk..',
+'.kkkkkllkksyk...',
+'.kllkkkkkkkkk...',
 '.kldkwwrwwkk....',
-'.kldkwrrrwk.....',
-'.klldwwrwwk.....',
-'.kddkwwrwwk.....',
-'..kkkwwwwkk.....',
+'.kdlkwrrrwk.....',
+'.kldkwwrwwk.....',
+'.kdlkwwrwwk.....',
+'..kkkyyyykk.....',
 '...kkdlldk......',
-'...kldkkldk.....',
-'...kldkkldk.....',
+'...kldkkdlk.....',
+'...kdlkkldk.....',
 '..kkllkkkllk....',
 ]
 W1 = list(ST)
 W1[12] = '...kdlkkldk.....'
-W1[13] = '..kldk..kldk....'
-W1[14] = '..kldk..kldk....'
+W1[13] = '..kldk..kdlk....'
+W1[14] = '..kdlk..kldk....'
 W1[15] = '.kkllk..kkllk...'
 W2 = list(ST)
 W2[12] = '....kdlldk......'
@@ -39,11 +39,11 @@ ATK = [
 '.kklllwlwkk.....',
 '.kkkkkllkkkk....',
 '.kllkkkkkllkkkkk',
-'.kldkwwrwkkkdllw',
-'.kldkwrrrwkkkkkk',
-'.klldwwrwwk.....',
-'.kddkwwrwwk.....',
-'..kkkwwwwkk.....',
+'.kldkwwrwkkydllw',
+'.kdlkwrrrwkkkkkk',
+'.kldkwwrwwk.....',
+'.kdlkwwrwwk.....',
+'..kkkyyyykk.....',
 '...kkdlldk......',
 '...kldkkldk.....',
 '..kldk..kldk....',

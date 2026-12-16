@@ -63,24 +63,18 @@ def vesna():
     # back hair mass
     c.poly([(24, 1), (16, 2), (10, 6), (6, 13), (4, 24), (3, 36), (2, 47), (46, 47), (45, 36), (44, 24), (42, 13), (38, 6), (32, 2)], HB)
     # shoulders: gorget and blue pauldrons
-    c.poly([(0, 47), (1, 41), (6, 38), (12, 38), (16, 41), (16, 47)], 13)
-    c.poly([(48, 47), (47, 41), (42, 38), (36, 38), (32, 41), (32, 47)], 13)
-    c.poly([(1, 41), (6, 38), (12, 38), (14, 40), (8, 40), (2, 43)], 15, over=(13,))
-    c.poly([(36, 38), (42, 38), (46, 40), (40, 40)], 15, over=(13,))
-    c.line(2, 44, 12, 40, K); c.line(46, 44, 36, 40, K)
-    c.line(3, 46, 13, 42, 15); c.line(45, 46, 35, 42, 10)
     c.poly([(16, 47), (17, 42), (24, 45), (31, 42), (32, 47)], 10)
     c.line(17, 43, 23, 46, 15); c.line(18, 45, 22, 47, 15)
     # neck
-    c.poly([(19, 35), (29, 35), (29, 42), (24, 45), (19, 42)], SB)
+    c.poly([(19, 34), (29, 34), (29, 42), (24, 45), (19, 42)], SB)
     c.poly([(24, 38), (29, 35), (29, 42), (24, 45)], SS)
-    c.poly([(19, 38), (24, 41), (29, 38), (29, 40), (24, 43), (19, 40)], SD)
+    c.poly([(19, 39), (24, 42), (29, 39), (29, 41), (24, 44), (19, 41)], SS)
     # face
-    fh = [(9, 8), (16, 10), (27, 10), (31, 9.5), (35, 8), (38, 6), (41, 3.5), (43, 1)]
-    c.poly(face_poly(fh, 9, 43), SB)
-    c.poly([(30, 9), (35, 12), (34.5, 26), (33.5, 33), (31, 38), (27, 42), (25, 43), (29, 36), (31, 30), (32, 20)], SS)
-    c.poly([(34, 22), (34.5, 26), (33.5, 33), (31, 38), (27, 42), (25, 43.5), (24, 44), (30, 37), (32.5, 31)], SD)
-    c.poly([(14, 22), (19, 23), (20, 27), (17, 32), (15, 30)], SL, over=(SB,))      # lit cheek
+    fh = [(9, 8), (16, 10), (27, 10), (30, 9.5), (34, 8), (37, 6), (39.5, 3.5), (41, 1)]
+    c.poly(face_poly(fh, 9, 41), SB)
+    c.poly([(30, 9), (35, 12), (34.5, 26), (33.5, 33), (30, 37), (26, 40), (25, 41), (29, 35), (31, 30), (32, 20)], SS, over=(SB,))
+    c.poly([(34, 24), (34.5, 26), (33.5, 32), (30, 37), (26, 40.5), (25, 41), (29, 36.5), (32.5, 31.5)], SD, over=(SB, SS))
+    c.poly([(16, 30), (19, 30), (17, 33)], SL, over=(SB,))      # lit cheek
     contour_between(c, (SB, SS, SD, SL), (14, 13), SD)                               # face edge: deep skin, not black
 
     # eyes (7x3), brows
@@ -94,8 +88,8 @@ def vesna():
     # nose: lit bridge, shade under, nostril
     c.line(24, 27, 24, 32, SL); c.px(25, 33, SS); c.px(26, 33, SD); c.px(25, 34, SS); c.px(23, 34, SS)
     # mouth
-    c.line(22, 38, 26, 38, SD); c.px(21, 37, SS); c.px(27, 37, SS)
-    c.line(23, 39, 25, 39, SS); c.px(23, 40, SL)
+    c.line(22, 37, 26, 37, SD); c.px(21, 36, SS); c.px(27, 36, SS)
+    c.line(23, 38, 25, 38, SS); c.px(23, 39, SL)
 
     # crown and bangs over the forehead (pointed locks)
     c.poly([(24, 1), (16, 2), (11, 6), (9, 12), (14, 11), (20, 9), (28, 9), (34, 11), (39, 12), (37, 6), (32, 2)], HB)
@@ -106,11 +100,19 @@ def vesna():
     # side locks framing the face, braid on the right
     c.poly([(10, 10), (14, 12), (15, 20), (14, 30), (14, 38), (12, 44), (10, 47), (6, 47), (8, 36), (8, 22)], HB)
     c.poly([(38, 10), (34, 12), (34, 20), (35, 28), (36, 34), (38, 30), (40, 22)], HB)
+
+    for sx in (7, 41):                                       # domed shoulder plates
+        lit = sx < CX
+        c.ell(sx, 46, 10, 8.5, 13)
+        c.ell(sx - 2.5, 43, 5.5, 3, 15, over=(13,))
+        c.ell(sx - 3.5, 42, 2, 1, 5, over=(15,))
+        c.ell(sx + 1, 48.5, 10, 4, 14, over=(13,))
+        c.curve([(sx - 9, 45), (sx - 3, 40), (sx + 4, 40), (sx + 9.5, 44)], K)
+        c.curve([(sx - 9, 47), (sx - 2, 43.5), (sx + 6, 43.5), (sx + 10, 47)], 10, over=(13, 15))
     for k, (bx, by) in enumerate([(38, 32), (39, 35.5), (40, 39), (40.5, 42.5), (41, 46)]):
         c.ell(bx, by, 3.2, 2.2, HB)
         c.ell(bx - 1, by - .6, 1.6, 1, HL, over=(HB,))
         c.line(bx - 3, by + 1.7, bx + 2.5, by - .5, K)
-
     # strands: flow outward-down from the parting
     def flow(x, y):
         if y < 10: return ((x - CX) * 0.08, 0.7)
@@ -137,7 +139,7 @@ def vesna():
     # ink where hair meets skin and between hair and background
     contour_between(c, (HB, HL, HS, HD), (SB, SS, SD, SL, 10, 11, 12), K)
     contour_between(c, (HB, HL, HS, HD), (14, 13), K)
-    contour_between(c, (13, 15, 10), (14, SB, SS, SD), K)
+    contour_between(c, (13, 15, 10), (14, SB, SS, SD, HB, HL, HD, HS), K)
     return c
 
 

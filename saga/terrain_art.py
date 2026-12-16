@@ -212,20 +212,21 @@ def paint(theme, m, t, px, N):
                     elif t == 3 and c in EARTH:               # trodden road: grey slush
                         o = 12 if c in (2, 4) else 5
                     elif c in GREEN or (t == 2 and c in EARTH):   # snowfield: white, faint blue-grey hollows
-                        o = 5 if c in (4, 2) else 15
-                        if c == 7 and r > 0.9: o = 5
-                        if r > 0.985: o = 10
+                        o = 15
+                        if r > 0.975: o = 5
+                        elif r < 0.01: o = 10
                 elif theme == 'autumn':
                     if c in GREEN and t == 1:                 # russet and golden crowns
-                        o = 3 if c == 7 else 9
-                        if c == 7 and n2 > 0.75: o = 2
+                        gold = h(m, 0, 5) > 0.45
+                        o = (2 if gold else 3) if c == 7 else (9 if gold else 1) if n2 < 0.8 else 9
+                        if c == 7 and not gold and n2 > 0.8: o = 4
                     elif t == 3 and c in EARTH:               # leaf-strewn track
                         o = c if r > 0.06 else 3
                     elif t == 4 and c in EARTH:               # bracken slopes
                         o = {9: 9, 1: 9, 3: 3, 2: 3, 4: 4}[c]
                     elif c in GREEN or (t == 2 and c in EARTH):   # ochre grass, scattered leaves
-                        o = 2 if c in (7, 4) else 1 if c in (6, 2) else c
-                        if r > 0.975: o = 3
+                        o = 1 if c in (6, 7) else 2 if c in (4, 2) else c
+                        if r > 0.97: o = 3 if r > 0.985 else 9
                         elif r < 0.02: o = 9
                 elif theme == 'desert':
                     if water:
@@ -235,6 +236,8 @@ def paint(theme, m, t, px, N):
                         if c in (10, 11): o = 4 if c == 11 else 3
                     elif c in GREEN and t == 1:               # dry scrub, olive-brown
                         o = 2 if c == 7 else 9
+                    elif t == 1 and c in (0, 14):             # scrub outlines: soft brown, not black
+                        o = 4
                     elif t == 4 and c in EARTH:               # sandstone terraces
                         o = {9: 1, 1: 1, 3: 2, 2: 3, 4: 4}[c]
                     elif t == 3 and c in EARTH:               # caravan road: packed brown

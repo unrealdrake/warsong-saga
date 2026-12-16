@@ -10,7 +10,7 @@ import sys, os, io, json, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'spr')]
 import importlib
-NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7 dk_all lich_all herald14 wyrm20'.split()
+NAMES = 'rune_sheet cav_all spell_all bast_all tide_sheet tide_proj2 drag_all song_all seraph_all valk_all saint_all king_all star_all arch_all hiero_all giant13_map valk7 star6 drag7 tide7 dk_all lich_all herald14 wyrm20 warlord_all bishop_all grave_all'.split()
 for n in NAMES:                       # some scripts read files relative to the cwd at import time
     os.chdir(HERE)
     with contextlib.redirect_stdout(io.StringIO()): globals()[n] = importlib.import_module(n)
@@ -35,6 +35,9 @@ HEROES = {
     106: (lich_all, lich_all.PROJ),           # 2026-12-13: Lich, green hood, skull, soul-flame staff
     107: (herald14, herald14.PROJ),           # 2026-12-14 v14 (big 24x24): white mask 3/4, slim purple robe, silver staff; shot: ghost mask
     108: (wyrm20, wyrm20.PROJ),               # 2026-12-14 v20: lindworm (two forelegs), membrane wing, fire breath
+    110: (warlord_all, warlord_all.PROJ),     # 2026-12-16 (big): horned warlord, red beard, fur mantle, bearded axe; shot: spinning axe
+    111: (bishop_all, bishop_all.PROJ),       # 2026-12-16 (big): dark bishop 3/4, mitre, hood, orb staff; shot: cyan orb
+    112: (grave_all, grave_all.PROJ),         # 2026-12-16 (big): grave lord, bone crown, navy shroud, green censer; shot: soul fire
 }
 def px(f, w, h):
     f = [[int(v) for v in r] for r in f]

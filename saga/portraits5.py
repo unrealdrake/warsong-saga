@@ -84,12 +84,38 @@ def dome(p, cx, cy, rx, ry, mat, mask=None, light=(-0.55, -0.6, 0.6), amb=0.0):
     return m
 
 
+# hand-placed features at 48x48 (slots: 2 deep, 3 shade, 4 base, 5 light skin, 13 white, 14 grey, 15 lip; '.' keep)
+NOSE = ['..53..',        # y27  bridge light, far-side shade
+        '..53..',
+        '..533.',
+        '..533.',
+        '..5433',
+        '..5433',
+        '..5443',
+        '..5543',
+        '.35543',        # tip catches the light
+        '.2..2.',        # nostrils
+        '..333.']        # shadow under the nose
+MOUTH = ['3.........3.',  # y38 smile corners
+         '.2.......2..',
+         '..2eewee2...',  # teeth line: grey - white - grey, dark corners
+         '...3fff3....',  # lower lip
+         '....333.....']
+
+
+def stamp(g, mat, rows, x0, y0):
+    leg = {'2': 2, '3': 3, '4': 4, '5': 5, 'w': 13, 'e': 14, 'f': 15, 'k': 1}
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch != '.' and mat[y0 + j, x0 + i] == SKIN: g[y0 + j, x0 + i] = leg[ch]
+
+
 def vesna():
     pal = [(0, 0, 0), (1, 0, 0),
            (4, 2, 1), (6, 4, 3), (7, 5, 4), (7, 7, 6),          # 2-5 skin: deep, shade, base, light
            (3, 2, 0), (5, 3, 0), (7, 5, 1), (7, 7, 4),          # 6-9 hair: dark, base, light, shine
            (0, 1, 3), (1, 3, 6), (3, 5, 7),                     # 10-12 blue: dark, mid, light (bg, iris, armour)
-           (7, 7, 7), (4, 4, 5), (6, 2, 3)]                     # 13 white, 14 grey, 15 lip
+           (7, 7, 7), (5, 5, 5), (6, 3, 3)]                     # 13 white, 14 grey, 15 lip
     p = Pic()
     rnd = random.Random(5)
     p.val[:] = ((p.X + p.Y) % 9 < 1.6) * 1.0
@@ -138,13 +164,7 @@ def vesna():
           SKIN, 0.32, under=(SKIN,))
     shape(p, [(36.6, 14), (39, 14), (39, 28), (37, 36), (33, 42), (27.5, 47), (26.5, 47), (32, 40.8), (35.4, 34), (36.6, 26)],
           SKIN, 0.08, under=(SKIN,))
-    # nose: lit bridge, shadow wedge on the far side, under-tip shadow, nostril
-    shape(p, [(28.6, 27.5), (30.6, 33), (31.4, 36.2), (29.4, 36.6), (29.6, 33.5)], SKIN, 0.3, under=(SKIN,))
-    shape(p, [(27.2, 26.5), (28, 27), (29.2, 33), (28.2, 33)], SKIN, 0.92, under=(SKIN,), closed=False)
-    shape(p, [(26, 36.4), (29.5, 36), (31.2, 36.5), (29.5, 37.6), (26.6, 37.4)], SKIN, 0.32, under=(SKIN,))
-    shape(p, [(29.4, 30), (31, 34.2), (31.6, 36.2), (30.6, 36.4), (30, 33.8)], SKIN, 0.06, under=(SKIN,))
-    p.put(p.ellipse_mask(28.4, 36.7, 0.8, 0.5) & fm, INK, 0)
-    p.put(p.ellipse_mask(28.3, 35.0, 0.7, 0.55) & fm, SKIN, 0.95)
+    # nose and mouth are placed by hand after the reduction (see FACE_STAMP)
     # shadow cast by the bangs on the forehead, under-cheekbone shade on the near side, jaw shade on the neck
     shape(p, [(11, 17), (38, 17), (38, 24.5), (33, 23.5), (30, 25.5), (27, 23.5), (23, 26), (20, 24.5), (16, 26), (12, 25)],
           SKIN, 0.3, under=(SKIN,), closed=False)
@@ -157,12 +177,6 @@ def vesna():
     shape(p, [(14, 31.5), (18.5, 32), (20, 34), (17.5, 36), (14.5, 34.5)], SKIN, 0.92, under=(SKIN,))
     shape(p, [(22.5, 43.5), (25.5, 43.3), (25, 45.2), (23, 45)], SKIN, 0.85, under=(SKIN,))
     # mouth: small, a touch of smile; lower lip with shadow under it
-    shape(p, [(23.8, 40.2), (26.5, 39.2), (28, 39.6), (29.6, 39.2), (31.0, 39.8), (28.5, 40.4), (25.5, 40.6)], LIP, 0.45)  # upper lip
-    p.strand([(22.6, 39.4), (24, 40.5), (26.5, 40.8), (29, 40.7), (31, 40.0), (32.2, 39.0)], [0.5, 0.9, 1.0, 1.0, 0.8, 0.4], INK, 0, edge=0)
-    shape(p, [(24.2, 41.2), (30.2, 41.0), (29.4, 42.8), (27, 43.3), (25, 42.9)], LIP, 0.72)                            # lower lip
-    p.put(p.ellipse_mask(26.2, 41.9, 1.1, 0.45), LIP, 1.0)                                                             # lip shine
-    shape(p, [(24.8, 43.6), (29.6, 43.3), (28.8, 44.5), (25.6, 44.6)], SKIN, 0.3, under=(SKIN,))
-    p.put(p.ellipse_mask(22.4, 38.9, 0.5, 0.6) & fm, SKIN, 0.3)                                                       # smile corner
     # eyes, brows
     eye34(p, 19.0, 28.4, 8.4, 3.6)
     eye34(p, 32.4, 28.4, 6.4, 3.3, s_far=True)
@@ -171,7 +185,7 @@ def vesna():
 
     # ---- bangs: chunky pointed locks from a parting on the left, sweeping to the right
     tipsB = [(10.5, 27, 6.5), (15.5, 23.5, 6.5), (21.5, 24.5, 6.5), (26.8, 22.5, 6.0), (32.5, 23.5, 6.5), (38.5, 26, 6.5),
-             (42.5, 30, 6.0), (46, 33, 6.0)]
+             (43.5, 31, 8.0)]
     locks = []
     for k, (tx, ty, w) in enumerate(tipsB):           # side parting on the left: everything sweeps right
         r = (14 + k * 1.2, -5)
@@ -222,6 +236,8 @@ def vesna():
         MET: [(-9, 10), (0.3, 14), (0.7, 13)],
     }
     g = quantize(mat, val, ramps, dither={HAIR: 0.03})
+    stamp(g, mat, NOSE, 25, 27)
+    stamp(g, mat, MOUTH, 22, 38)
     ink(g, mat, (HAIR,), (SKIN, WHITE, IRIS, LIP, MET, BG, ARM), 1)
     ink(g, mat, (SKIN,), (BG,), 2)
     ink(g, mat, (ARM, MET), (BG, SKIN), 1)

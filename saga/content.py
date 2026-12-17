@@ -148,7 +148,20 @@ BOSS_REGEN = [(33, 1),      # Baldarov, Death Knight of the Pale King
               (39, 45),     # the Grave Knight, Lance's father
               (40, 23),     # the Pale King on his throne
               (40, 67)]     # Chaos
-BOSS_HEAL = 2      # scenarios where Baldarov (char 1) fights for the Pale King
+BOSS_HEAL = 2
+
+
+def boss_max_hp(n, c):
+    """a boss's maximum HP: 10, or the HP a 'sethp' event of his scenario gives him (main, 2026-12-17: bosses
+    above 10 HP); the passive healing never lowers HP and never lifts it above this"""
+    import story2
+    hp = 10
+    for s in story2.SCEN:
+        if s['n'] == n:
+            for _, acts in s.get('events', []):
+                for a in acts:
+                    if a[0] == 'sethp' and a[1] == c: hp = max(hp, a[2])
+    return hp      # scenarios where Baldarov (char 1) fights for the Pale King
 
 
 def apply(b):
@@ -340,11 +353,12 @@ SPRRES: movem.l a0,-(sp)                ; d1 = class -> d1 = its sprite resource
         r.patch(site, tramp['SBD0'], bytes.fromhex('04400041'), 'merc sprite')
     r.patch(0x14280, tramp['SBD2'], bytes.fromhex('04420041'), 'merc sprite')
     # new mechanic: at every new turn undead units (troop type 5) regain one soldier / hit point
-    boss_tab = r.add(b''.join(((n - 1).to_bytes(2, 'big') + c.to_bytes(2, 'big')) for n, c in BOSS_REGEN) + b'\xff\xff')
+    boss_tab = r.add(b''.join((n - 1).to_bytes(2, 'big') + c.to_bytes(2, 'big') + boss_max_hp(n, c).to_bytes(2, 'big')
+                              for n, c in BOSS_REGEN) + b'\xff\xff')
     a3 = r.alloc(0x100)
     code3, _ = assemble(f'''
         addq.w  #1,$ffffaeb2.w
-        movem.l d0-d4/a0-a3,-(sp)
+        movem.l d0-d5/a0-a3,-(sp)
         lea     $ff517c.l,a1
         move.w  #255,d2
 rg_lp:  move.l  (a1)+,d0
@@ -372,6 +386,7 @@ rg_nx:  dbra    d2,rg_lp
 bs_t:   move.w  (a0)+,d1
         bmi.w   bs_end
         move.w  (a0)+,d2
+        move.w  (a0)+,d5                 ; the boss's own maximum HP (10, or more after a 'sethp' event)
         cmp.w   d1,d0
         bne.w   bs_t
         lea     $ff537c.l,a1             ; group 8 (first enemy group)
@@ -393,22 +408,32 @@ bs_s:   move.l  (a3)+,d1
         move.b  2(a2),d1
         andi.b  #6,d1
         bne.w   bs_sn
+        moveq   #0,d1
         move.b  3(a2),d1
-        addq.b  #{BOSS_HEAL},d1
-        cmpi.b  #10,d1
+        cmp.w   d5,d1                    ; already at (or above) the cap: leave it alone, never lower it
+        bcc.w   bs_sn
+        addq.w  #{BOSS_HEAL},d1
+        cmp.w   d5,d1
         bls.w   bs_ok
-        moveq   #10,d1
+        move.w  d5,d1
 bs_ok:  move.b  d1,3(a2)
-bs_sn:  dbra    d4,bs_s
+bs_sn:  moveq   #10,d5                   ; the troops after the commander: up to 10
+        dbra    d4,bs_s
+        bra.w   bs_t                     ; one group per boss
 bs_ng:  lea     64(a1),a1
         dbra    d3,bs_g
         bra.w   bs_t
-bs_end: movem.l (sp)+,d0-d4/a0-a3
+bs_end: movem.l (sp)+,d0-d5/a0-a3
         rts''', a3)
     r.put(a3, code3)
     t = 0x30 + 6 * 6
     r.put(t, bytes.fromhex('4ef9') + a3.to_bytes(4, 'big'))
     r.patch(0xCEEA, bytes.fromhex('4eb8') + t.to_bytes(2, 'big'), bytes.fromhex('5278aeb2'), 'undead regeneration')
+    # 2026-12-17: bosses can have more than 10 HP ('sethp'). The engine took "HP == 10" for "full": its healing spells
+    # ($1C5A2, $1C5F8, $1C68C) then cut a 15-HP boss in their area down to 10, and the AI ($1A15E) made such a boss
+    # rest every turn. HP >= 10 now counts as full (beq -> bcc).
+    for site in (0x1A164, 0x1C5A8, 0x1C5FE, 0x1C692):
+        r.patch(site, b'\x64', b'\x67', 'HP above 10 counts as full (no cut by healing, no endless rest)')
     # bug fix: reinforcement placement ($145A4) walks a 24-step offset table without an end check and runs away
     # (endless loop) when every tile around the entry point is taken; walk a 7x7 spiral instead and fall back
     # to the entry tile itself

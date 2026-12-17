@@ -67,6 +67,11 @@ class Builder:
         r.patch(0x1453A, bytes.fromhex('32290002'), bytes.fromhex('32362000'), 'reinforcement class from record')
         r.patch(0x1990C, bytes.fromhex('30290002'), bytes.fromhex('30332000'), 'prep screen enemy class from record')
 
+        import battle_hp
+        import map_hp
+        battle_hp.apply(r)
+        map_hp.apply(r)
+
     def relocate_tables(self):
         r = self.rom
         for k, (a, s, sites) in TABLES.items():

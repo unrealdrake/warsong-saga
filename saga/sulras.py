@@ -100,7 +100,7 @@ def design(R0):
     # gardens
     m.blob('trees', 2, 23, 2, seed=312); m.blob('trees', 22, 29, 2, seed=313); m.blob('trees', 62, 15, 1, seed=314)
     m.blob('trees', 37, 19, 1, seed=315); m.blob('trees', 15, 20, 1, seed=316)
-    for i, (x, y, r) in enumerate(((16, 30, 1), (1, 18, 1), (60, 14, 1), (38, 24, 1), (25, 17, 1), (8, 23, 1))):
+    for i, (x, y, r) in enumerate(((17, 30, 2), (1, 18, 2), (61, 14, 1), (38, 24, 2), (16, 17, 2), (8, 23, 2), (24, 30, 2), (51, 13, 1))):
         m.blob('trees', x, y, r, seed=320 + i)
     for y in range(17, 22): fx(43, y, 18, 'trees')                # limes along the canal
     for x in (50, 51, 58, 59): fx(x, 29, 40, 'wall')               # stalls on the square's south side

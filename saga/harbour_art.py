@@ -6,7 +6,7 @@ the detail of the original town tile (tileset 2) with its colours moved into a s
   water (t6, t7)      -> a deep green-blue harbour with light swell lines; the land in the shore tiles becomes
                          cobbled quay with a dark stone lip at the water
   road (t3)           -> cobblestones (the same pattern as the quays, so they join)
-  grass               -> a darker, salt-worn green
+  grass, trees        -> the original's greens and its firs as they are
   houses, warehouses  -> terracotta roofs, timber, grey stone
   bridges (t11)       -> wooden piers on posts over the water
 
@@ -23,17 +23,17 @@ TID, SRC = 19, 2
 THEME = {31: TID}
 PAL = [(0, 0, 0), (252, 252, 252), (108, 180, 216), (180, 144, 108), (144, 108, 72), (108, 72, 36), (72, 36, 0),
        (72, 144, 36), (36, 72, 0), (180, 180, 180), (144, 144, 144), (72, 72, 72), (180, 72, 36),
-       (252, 216, 72), (0, 108, 144), (0, 36, 72)]
+       (36, 36, 36), (0, 108, 144), (0, 36, 72)]
 SEA, DEEP, SWELL, FOAM = 14, 15, 2, 1
 
 SHIP = {10: (0, 0), 11: (1, 0), 21: (2, 0), 12: (3, 0), 15: (0, 1), 16: (1, 1), 22: (2, 1), 17: (3, 1)}
 BOAT, LAMP, TOWER, CRATES, BARRELS, PIER_V, PIER_H, QUAY = 20, 27, 32, 42, 49, 23, 24, 45
 QUAYK = {1: 0, 2: 1, 4: 2, 8: 3, 3: 5, 6: 7, 12: 8, 9: 9}   # land beside: N 1, E 2, S 4, W 8 -> water slot
-PXSRC = {18: 13, **{s: 6 for s in SHIP}, **{s: 6 for s in QUAYK.values()}, BOAT: 6, LAMP: 45, TOWER: 45, CRATES: 45, BARRELS: 45, PIER_V: 6, PIER_H: 6}
+PXSRC = {**{s: 6 for s in SHIP}, **{s: 6 for s in QUAYK.values()}, BOAT: 6, LAMP: 45, TOWER: 45, CRATES: 45, BARRELS: 45, PIER_V: 6, PIER_H: 6}
 
 # original colours (tileset 2) -> new, per kind of tile
 HOUSE = {0: 0, 1: 4, 2: 5, 3: 12, 4: 6, 5: 9, 6: 7, 7: 8, 8: 10, 9: 12, 10: 14, 11: 15, 12: 11, 13: 0, 14: 0, 15: 1}
-GRASS = {14: 0, 0: 0, 6: 7, 7: 8, 1: 4, 2: 5, 4: 6, 9: 3, 13: 8, 12: 11, 5: 10, 15: 9, 3: 12, 8: 10}
+GRASS = {14: 0, 0: 0, 6: 7, 7: 8, 1: 4, 2: 5, 4: 6, 9: 3, 13: 13, 12: 11, 5: 10, 15: 9, 3: 12, 8: 10}
 PAVE = {0: 0, 1: 9, 2: 10, 4: 11, 9: 3, 12: 10, 13: 11, 14: 0, 5: 9, 8: 10, 3: 12, 15: 1, 10: 14, 11: 15, 6: 7, 7: 8}
 
 
@@ -184,7 +184,7 @@ def lighthouse(base, N, top):
                     o = 0 if (dx / (R + 2)) ** 2 + (yy / (0.22 * N)) ** 2 > 0.75 else 11
                     out[y][x] = o
                 if abs(dx) < 0.62 * R and 0.12 * N < y < 0.62 * N:          # lantern
-                    out[y][x] = 0 if abs(dx) > 0.62 * R - 1 or y < 0.12 * N + 1 else (13 if (x + y) % 5 else 1)
+                    out[y][x] = 0 if abs(dx) > 0.62 * R - 1 or y < 0.12 * N + 1 else (3 if (x + y) % 5 else 1)
                 if abs(dx) < 0.2 * R and y <= 0.12 * N + 1: out[y][x] = 12    # the cap
                 if 0.66 * N < y and abs(dx) < R:                              # the tower below the gallery
                     out[y][x] = 0 if abs(dx) > R - 1 else (1 if dx < 0 else 9)
@@ -241,40 +241,6 @@ def quay(base, key, N):
     return out
 
 
-def tree(out, N, cx, cy, r, seed):
-    """a round broad-leaved crown (lime, chestnut): leaf clumps, lit from the upper left, dark outline, a trunk and a
-    shadow on the grass to the lower right"""
-    for y in range(N):                                                   # shadow
-        for x in range(N):
-            if ((x - cx - 0.35 * r) / r) ** 2 + ((y - cy - 0.55 * r) / (0.8 * r)) ** 2 < 1 and out[y][x] in (7, 8):
-                out[y][x] = 8 if out[y][x] == 7 else 0
-    tw = max(1, int(r) // 4)
-    for y in range(int(cy + 0.5 * r), min(N, int(cy + 1.25 * r) + 1)):  # trunk
-        for x in range(int(cx) - tw, int(cx) + tw + 1):
-            if 0 <= x < N: out[y][x] = 0 if x in (int(cx) - tw, int(cx) + tw) else 5
-    def inside(x, y):
-        a = math.atan2(y - cy, x - cx)
-        rr = r * (0.9 + 0.12 * math.sin(5 * a + seed) + 0.06 * math.sin(9 * a + 2 * seed))
-        return (x - cx) ** 2 + (y - cy) ** 2 < rr * rr
-    for y in range(N):
-        for x in range(N):
-            if not inside(x + 0.5, y + 0.5): continue
-            edge = not all(inside(x + 0.5 + dx, y + 0.5 + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if edge: out[y][x] = 0; continue
-            lx, ly = (x - cx) / r, (y - cy) / r
-            l = -0.7 * lx - 0.7 * ly + 0.55 * (vn(x, y, N, 4, 70 + seed) - 0.5)
-            o = 13 if l > 0.62 else 7 if l > -0.05 else 8
-            if o == 8 and l < -0.55 and h(x, y, seed) > 0.5: o = 0
-            out[y][x] = o
-
-
-def trees(base, m, N):
-    out = [r[:] for r in base]
-    if N > 16: tree(out, N, 11.5, 9.5, 10.2, 1)
-    else: tree(out, N, 7.5, 6.3, 6.8, 1)
-    return out
-
-
 _ship = {}
 
 
@@ -293,8 +259,7 @@ def paint(m, t, px, N):
     if m == BOAT: return boat(shore(px, N), N)
     if m in QUAYK.values():
         return quay([[sea(x, y, N, c) for x, c in enumerate(row)] for y, row in enumerate(px)], next(k for k, v in QUAYK.items() if v == m), N)
-    if t == 1:                                                     # trees: new drawings, round crowns lit from the left
-        return trees([[GRASS.get(c, 7) for c in row] for row in px], m, N)
+    # trees (t1): the original firs, in the original's own greens and shades (GRASS below)
     if m in (PIER_V, PIER_H): return pier(shore(px, N), N, m == PIER_V)
     if m in (LAMP, TOWER):
         return lighthouse([[cobble(x, y, N) for x in range(N)] for y in range(N)], N, m == LAMP)

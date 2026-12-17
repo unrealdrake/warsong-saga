@@ -185,8 +185,8 @@ def render(rom, tileset, grid, path, units=(), theme=None):
         art = terrain_art.themed(rom, {**terrain_art.THEMES, **terrain_art.DRAFTS}[theme][0], tileset)
         g = art[(0, 16)] + art[(1, 16)]
     pal = gfx.palette(0x23DF4)
-    import mappal, snow_art, desert_art, ember_art
-    for art in (snow_art, desert_art, ember_art): mappal.PALETTES.setdefault(art.TID, art.PAL)
+    import mappal, snow_art, desert_art, ember_art, harbour_art
+    for art in (snow_art, desert_art, ember_art, harbour_art): mappal.PALETTES.setdefault(art.TID, art.PAL)
     if theme in mappal.PALETTES: pal = [tuple(c) for c in mappal.PALETTES[theme]]   # tilesets with their own palette
     tiles = {}
     H, W = len(grid), len(grid[0])
@@ -236,6 +236,8 @@ def quilt(sketch, seed=0, P=5, S=3, topk=4):
             for x in range(mi.W - P + 1):
                 pats.append(g[y:y + P, x:x + P])
     pats = np.array(pats)
+    if getattr(R, 'ban', None):                  # tiles a design keeps for itself (S31: ships, lighthouse)
+        pats = pats[~np.isin(pats, list(R.ban)).any(axis=(1, 2))]
     pterr = terr[pats]
     out = -np.ones((H, W), int)
     for (X, Y), t in sketch.fixed.items(): out[Y, X] = t

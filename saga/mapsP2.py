@@ -129,18 +129,9 @@ def design(n, R):
         m.fill('grass', 8, 16, 15, 22)                                    # the cloister garden
         m.fill('floor', 20, 15, 21, 18)                                   # east gate
         m.path('road', [(31, 17), (22, 17)], 2, wobble=0)
-    elif n == 31:   # The Masked Herald: Sulras' harbour quarter at dusk
-        m.fill('grass')
-        m.path('road', [(0, 25), (63, 25)], 2, wobble=0); m.path('road', [(0, 9), (63, 9)], 2, wobble=0)
-        m.path('road', [(27, 0), (27, 31)], 2, wobble=0); m.path('road', [(45, 0), (45, 31)], 2, wobble=0)
-        m.path('water', [(0, 13), (6, 18), (9, 23)], 3, seed=313)               # the old harbour inlet
-        m.path('water', [(63, 12), (59, 16), (63, 19)], 3, seed=314)
-        m.fill('road', 49, 20, 60, 29)                                     # the square where the Herald waits
-        for (x0, y0, d) in ((3, 2, 's'), (10, 2, 's'), (16, 2, 's'), (31, 2, 's'), (37, 2, 's'), (50, 2, 's'),
-                            (56, 2, 's'), (12, 11, 'n'), (18, 11, 'n'), (33, 11, 'n'), (50, 11, 'n'), (18, 19, 's'),
-                            (12, 19, 's'), (31, 19, 's'), (37, 19, 's'), (33, 27, 'n'), (40, 27, 'n')):
-            house(m, x0, y0, x0 + 4, y0 + 4, d)
-        m.blob('trees', 3, 28, 2, seed=311); m.blob('trees', 61, 28, 2, seed=312)
+    elif n == 31:   # The Masked Herald: the harbour of Sulras - see saga/sulras.py (passport there)
+        import sulras
+        return sulras.design(R)
     elif n == 32:   # Into the City of Stone: petrified streets from the north gate to the south square
         m.fill('grass')
         m.path('road', [(16, 0), (16, 63)], 3, wobble=0); m.path('road', [(0, 20), (31, 20)], 2, wobble=0)
@@ -234,4 +225,5 @@ def build(rom, n, seed=0):
     tidy(R, sk, grid)
     bridges(R, sk, grid)
     if not os.environ.get('SAGA_NOREPAIR'): repair(rom, ts, grid, fixed=frozenset(sk.fixed)); bridges(R, sk, grid)
+    if getattr(sk, 'post', None): sk.post(grid)  # a design's own last word on the tiles
     return ts, grid, seams(R, grid)

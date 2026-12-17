@@ -270,11 +270,11 @@ def apply(b):
     def build_full(spec, idx, part1):
         n = spec['n']
         if spec.get('newmap') or n >= 21:            # Part II: brand-new maps (mapsP2), no original map pieces
-            import skymaps, snow_art, desert_art, ember_art
+            import skymaps, snow_art, desert_art, ember_art, harbour_art
             ts, grid, _ = (skymaps if n in skymaps.BUILD else mapsP1 if n <= 20 else mapsP2).build(r, n)
             mi = GridInfo(r, ts, grid)
             t['map'][idx] = r.add(encode_map(mi.W, mi.H, mi.g)).to_bytes(4, 'big')
-            t['tileset'][idx] = struct.pack('>H', skymaps.THEME[n] if n in skymaps.THEME else snow_art.THEME[n] if n in snow_art.THEME else desert_art.THEME[n] if n in desert_art.THEME else ember_art.THEME[n] if n in ember_art.THEME else mapsP2.THEME.get(n, ts) if n > 20 else ts)
+            t['tileset'][idx] = struct.pack('>H', skymaps.THEME[n] if n in skymaps.THEME else snow_art.THEME[n] if n in snow_art.THEME else desert_art.THEME[n] if n in desert_art.THEME else ember_art.THEME[n] if n in ember_art.THEME else harbour_art.THEME[n] if n in harbour_art.THEME else mapsP2.THEME.get(n, ts) if n > 20 else ts)
             t['ai16'][idx] = no_ai16
             t['waypts'][idx] = no_waypts
         else:

@@ -197,6 +197,8 @@ def apply(b):
     content.apply(b)
     import terrain_art
     terrain_art.apply(b)                        # Part II: new kinds of ground (tilesets 10..13)
+    import mappal
+    mappal.apply(b)                             # own map palette for each tileset (default: the original one)
     import gear
     gear.apply(b)
     import mechanics

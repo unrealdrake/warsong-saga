@@ -191,6 +191,8 @@ def design(n, R):
         m.fill('floor', 24, 16, 25, 18)                                          # the breach the dragon came through
         m.blob('rubble', 28, 17, 2, seed=386)
     elif n == 39:   # The Dead Wood: a clearing in a dead forest, black pools, paths out in every direction
+        import deadwood, deadwood_art
+        if 39 in deadwood_art.THEME: return deadwood.design(R)    # the dead wood world: a draft until approved
         m.fill('trees')
         m.blob('grass', 21, 16, 6, seed=391)
         m.blob('water', 8, 12, 2, seed=392); m.blob('shallow', 26, 26, 2, seed=393); m.blob('water', 14, 28, 2, seed=394)

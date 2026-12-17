@@ -72,12 +72,24 @@ def eye34(p, ex, ey, w, h, s_far=False):
              [0.45, 0.45, 0.3], SKIN, 0.1, edge=0)
 
 
+def dome(p, cx, cy, rx, ry, mat, mask=None, light=(-0.55, -0.6, 0.6), amb=0.0):
+    """an ellipsoid plate lit from the upper left; returns its mask"""
+    u = (p.X - cx) / rx; v = (p.Y - cy) / ry
+    m = u * u + v * v <= 1
+    if mask is not None: m &= mask
+    z = np.sqrt(np.clip(1 - u * u - v * v, 0, 1))
+    L = np.array(light); L = L / np.linalg.norm(L)
+    lam = u * L[0] + v * L[1] + z * L[2] + amb
+    p.put(m, mat, lam)
+    return m
+
+
 def vesna():
     pal = [(0, 0, 0), (1, 0, 0),
            (4, 2, 1), (6, 4, 3), (7, 5, 4), (7, 7, 6),          # 2-5 skin: deep, shade, base, light
            (3, 2, 0), (5, 3, 0), (7, 5, 1), (7, 7, 4),          # 6-9 hair: dark, base, light, shine
            (0, 1, 3), (1, 3, 6), (3, 5, 7),                     # 10-12 blue: dark, mid, light (bg, iris, armour)
-           (7, 7, 7), (4, 4, 5), (5, 1, 2)]                     # 13 white, 14 grey, 15 lip
+           (7, 7, 7), (4, 4, 5), (6, 2, 3)]                     # 13 white, 14 grey, 15 lip
     p = Pic()
     rnd = random.Random(5)
     p.val[:] = ((p.X + p.Y) % 9 < 1.6) * 1.0
@@ -88,16 +100,32 @@ def vesna():
         s = -1 if t < .5 else 1
         f = abs(t - .5) * 2
         x0 = 25 + s * (2 + 10 * f)
-        pts = [(x0, -6), (25 + s * (10 + 12 * f), 6), (25 + s * (15 + 9 * f), 20), (25 + s * (16 + 9 * f + rnd.uniform(-1, 1)), 34),
-               (25 + s * (15 + 11 * f + rnd.uniform(-2, 1)), 50)]
+        ph = rnd.uniform(0, 6.28)
+        pts = [(x0, -6), (25 + s * (10 + 12 * f), 6), (25 + s * (15 + 9 * f) + 1.5 * math.sin(ph), 20),
+               (25 + s * (16 + 9 * f) + 2 * math.sin(ph + 2), 34), (25 + s * (15 + 11 * f) + 2.5 * math.sin(ph + 4), 50)]
         p.strand(pts, [5, 6.5, 6, 5, 4], HAIR, 0.5 + rnd.uniform(-.1, .1) - 0.1 * (s > 0), edge=0.45)
 
-    # ---- neck and armour (mostly out of frame)
-    shape(p, [(17, 38), (31, 38), (33, 48), (15, 48)], SKIN, 0.3, closed=False)
-    for s, sx in ((-1, 6), (1, 44)):
-        m = p.ellipse_mask(sx, 52, 13, 9)
-        p.put(m, ARM, np.clip(0.55 - 0.03 * s * (p.X - sx) - 0.05 * (p.Y - 46), 0, 1))
-        p.put(m & ~p.ellipse_mask(sx, 52.6, 11.6, 7.8), MET, 0.7 - 0.2 * (s > 0))
+    # hair falling behind the neck (in shadow)
+    for s in (-1, 1):
+        for j in range(4):
+            x0 = 24 + s * (6 + j * 2.2)
+            p.strand([(x0, 18), (x0 + s * 0.8, 30), (x0 + s * (1.5 + j * .4), 40), (x0 + s * (2 + j * .5), 49)],
+                     [4, 4.5, 4.5, 4], HAIR, 0.3 + 0.04 * j - 0.06 * (s > 0), edge=0.45)
+    # ---- neck, collar and armour
+    shape(p, [(17, 36), (31, 36), (33, 48), (15, 48)], SKIN, 0.32, closed=False)
+    for s, sx in ((-1, 5.5), (1, 44.5)):
+        # pauldron: two overlapping domed plates, silver rim, a rivet
+        dome(p, sx - s * 1.5, 51, 12.5, 9.5, ARM, amb=-0.05 * (s > 0))
+        rim = p.ellipse_mask(sx - s * 1.5, 51, 12.5, 9.5) & ~p.ellipse_mask(sx - s * 1.5, 51.5, 11.3, 8.3)
+        p.put(rim, MET, np.clip(0.75 - 0.035 * (p.X - 4) - 0.25 * (s > 0) - 0.06 * (p.Y - 43), 0, 1))
+        dome(p, sx + s * 1.5, 46.5, 7.5, 4.5, ARM, amb=0.05 - 0.08 * (s > 0))
+        rim2 = p.ellipse_mask(sx + s * 1.5, 46.5, 7.5, 4.5) & ~p.ellipse_mask(sx + s * 1.5, 47.0, 6.4, 3.4)
+        p.put(rim2, MET, np.clip(0.85 - 0.3 * (s > 0) - 0.1 * (p.Y - 43), 0, 1))
+        p.put(p.ellipse_mask(sx + s * 1.5, 44.6, 0.7, 0.6), MET, 1.0)
+    # gorget: silver band round the neck, shaded on the far side
+    gm = p.poly_mask(smooth([(16, 43.5), (24, 46), (32, 43.5), (33.5, 48), (24, 49.5), (14.5, 48)], closed=False))
+    p.put(gm, MET, np.clip(0.95 - 0.04 * (p.X - 16), 0.2, 1))
+    p.put(gm & (np.abs(p.Y - (45.8 + 0.02 * (p.X - 24) ** 2)) < 0.5), INK, 0)
 
     # ---- face, 3/4 turned to the right. Near (lit) side is the left.
     face = [(11, 14), (24, 11), (38, 15), (38.2, 27), (36.4, 35), (32.5, 41.5), (27, 46.4), (23.5, 46.2), (17, 41.5),
@@ -112,7 +140,14 @@ def vesna():
     shape(p, [(28.6, 27.5), (30.6, 33), (31.4, 36.2), (29.4, 36.6), (29.6, 33.5)], SKIN, 0.3, under=(SKIN,))
     shape(p, [(27.2, 26.5), (28, 27), (29.2, 33), (28.2, 33)], SKIN, 0.92, under=(SKIN,), closed=False)
     shape(p, [(26, 36.4), (29.5, 36), (31.2, 36.5), (29.5, 37.6), (26.6, 37.4)], SKIN, 0.32, under=(SKIN,))
-    p.put(p.ellipse_mask(28.4, 36.6, 0.7, 0.45) & fm, SKIN, 0.05)
+    shape(p, [(29.4, 30), (31, 34.2), (31.6, 36.2), (30.6, 36.4), (30, 33.8)], SKIN, 0.06, under=(SKIN,))
+    p.put(p.ellipse_mask(28.4, 36.7, 0.8, 0.5) & fm, INK, 0)
+    p.put(p.ellipse_mask(28.3, 35.0, 0.7, 0.55) & fm, SKIN, 0.95)
+    # shadow cast by the bangs on the forehead, under-cheekbone shade on the near side, jaw shade on the neck
+    shape(p, [(11, 17), (38, 17), (38, 24.5), (33, 23.5), (30, 25.5), (27, 23.5), (23, 26), (20, 24.5), (16, 26), (12, 25)],
+          SKIN, 0.3, under=(SKIN,), closed=False)
+    shape(p, [(11.5, 33), (14, 36.5), (19, 39.5), (23.5, 41), (19.5, 41.6), (14.5, 39), (11.8, 36)], SKIN, 0.32, under=(SKIN,))
+    shape(p, [(15, 40), (24, 47.5), (33, 40), (33, 44), (15, 44)], SKIN, 0.06, under=(SKIN,), closed=False)
     # eye sockets: shade above each eye under the brow
     shape(p, [(15, 23.6), (23.5, 23.5), (24.5, 25.5), (15, 26)], SKIN, 0.32, under=(SKIN,))
     shape(p, [(29.5, 23.6), (36, 23.4), (36.5, 26), (30, 26)], SKIN, 0.32, under=(SKIN,))
@@ -120,9 +155,12 @@ def vesna():
     shape(p, [(14, 31.5), (18.5, 32), (20, 34), (17.5, 36), (14.5, 34.5)], SKIN, 0.92, under=(SKIN,))
     shape(p, [(22.5, 43.5), (25.5, 43.3), (25, 45.2), (23, 45)], SKIN, 0.85, under=(SKIN,))
     # mouth: small, a touch of smile; lower lip with shadow under it
-    p.strand([(24.2, 40.6), (27, 40.8), (30, 40.2), (31, 39.6)], [0.7, 0.9, 0.8, 0.4], LIP, 0.1, edge=0)
-    shape(p, [(25, 41.4), (29.5, 41.2), (28.8, 42.3), (25.6, 42.4)], LIP, 0.7)
-    shape(p, [(25, 43), (29.5, 42.8), (28.8, 43.8), (25.6, 43.9)], SKIN, 0.3, under=(SKIN,))
+    shape(p, [(24.6, 40.0), (27, 39.4), (29.8, 39.6), (28, 40.4), (25.5, 40.6)], LIP, 0.45)        # upper lip
+    p.strand([(23.6, 40.2), (25.5, 40.7), (28, 40.6), (30, 40.0), (31.2, 39.4)], [0.5, 0.9, 0.9, 0.8, 0.4], LIP, 0.05, edge=0)
+    shape(p, [(25.2, 41.3), (29.3, 41.1), (28.6, 42.4), (25.8, 42.5)], LIP, 0.75)                   # lower lip
+    p.put(p.ellipse_mask(26.6, 41.6, 0.7, 0.35), LIP, 1.0)
+    shape(p, [(25, 43.1), (29.5, 42.9), (28.8, 43.9), (25.6, 44.0)], SKIN, 0.3, under=(SKIN,))
+    p.put(p.ellipse_mask(23.4, 39.6, 0.5, 0.5) & fm, SKIN, 0.3)                                     # smile dimple
     # eyes, brows
     eye34(p, 19.0, 28.4, 8.4, 3.6)
     eye34(p, 32.4, 28.4, 6.4, 3.3, s_far=True)
@@ -130,25 +168,39 @@ def vesna():
     p.strand([(29.5, 24.0), (32.5, 23.2), (35.5, 23.6), (37, 24.4)], [0.6, 1.0, 0.9, 0.5], HAIR, 0.05, edge=0)
 
     # ---- bangs: chunky pointed locks from a parting on the left, sweeping to the right
-    locks = [  # root, mid, tip, width
-        ((19, -4), (14, 10), (10.5, 27), 6.5), ((21, -4), (17.5, 10), (15.5, 23.5), 6.5), ((23, -4), (21.5, 11), (21.5, 24.5), 6.5),
-        ((25, -4), (26, 11), (26.8, 22.5), 6.0), ((27, -4), (31, 10), (32.5, 23.5), 6.5), ((29, -4), (35.5, 10), (38.5, 26), 6.5),
-        ((31, -4), (39.5, 9), (42.5, 30), 6.0)]
+    tipsB = [(10.5, 27, 6.5), (15.5, 23.5, 6.5), (21.5, 24.5, 6.5), (26.8, 22.5, 6.0), (32.5, 23.5, 6.5), (38.5, 26, 6.5),
+             (42.5, 30, 6.0), (46, 33, 6.0)]
+    locks = []
+    for k, (tx, ty, w) in enumerate(tipsB):           # side parting on the left: everything sweeps right
+        r = (14 + k * 1.2, -5)
+        m_ = (r[0] + (tx - r[0]) * 0.55 + 2.5 + 0.4 * k, 7 + 0.4 * k)
+        locks.append((r, m_, (tx, ty), w))
     for k, (r, m_, tp, w) in enumerate(locks):
-        mid2 = (m_[0] * .45 + tp[0] * .55 + (1.2 if k > 3 else -1.2) * 0.5, m_[1] * .4 + tp[1] * .6)
-        bend = 1.6 if k > 3 else -1.6
+        mid2 = (m_[0] * .45 + tp[0] * .55, m_[1] * .4 + tp[1] * .6)
+        bend = 0.8 if k > 2 else -0.8
         mid2 = (mid2[0] + bend, mid2[1])
-        p.strand([r, m_, mid2, tp], [w, w, w * 0.75, 0.5], HAIR, 0.5 + rnd.uniform(-.08, .08) - 0.05 * (k > 3), edge=0.5)
+        hook = (tp[0] + (1.8 if k > 3 else -1.8), tp[1] + 1.2)
+        p.strand([r, m_, mid2, tp, hook], [w, w, w * 0.8, 2.0, 0.4], HAIR, 0.5 + rnd.uniform(-.08, .08) - 0.05 * (k > 3), edge=0.5)
         # a thin light streak down the lit side of the lock
         q = [(r[0] - 1.2, r[1]), (m_[0] - 1.4, m_[1]), (mid2[0] - 1.1, mid2[1]), (tp[0] - 0.4, tp[1] - 3)]
         p.strand(q, [1.0, 1.1, 0.8, 0.3], HAIR, 0.72 - 0.12 * (k > 3), edge=0, under=(HAIR,))
+    # thin strands crossing the locks (dark cuts and stray light hairs)
+    for j in range(9):
+        x0 = rnd.uniform(12, 38); y0 = rnd.uniform(-2, 6)
+        dx = (x0 - 24) * 0.45 + rnd.uniform(-3, 3)
+        q = [(x0, y0), (x0 + dx * 0.4 + rnd.uniform(-2, 2), y0 + 7), (x0 + dx, y0 + 14 + rnd.uniform(0, 5))]
+        dark = j % 3 == 0
+        p.strand(q, [1.0, 1.2, 0.3], HAIR, 0.12 if dark else 0.7, edge=0, under=(HAIR,))
     # side locks over the near cheek and the far cheek
     p.strand([(12, 6), (8.5, 18), (9.5, 30), (11.5, 40), (10, 48)], [5, 6, 5, 4, 2], HAIR, 0.5, edge=0.5)
     p.strand([(37, 6), (40.5, 18), (39.8, 30), (38, 40), (40, 49)], [5, 6, 5, 4, 3], HAIR, 0.38, edge=0.5)
     # shine: a broken arc of light across the bangs, strongest at the upper left
-    ring = 11.5 + ((p.X - 22) / 14.0) ** 2 * 4.0
-    band = (np.abs(p.Y - ring) < 1.3) & (p.mat == HAIR)
-    p.val += band * 0.32 * np.clip(1.1 - (p.X - 10) / 30.0, 0.2, 1)
+    ring = 11.0 + ((p.X - 22) / 14.0) ** 2 * 4.0 + 1.2 * np.sin(p.X * 1.3)          # broken, zig-zag shine
+    band = (np.abs(p.Y - ring) < 1.0 + 0.6 * np.cos(p.X * 2.1)) & (p.mat == HAIR) & (p.val > 0.35)
+    p.val += band * 0.35 * np.clip(1.15 - (p.X - 10) / 28.0, 0.15, 1)
+    ring2 = 4.0 + ((p.X - 20) / 10.0) ** 2 * 2.5
+    band2 = (np.abs(p.Y - ring2) < 0.8) & (p.mat == HAIR) & (p.val > 0.35) & (p.X < 30)
+    p.val += band2 * 0.25
 
     mat, val = p.reduce()
     ramps = {
@@ -158,9 +210,9 @@ def vesna():
         WHITE: [(0, 14), (0.75, 13)],
         IRIS: [(-9, 1), (0.3, 10), (0.62, 11)],
         INK: [(-9, 1)],
-        LIP: [(0, 15), (0.5, 3)],
-        ARM: [(-9, 10), (0.35, 11), (0.6, 12)],
-        MET: [(-9, 14), (0.6, 13)],
+        LIP: [(-9, 2), (0.3, 15), (0.62, 3), (0.9, 4)],
+        ARM: [(-9, 10), (0.3, 11), (0.62, 12), (0.92, 13)],
+        MET: [(-9, 10), (0.3, 14), (0.7, 13)],
     }
     g = quantize(mat, val, ramps, dither={HAIR: 0.08})
     ink(g, mat, (HAIR,), (SKIN, WHITE, IRIS, LIP, MET, BG, ARM), 1)

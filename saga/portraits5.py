@@ -96,11 +96,10 @@ NOSE = ['..53..',        # y27  bridge light, far-side shade
         '.35543',        # tip catches the light
         '.2..2.',        # nostrils
         '..333.']        # shadow under the nose
-MOUTH = ['3.........3.',  # y38 smile corners
-         '.2.......2..',
-         '..2eewee2...',  # teeth line: grey - white - grey, dark corners
-         '...3fff3....',  # lower lip
-         '....333.....']
+MOUTH = ['3......3',      # y39 corners turned up a little
+         '.322223.',      # closed mouth line
+         '..3ff3..',      # soft lower lip
+         '...33...']      # shadow under the lip
 
 
 def stamp(g, mat, rows, x0, y0):
@@ -112,7 +111,7 @@ def stamp(g, mat, rows, x0, y0):
 
 def vesna():
     pal = [(0, 0, 0), (1, 0, 0),
-           (4, 2, 1), (6, 4, 3), (7, 5, 4), (7, 7, 6),          # 2-5 skin: deep, shade, base, light
+           (4, 2, 1), (6, 4, 3), (7, 5, 4), (7, 6, 5),          # 2-5 skin: deep, shade, base, light
            (3, 2, 0), (5, 3, 0), (7, 5, 1), (7, 7, 4),          # 6-9 hair: dark, base, light, shine
            (0, 1, 3), (1, 3, 6), (3, 5, 7),                     # 10-12 blue: dark, mid, light (bg, iris, armour)
            (7, 7, 7), (5, 5, 5), (6, 3, 3)]                     # 13 white, 14 grey, 15 lip
@@ -237,7 +236,7 @@ def vesna():
     }
     g = quantize(mat, val, ramps, dither={HAIR: 0.03})
     stamp(g, mat, NOSE, 25, 27)
-    stamp(g, mat, MOUTH, 22, 38)
+    stamp(g, mat, MOUTH, 23, 39)
     ink(g, mat, (HAIR,), (SKIN, WHITE, IRIS, LIP, MET, BG, ARM), 1)
     ink(g, mat, (SKIN,), (BG,), 2)
     ink(g, mat, (ARM, MET), (BG, SKIN), 1)

@@ -149,6 +149,19 @@ BOSS_REGEN = [(33, 1),      # Baldarov, Death Knight of the Pale King
               (40, 23),     # the Pale King on his throne
               (40, 67)]     # Chaos
 BOSS_HEAL = 2
+EHPV = 0xFF7FE0          # scratch RAM (free, $FF6400-$FF7FFF): a commander's HP scaled to 0..10 of his maximum
+EHP_PTR = 0xFF7FE4       # the record EHP is reading
+
+
+def sethp_list():
+    """(scenario, character, HP) of every 'sethp' event: the bosses that have more than 10 HP"""
+    import story2
+    out = {}
+    for s in story2.SCEN:
+        for _, acts in s.get('events', []):
+            for a in acts:
+                if a[0] == 'sethp': out[(s['n'], a[1])] = max(out.get((s['n'], a[1]), 10), a[2])
+    return [(n, c, hp) for (n, c), hp in sorted(out.items())]
 
 
 def boss_max_hp(n, c):
@@ -432,8 +445,95 @@ bs_end: movem.l (sp)+,d0-d5/a0-a3
     # 2026-12-17: bosses can have more than 10 HP ('sethp'). The engine took "HP == 10" for "full": its healing spells
     # ($1C5A2, $1C5F8, $1C68C) then cut a 15-HP boss in their area down to 10, and the AI ($1A15E) made such a boss
     # rest every turn. HP >= 10 now counts as full (beq -> bcc).
-    for site in (0x1A164, 0x1C5A8, 0x1C5FE, 0x1C692):
-        r.patch(site, b'\x64', b'\x67', 'HP above 10 counts as full (no cut by healing, no endless rest)')
+    # 2026-12-17 (user: "10 HP of Chaos is not full: the AI rules for 10-HP units should work the same for bosses
+    # with more HP"): every AI rule reads a commander's HP through EHP: HP scaled to 0..10 of his own maximum
+    # (boss_max_hp: 'sethp' of the scenario, else 10), so 10 means full, 5 half, 3 badly hurt for a 30-HP boss too.
+    # Healing (rest, healing spells) fills up to that maximum instead of 10.
+    hp_tab = r.add(b''.join((n - 1).to_bytes(2, 'big') + c.to_bytes(2, 'big') + hp.to_bytes(2, 'big')
+                            for n, c, hp in sethp_list()) + b'\xff\xff')
+    a4 = r.alloc(0x180)
+    ehp_entries = ''.join(f"EHP{k}:  move.l  a{k},{EHP_PTR:#x}.l\n        bra.w   EHPC\n".replace('0x', '$') for k in range(5))
+    code4, L4 = assemble(f'''
+{ehp_entries}
+; HP of the record at (EHP_PTR) scaled to 0..10 of its maximum -> EHPV, flags = cmp(EHPV, 10)
+EHPC:   movem.l d0-d1/a0,-(sp)
+        movea.l ${EHP_PTR:x}.l,a0
+        bsr.w   MAXHP
+        moveq   #0,d0
+        move.b  3(a0),d0
+        cmpi.w  #10,d1
+        beq.w   eh_w
+        mulu.w  #10,d0
+        divu.w  d1,d0
+        andi.l  #$ffff,d0
+        cmpi.w  #10,d0
+        bls.w   eh_w
+        moveq   #10,d0
+eh_w:   move.w  d0,${EHPV:x}.l
+        movem.l (sp)+,d0-d1/a0
+        cmpi.w  #10,${EHPV:x}.l
+        rts
+; record a0 -> d1 = its maximum HP (10 unless it is the commander of its group with a 'sethp' in this scenario)
+MAXHP:  movem.l d0/d2/a1,-(sp)
+        moveq   #10,d1
+        moveq   #0,d0
+        move.b  9(a0),d0
+        cmpi.w  #16,d0
+        bcc.w   mx_x
+        lsl.w   #6,d0
+        lea     $ff517c.l,a1
+        move.l  (a1,d0.w),d0
+        andi.l  #$ffffff,d0
+        move.l  a0,d2
+        andi.l  #$ffffff,d2
+        cmp.l   d0,d2
+        bne.w   mx_x
+        lea     ${hp_tab:x}.l,a1
+mx_l:   move.w  (a1)+,d0
+        bmi.w   mx_x
+        move.w  (a1)+,d2
+        cmp.w   $ffffaeac.l,d0
+        bne.w   mx_n
+        cmp.b   1(a0),d2
+        bne.w   mx_n
+        move.w  (a1),d1
+        bra.w   mx_x
+mx_n:   addq.l  #2,a1
+        bra.w   mx_l
+mx_x:   movem.l (sp)+,d0/d2/a1
+        rts
+; engine healing (rest / healing spells), record a2, amount d1: NE = already full; else HP = min(HP + d1, max)
+HCAP:   movem.l d1/a0,-(sp)
+        move.w  d1,d5
+        movea.l a2,a0
+        bsr.w   MAXHP
+        moveq   #0,d0
+        move.b  3(a2),d0
+        cmp.w   d1,d0
+        bcc.w   hc_full
+        add.w   d5,d0
+        cmp.w   d1,d0
+        bls.w   hc_w
+        move.w  d1,d0
+hc_w:   move.b  d0,3(a2)
+        movem.l (sp)+,d1/a0
+        moveq   #0,d5
+        rts
+hc_full:movem.l (sp)+,d1/a0
+        moveq   #1,d5
+        rts''', a4)
+    assert len(code4) <= 0x180, len(code4)
+    r.put(a4, code4)
+    b.EHP = {k: L4[f'EHP{k}'] for k in range(5)}
+    b.EHPV = EHPV
+    r.patch(0x1A15E, bytes.fromhex('4eb9') + L4['EHP3'].to_bytes(4, 'big'), bytes.fromhex('0c2b000a0003'),
+            'AI rest decision: HP scaled to the commander\'s own maximum')
+    r.patch(0x1A164, b'\x64', b'\x67', 'AI rest decision: full = scaled HP 10')
+    # the healing blocks: 'cmpi.b #10,3(a2) / beq full / ... / add.b d1,3(a2)' -> jsr HCAP / bne full
+    # (d0 is free there: every block restores d0-d7 on exit; HCAP leaves d6/d7)
+    for blk, end, full in ((0x1C5A2, 0x1C5C4, 0x1C5CE), (0x1C5F8, 0x1C61A, 0x1C61E), (0x1C68C, 0x1C6AE, 0x1C6B2)):
+        c = bytes.fromhex('4eb9') + L4['HCAP'].to_bytes(4, 'big') + bytes.fromhex('6600') + (full - (blk + 8)).to_bytes(2, 'big', signed=True)
+        r.patch(blk, c + bytes.fromhex('4e71') * ((end - blk - len(c)) // 2), r.orig[blk:end], 'healing up to the own maximum HP')
     # bug fix: reinforcement placement ($145A4) walks a 24-step offset table without an end check and runs away
     # (endless loop) when every tile around the entry point is taken; walk a 7x7 spiral instead and fall back
     # to the entry tile itself

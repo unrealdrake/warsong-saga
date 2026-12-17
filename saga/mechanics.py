@@ -2697,8 +2697,8 @@ R100:   jsr     $6722.l
 HEAL:   movem.l d1-d7/a0-a2,-(sp)
         cmpi.b  #1,5(a3)               ; hold position: never leave the post to heal
         beq.w   hl_no
-        moveq   #0,d7
-        move.b  3(a3),d7
+        jsr     ${b.EHP[3]:x}.l              ; 2026-12-17: HP scaled to 0..10 of the commander's own maximum (bosses)
+        move.w  ${b.EHPV:x}.l,d7
         cmpi.w  #10,d7
         bcc.w   hl_no
         tst.w   2(a1)                   ; 2026-12-09: a healer with the MP casts his healing spell (on the most hurt

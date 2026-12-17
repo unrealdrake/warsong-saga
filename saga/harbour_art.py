@@ -28,11 +28,12 @@ SEA, DEEP, SWELL, FOAM = 14, 15, 2, 1
 
 SHIP = {10: (0, 0), 11: (1, 0), 21: (2, 0), 12: (3, 0), 15: (0, 1), 16: (1, 1), 22: (2, 1), 17: (3, 1)}
 BOAT, LAMP, TOWER, CRATES, BARRELS, PIER_V, PIER_H, QUAY = 20, 27, 32, 42, 49, 23, 24, 45
-PXSRC = {**{s: 6 for s in SHIP}, BOAT: 6, LAMP: 45, TOWER: 45, CRATES: 45, BARRELS: 45, PIER_V: 6, PIER_H: 6}
+QUAYK = {1: 0, 2: 1, 4: 2, 8: 3, 3: 5, 6: 7, 12: 8, 9: 9}   # land beside: N 1, E 2, S 4, W 8 -> water slot
+PXSRC = {18: 13, **{s: 6 for s in SHIP}, **{s: 6 for s in QUAYK.values()}, BOAT: 6, LAMP: 45, TOWER: 45, CRATES: 45, BARRELS: 45, PIER_V: 6, PIER_H: 6}
 
 # original colours (tileset 2) -> new, per kind of tile
 HOUSE = {0: 0, 1: 4, 2: 5, 3: 12, 4: 6, 5: 9, 6: 7, 7: 8, 8: 10, 9: 12, 10: 14, 11: 15, 12: 11, 13: 0, 14: 0, 15: 1}
-GRASS = {6: 7, 7: 8, 1: 4, 2: 5, 4: 6, 9: 3, 13: 8, 12: 11, 5: 10, 15: 9, 3: 12, 8: 10}
+GRASS = {14: 0, 0: 0, 6: 7, 7: 8, 1: 4, 2: 5, 4: 6, 9: 3, 13: 8, 12: 11, 5: 10, 15: 9, 3: 12, 8: 10}
 PAVE = {0: 0, 1: 9, 2: 10, 4: 11, 9: 3, 12: 10, 13: 11, 14: 0, 5: 9, 8: 10, 3: 12, 15: 1, 10: 14, 11: 15, 6: 7, 7: 8}
 
 
@@ -216,6 +217,64 @@ def crates(base, N, barrels):
     return out
 
 
+def quay(base, key, N):
+    """open water with the quay on the land sides: a quay north of the water shows its stone face (we look from
+    the south), the other sides a grey kerb of dressed stones; a dark shadow line and a little foam at its foot"""
+    out = [r[:] for r in base]
+    D, K = N // 3, max(3, N // 5)
+    for y in range(N):
+        for x in range(N):
+            o = None
+            if key & 1 and y < D:                                       # the face of the north quay
+                row, s = y // max(2, D // 2), N // 4
+                xx = (x + (s // 2 if row % 2 else 0)) % s
+                o = 11 if xx == s - 1 or y % max(2, D // 2) == max(2, D // 2) - 1 else (9 if row == 0 else 10)
+                if y == 0: o = 3
+            for bit, d in ((4, N - 1 - y), (2, N - 1 - x), (8, x)):
+                if key & bit and d < K:
+                    u = x if bit == 4 else y                              # along the kerb
+                    o = 0 if d == K - 1 else 9 if d == K - 2 else 11 if u % (N // 4) == 0 else 10
+            if o is None:
+                near = (key & 1 and y == D) or (key & 4 and N - 1 - y == K) or (key & 2 and N - 1 - x == K) or (key & 8 and x == K)
+                if near: o = FOAM if h(x, y, 51) > 0.75 else DEEP
+            if o is not None: out[y][x] = o
+    return out
+
+
+def tree(out, N, cx, cy, r, seed):
+    """a round broad-leaved crown (lime, chestnut): leaf clumps, lit from the upper left, dark outline, a trunk and a
+    shadow on the grass to the lower right"""
+    for y in range(N):                                                   # shadow
+        for x in range(N):
+            if ((x - cx - 0.35 * r) / r) ** 2 + ((y - cy - 0.55 * r) / (0.8 * r)) ** 2 < 1 and out[y][x] in (7, 8):
+                out[y][x] = 8 if out[y][x] == 7 else 0
+    tw = max(1, int(r) // 4)
+    for y in range(int(cy + 0.5 * r), min(N, int(cy + 1.25 * r) + 1)):  # trunk
+        for x in range(int(cx) - tw, int(cx) + tw + 1):
+            if 0 <= x < N: out[y][x] = 0 if x in (int(cx) - tw, int(cx) + tw) else 5
+    def inside(x, y):
+        a = math.atan2(y - cy, x - cx)
+        rr = r * (0.9 + 0.12 * math.sin(5 * a + seed) + 0.06 * math.sin(9 * a + 2 * seed))
+        return (x - cx) ** 2 + (y - cy) ** 2 < rr * rr
+    for y in range(N):
+        for x in range(N):
+            if not inside(x + 0.5, y + 0.5): continue
+            edge = not all(inside(x + 0.5 + dx, y + 0.5 + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge: out[y][x] = 0; continue
+            lx, ly = (x - cx) / r, (y - cy) / r
+            l = -0.7 * lx - 0.7 * ly + 0.55 * (vn(x, y, N, 4, 70 + seed) - 0.5)
+            o = 13 if l > 0.62 else 7 if l > -0.05 else 8
+            if o == 8 and l < -0.55 and h(x, y, seed) > 0.5: o = 0
+            out[y][x] = o
+
+
+def trees(base, m, N):
+    out = [r[:] for r in base]
+    if N > 16: tree(out, N, 11.5, 9.5, 10.2, 1)
+    else: tree(out, N, 7.5, 6.3, 6.8, 1)
+    return out
+
+
 _ship = {}
 
 
@@ -232,6 +291,10 @@ def paint(m, t, px, N):
                 elif o is not None: out[y][x] = o
         return out
     if m == BOAT: return boat(shore(px, N), N)
+    if m in QUAYK.values():
+        return quay([[sea(x, y, N, c) for x, c in enumerate(row)] for y, row in enumerate(px)], next(k for k, v in QUAYK.items() if v == m), N)
+    if t == 1:                                                     # trees: new drawings, round crowns lit from the left
+        return trees([[GRASS.get(c, 7) for c in row] for row in px], m, N)
     if m in (PIER_V, PIER_H): return pier(shore(px, N), N, m == PIER_V)
     if m in (LAMP, TOWER):
         return lighthouse([[cobble(x, y, N) for x in range(N)] for y in range(N)], N, m == LAMP)
@@ -239,13 +302,13 @@ def paint(m, t, px, N):
         return crates([[cobble(x, y, N) for x in range(N)] for y in range(N)], N, m == BARRELS)
     if t in (6, 7): return shore(px, N)
     if m == 38:                                   # bones on the cobbles / in the graveyard grass
-        return [[cobble(x, y, N) if c in (1, 2, 4, 9) else HOUSE.get(c, 10) for x, c in enumerate(row)] for y, row in enumerate(px)]
+        return [[8 if c in (1, 2, 4, 9) else HOUSE.get(c, 10) for x, c in enumerate(row)] for y, row in enumerate(px)]
     if t == 3 or m == QUAY: return [[cobble(x, y, N) for x in range(N)] for y in range(N)]   # streets, quays, floors
     out = [[0] * N for _ in range(N)]
     for y in range(N):
         for x in range(N):
             c = px[y][x]
-            if t in (1, 2): o = GRASS.get(c, 7)
+            if t in (1, 2): o = GRASS.get(c, 7) if m not in (34, 39, 44) or c != 6 else 8   # fences stand in the dark grass
             elif t == 0: o = PAVE.get(c, 10)
             else: o = HOUSE.get(c, 10)
             out[y][x] = o

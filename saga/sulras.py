@@ -99,7 +99,12 @@ def design(R0):
     for (x, y) in ((50, 20), (59, 28), (59, 20)): fx(x, y, HA.BARRELS if x < 55 else HA.CRATES, 'road')
     # gardens
     m.blob('trees', 2, 23, 2, seed=312); m.blob('trees', 22, 29, 2, seed=313); m.blob('trees', 62, 15, 1, seed=314)
-    m.blob('trees', 36, 18, 1, seed=315); m.blob('trees', 15, 20, 1, seed=316)
+    m.blob('trees', 37, 19, 1, seed=315); m.blob('trees', 15, 20, 1, seed=316)
+    for i, (x, y, r) in enumerate(((16, 30, 1), (1, 18, 1), (60, 14, 1), (38, 24, 1), (25, 17, 1), (8, 23, 1))):
+        m.blob('trees', x, y, r, seed=320 + i)
+    for y in range(17, 22): fx(43, y, 18, 'trees')                # limes along the canal
+    for x in (50, 51, 58, 59): fx(x, 29, 40, 'wall')               # stalls on the square's south side
+    fx(34, 10, HA.BARRELS, 'road'); fx(32, 10, HA.CRATES, 'road')
     def post(grid):
         """last safety: a reserved slot the repair pass put somewhere -> plain grass / quay"""
         for y in range(32):
@@ -107,7 +112,25 @@ def design(R0):
                 if (x, y) in m.fixed: continue
                 if grid[y][x] in BAN: grid[y][x] = 14 if R0.terr[grid[y][x]] in (0, 3) else 13
                 if grid[y][x] in (34, 39, 44): grid[y][x] = 43             # stray fence bits the quilt brought
+                if 30 <= x <= 34 and 28 <= y <= 30: grid[y][x] = 13             # the graveyard's grass
                 if grid[y][x] == SKULL: grid[y][x] = 14                    # bones only in the graveyard
+                if grid[y][x] == 18 and m.cls[y][x] != 'trees': grid[y][x] = 13  # trees only in the gardens drawn
                 if m.cls[y][x] == 'road' and R0.terr[grid[y][x]] not in (0, 3, 6, 7, 11): grid[y][x] = 14
+        wet = lambda x, y: R0.terr[grid[y][x]] in (6, 7) and grid[y][x] not in BAN
+        dry = lambda x, y: 0 <= x < 64 and 0 <= y < 32 and not wet(x, y) and R0.terr[grid[y][x]] != 11 \
+            and grid[y][x] not in BAN | {HA.BOAT}
+        for y in range(32):                      # dry land at the water is the quay
+            for x in range(64):
+                if (x, y) not in m.fixed and dry(x, y) and R0.terr[grid[y][x]] in (1, 2) and \
+                        any(0 <= x + dx < 64 and 0 <= y + dy < 32 and wet(x + dx, y + dy)
+                            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    grid[y][x] = 14
+        for y in range(32):                      # water: open, or a quay piece on its land sides
+            for x in range(64):
+                if (x, y) in m.fixed or not wet(x, y): continue
+                k = sum(b for b, (dx, dy) in ((1, (0, -1)), (2, (1, 0)), (4, (0, 1)), (8, (-1, 0))) if dry(x + dx, y + dy))
+                if k in (5, 10) or bin(k).count('1') >= 3:          # a one-cell inlet: keep the side with more land
+                    k = next(c for c in (4, 1, 2, 8, 6, 12, 3, 9) if k & c == c)
+                grid[y][x] = HA.QUAYK[k] if k else (4 if grid[y][x] == 4 else 6)
     m.post = post
     return 2, m

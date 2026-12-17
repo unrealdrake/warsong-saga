@@ -55,7 +55,7 @@ def eye34(p, ex, ey, w, h, s_far=False):
     al = [(ex - w / 2, ey + 0.3), (ex - w * 0.2, ey - h * 0.55), (ex + w * 0.25, ey - h * 0.6), (ex + w / 2, ey - 0.1),
           (ex + w * 0.2, ey + h * 0.5), (ex - w * 0.25, ey + h * 0.5)]
     m = shape(p, al, WHITE, 0.9)
-    p.put(m & (p.Y < ey - h * 0.15), WHITE, 0.5)
+    p.put(m & (p.Y < ey + 0.25), WHITE, 0.5)
     ix = ex + (0.4 if s_far else 0.3)
     im = p.ellipse_mask(ix, ey + 0.1, w * 0.2 + 0.3, h * 0.62) & m & (p.Y < ey + h * 0.3)
     p.put(im, IRIS, np.clip(0.15 + (p.Y - ey + h * 0.6) / (h * 1.2), 0, 1))
@@ -96,10 +96,10 @@ NOSE = ['..53..',        # y27  bridge light, far-side shade
         '.35543',        # tip catches the light
         '.2..2.',        # nostrils
         '..333.']        # shadow under the nose
-MOUTH = ['3......3',      # y39 corners turned up a little
-         '.322223.',      # closed mouth line
-         '..3ff3..',      # soft lower lip
-         '...33...']      # shadow under the lip
+MOUTH = ['3.......3',     # y38 smile corners
+         '.3ewwwe3.',     # open smile: teeth light, grey at the ends, framed by shade (no black line)
+         '..3eee3..',     # lower teeth in shade
+         '...333...']     # shadow under the lip
 
 
 def stamp(g, mat, rows, x0, y0):
@@ -159,7 +159,7 @@ def vesna():
             (12.3, 35.5), (10.2, 27)]
     fm = shape(p, face, SKIN, 0.6)
     # far-side shade band (follows the far contour), deep rim
-    shape(p, [(33.5, 14), (39, 14), (39, 28), (37, 36), (33, 42), (27.5, 47), (25.5, 47), (30.5, 40.5), (33.2, 33), (34.2, 25)],
+    shape(p, [(35, 14), (39, 14), (39, 28), (37, 36), (33, 42), (27.5, 47), (26.5, 47), (31.5, 40.8), (34.6, 33), (35.6, 25)],
           SKIN, 0.32, under=(SKIN,))
     shape(p, [(36.6, 14), (39, 14), (39, 28), (37, 36), (33, 42), (27.5, 47), (26.5, 47), (32, 40.8), (35.4, 34), (36.6, 26)],
           SKIN, 0.08, under=(SKIN,))
@@ -171,16 +171,16 @@ def vesna():
     shape(p, [(15, 40), (24, 47.5), (33, 40), (33, 44), (15, 44)], SKIN, 0.06, under=(SKIN,), closed=False)
     # eye sockets: shade above each eye under the brow
     shape(p, [(15, 23.6), (23.5, 23.5), (24.5, 25.5), (15, 26)], SKIN, 0.32, under=(SKIN,))
-    shape(p, [(29.5, 23.6), (36, 23.4), (36.5, 26), (30, 26)], SKIN, 0.32, under=(SKIN,))
+    shape(p, [(27.5, 23.6), (35, 23.4), (35.5, 26), (28, 26)], SKIN, 0.32, under=(SKIN,))
     # cheek light on the near side, chin light
     shape(p, [(14, 31.5), (18.5, 32), (20, 34), (17.5, 36), (14.5, 34.5)], SKIN, 0.92, under=(SKIN,))
     shape(p, [(22.5, 43.5), (25.5, 43.3), (25, 45.2), (23, 45)], SKIN, 0.85, under=(SKIN,))
     # mouth: small, a touch of smile; lower lip with shadow under it
     # eyes, brows
-    eye34(p, 19.0, 28.4, 8.4, 3.6)
-    eye34(p, 32.4, 28.4, 6.4, 3.3, s_far=True)
-    p.strand([(13.5, 24.8), (17, 23.3), (21, 23.2), (24, 24.1)], [0.6, 1.2, 1.0, 0.6], HAIR, 0.05, edge=0)
-    p.strand([(29.5, 24.0), (32.5, 23.2), (35.5, 23.6), (37, 24.4)], [0.6, 1.0, 0.9, 0.5], HAIR, 0.05, edge=0)
+    eye34(p, 18.6, 28.4, 7.8, 3.6)
+    eye34(p, 31.4, 28.4, 7.2, 3.5, s_far=True)
+    p.strand([(13.5, 24.8), (16.5, 23.3), (20.5, 23.2), (23, 24.1)], [0.6, 1.2, 1.0, 0.6], HAIR, 0.05, edge=0)
+    p.strand([(27.5, 24.1), (31, 23.2), (34.5, 23.5), (36, 24.4)], [0.6, 1.0, 0.9, 0.5], HAIR, 0.05, edge=0)
 
     # ---- bangs: chunky pointed locks from a parting on the left, sweeping to the right
     tipsB = [(10.5, 27, 6.5), (15.5, 23.5, 6.5), (21.5, 24.5, 6.5), (26.8, 22.5, 6.0), (32.5, 23.5, 6.5), (38.5, 26, 6.5),
@@ -235,8 +235,8 @@ def vesna():
         MET: [(-9, 10), (0.3, 14), (0.7, 13)],
     }
     g = quantize(mat, val, ramps, dither={HAIR: 0.03})
-    stamp(g, mat, NOSE, 25, 27)
-    stamp(g, mat, MOUTH, 23, 39)
+    stamp(g, mat, NOSE, 23, 27)
+    stamp(g, mat, MOUTH, 21, 38)
     ink(g, mat, (HAIR,), (SKIN, WHITE, IRIS, LIP, MET, BG, ARM), 1)
     ink(g, mat, (SKIN,), (BG,), 2)
     ink(g, mat, (ARM, MET), (BG, SKIN), 1)

@@ -173,13 +173,9 @@ def design(n, R):
     elif n == 36:   # Labyrinth of Echoes: crystal caves round the abyss - see saga/echoes.py (passport there)
         import echoes
         return echoes.design(R)
-    elif n == 37:   # The Last Melody: the cathedral nave, choir in the west where Calais sings
-        m.fill('void')
-        rooms(m, [(3, 13, 29, 28), (2, 2, 11, 8), (19, 2, 29, 8), (6, 8, 8, 13), (23, 8, 25, 13)])
-        for x in range(8, 26, 5):
-            m.fill('wall', x, 16, x, 16); m.fill('wall', x, 25, x, 25)        # the nave's pillars
-        m.fill('wall', 12, 14, 12, 18); m.fill('wall', 12, 23, 12, 27)          # the choir screen
-        m.fill('floor', 29, 16, 31, 28)                                         # the west door the heroes came by
+    elif n == 37:   # The Last Melody: a marble cathedral, Calais in the sanctuary - see saga/melody.py (passport there)
+        import melody
+        return melody.design(R)
     elif n == 38:   # Father and Son: the ruined throne court of Baltia, the dragon behind the east wall
         m.fill('grass')
         m.blob('trees', 3, 3, 3, seed=381); m.blob('trees', 28, 3, 3, seed=382); m.blob('hills', 29, 28, 3, seed=383)

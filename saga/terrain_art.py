@@ -25,10 +25,10 @@ TABLE, ORIG_N = 0x23F10, 9
 # 9 gold 10 blue 11 navy 12 grey 13 charcoal 14 black 15 white
 WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
 THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7),
-          14: ('sky', 3), 15: ('skyash', 3), 16: ('snow', 3)}   # 16: snow_art.py, own palette (mappal)
+          14: ('sky', 3), 15: ('skyash', 3), 16: ('snow', 3), 17: ('desert', 1)}   # 16 snow_art.py, 17 desert_art.py: own palettes (mappal)
 # drafts: drawn for preview pictures only, NOT built into the ROM until the user approves them (2026-12-17: rejected
 # as too simple next to the original tiles; to be redone by hand)
-DRAFTS = {17: ('autumn', 3), 18: ('desert', 3), 19: ('crystal', 6), 20: ('marble', 7), 21: ('harbour', 2)}   # new id -> (painter, source id)
+DRAFTS = {19: ('crystal', 6), 20: ('marble', 7), 21: ('harbour', 2)}   # new id -> (painter, source id)
 
 
 def h(x, y, s):
@@ -158,9 +158,9 @@ def ledge_tile(kind, m, N):
 def paint(theme, m, t, px, N):
     """repaint meta tile m (terrain t) given as rows of palette indices; returns new rows"""
     import terrain_new
-    if theme == 'snow':
-        import snow_art
-        return snow_art.paint(m, t, px, N)
+    if theme in ('snow', 'desert'):
+        import importlib
+        return importlib.import_module(theme + '_art').paint(m, t, px, N)
     if theme in terrain_new.PAINTERS: return terrain_new.PAINTERS[theme](m, t, px, N)
     sky_kind = None
     if theme in ('sky', 'skyash'):

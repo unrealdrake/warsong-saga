@@ -185,6 +185,9 @@ def render(rom, tileset, grid, path, units=(), theme=None):
         art = terrain_art.themed(rom, {**terrain_art.THEMES, **terrain_art.DRAFTS}[theme][0], tileset)
         g = art[(0, 16)] + art[(1, 16)]
     pal = gfx.palette(0x23DF4)
+    import mappal, snow_art
+    mappal.PALETTES.setdefault(snow_art.TID, snow_art.PAL)
+    if theme in mappal.PALETTES: pal = [tuple(c) for c in mappal.PALETTES[theme]]   # tilesets with their own palette
     tiles = {}
     H, W = len(grid), len(grid[0])
     im = Image.new('RGB', (W * 16, H * 16))

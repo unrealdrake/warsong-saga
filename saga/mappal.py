@@ -12,7 +12,8 @@ movement range), $23E34 (second frame of the water animation) and $23E54 (grey).
 Each of these now calls a small routine that looks the current tileset up ($FFB084, set at $8C62) in a 64-entry
 table of block addresses; a block is the same four lines.  Tilesets without their own palette point at $23DF4, so the
 original tilesets and maps look exactly as before.  New palettes: PALETTES[tileset id] = 16 (r, g, b) colours, 0..255;
-bright and grey lines are derived the way the original ones are (bright = +2 per channel, grey = luminance), the
+bright and grey lines are derived the way the original ones are (bright = +2 per channel, grey = dark luminance, white -> level 3 of 7;
+already light colours, where +2 would vanish, get a warm tint instead), the
 water-animation line repeats the normal one (new tilesets do not animate).
 """
 from asm68k import assemble
@@ -35,12 +36,14 @@ def lines(cols):
     bright = []
     for w in base:
         r, g, b = (w >> 1) & 7, (w >> 5) & 7, (w >> 9) & 7
-        r, g, b = min(7, r + 1), min(7, g + 1), min(7, b + 1)
+        if min(r, g, b) >= 5: b -= 2             # already light (snow): a warm tint, white cannot get brighter
+        else: r, g, b = min(7, r + 1), min(7, g + 1), min(7, b + 1)
         bright.append((b << 9) | (g << 5) | (r << 1))
     grey = []
     for w in base:
         r, g, b = (w >> 1) & 7, (w >> 5) & 7, (w >> 9) & 7
-        v = min(7, (3 * r + 6 * g + b + 5) // 10)
+        L = min(7, (3 * r + 6 * g + b + 5) // 10)
+        v = 0 if L == 0 else min(3, (3 * L + 4) // 7)   # dark like the original grey line (white -> 3)
         grey.append((v << 9) | (v << 5) | (v << 1))
     bright[0], grey[0] = base[0], base[0]
     out = bytearray()
@@ -101,6 +104,8 @@ def orig_rgb(rom):
 def apply(b):
     import os
     r = b.rom
+    import snow_art
+    PALETTES.setdefault(snow_art.TID, snow_art.PAL)
     if os.environ.get('SAGA_PALTEST'):          # test build: sky tileset 14 with a pale sky blue in place of index 10
         cols = orig_rgb(r); cols[10] = (108, 180, 252)
         PALETTES[14] = cols

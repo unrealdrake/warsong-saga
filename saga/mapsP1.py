@@ -129,12 +129,9 @@ def design(n, R):
         m.blob('peak', 6, 4, 4, seed=152); m.blob('trees', 14, 8, 4, seed=153)
         m.path('road', [(8, 17), (16, 2)], 2, seed=154)
         return 2, m
-    if n == 16:     # the valley of Allenst: a cave of three chambers
-        m = Sketch(R, 32, 32); m.fill('wall')
-        for i, (x, y, r) in enumerate(((8, 8, 6), (24, 10, 6), (16, 24, 7))):
-            m.blob('floor', x, y, r, seed=160 + i)
-        m.path('floor', [(8, 8), (24, 10), (16, 24), (8, 8)], 3, seed=164)
-        return 6, m
+    if n == 16:     # the dragon's lair under Allenst: see saga/allenst.py (passport there)
+        import allenst
+        return allenst.design(R)
     if n == 17:     # wings over Seneferia: ash valleys between peaks
         m = Sketch(R, 32, 64); m.fill('grass')
         for i, (x, y, r) in enumerate(((5, 10, 5), (26, 18, 6), (6, 34, 6), (25, 44, 5), (10, 54, 4))):
@@ -174,4 +171,5 @@ def build(rom, n, seed=0):
     if not os.environ.get('SAGA_NOREPAIR'):      # S7: changing terrain kinds there stalls an enemy phase - pictures only
         repair(rom, ts, grid, fixed=frozenset(sk.fixed), **({'groups': ()} if n == 7 else {}))
         bridges(R, sk, grid)                     # repair may swap a bridge piece for the other direction
+    if getattr(sk, 'post', None): sk.post(grid)  # a design's own last word on the tiles (S16: lava only where drawn)
     return ts, grid, seams(R, grid)

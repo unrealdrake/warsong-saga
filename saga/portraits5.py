@@ -95,15 +95,17 @@ def vesna():
     p.val[:] = ((p.X + p.Y) % 9 < 1.6) * 1.0
 
     # ---- hair behind the head: big masses falling to the shoulders
-    for i in range(34):
-        t = i / 33.0
+    for i in range(22):
+        t = i / 21.0
         s = -1 if t < .5 else 1
         f = abs(t - .5) * 2
         x0 = 25 + s * (2 + 10 * f)
         ph = rnd.uniform(0, 6.28)
         pts = [(x0, -6), (25 + s * (10 + 12 * f), 6), (25 + s * (15 + 9 * f) + 1.5 * math.sin(ph), 20),
                (25 + s * (16 + 9 * f) + 2 * math.sin(ph + 2), 34), (25 + s * (15 + 11 * f) + 2.5 * math.sin(ph + 4), 50)]
-        p.strand(pts, [5, 6.5, 6, 5, 4], HAIR, 0.5 + rnd.uniform(-.1, .1) - 0.1 * (s > 0), edge=0.45)
+        p.strand(pts, [7, 8.5, 8, 7, 5], HAIR, 0.5 + rnd.uniform(-.1, .1) - 0.1 * (s > 0), edge=0.4)
+        if i % 2 == 0:
+            p.strand([(x + s * 1.2, y) for x, y in pts[1:4]], [0.7, 0.8, 0.3], HAIR, 0.12, edge=0, under=(HAIR,))
 
     # hair falling behind the neck (in shadow)
     for s in (-1, 1):
@@ -155,12 +157,12 @@ def vesna():
     shape(p, [(14, 31.5), (18.5, 32), (20, 34), (17.5, 36), (14.5, 34.5)], SKIN, 0.92, under=(SKIN,))
     shape(p, [(22.5, 43.5), (25.5, 43.3), (25, 45.2), (23, 45)], SKIN, 0.85, under=(SKIN,))
     # mouth: small, a touch of smile; lower lip with shadow under it
-    shape(p, [(24.6, 40.0), (27, 39.4), (29.8, 39.6), (28, 40.4), (25.5, 40.6)], LIP, 0.45)        # upper lip
-    p.strand([(23.6, 40.2), (25.5, 40.7), (28, 40.6), (30, 40.0), (31.2, 39.4)], [0.5, 0.9, 0.9, 0.8, 0.4], LIP, 0.05, edge=0)
-    shape(p, [(25.2, 41.3), (29.3, 41.1), (28.6, 42.4), (25.8, 42.5)], LIP, 0.75)                   # lower lip
-    p.put(p.ellipse_mask(26.6, 41.6, 0.7, 0.35), LIP, 1.0)
-    shape(p, [(25, 43.1), (29.5, 42.9), (28.8, 43.9), (25.6, 44.0)], SKIN, 0.3, under=(SKIN,))
-    p.put(p.ellipse_mask(23.4, 39.6, 0.5, 0.5) & fm, SKIN, 0.3)                                     # smile dimple
+    shape(p, [(23.8, 40.2), (26.5, 39.2), (28, 39.6), (29.6, 39.2), (31.0, 39.8), (28.5, 40.4), (25.5, 40.6)], LIP, 0.45)  # upper lip
+    p.strand([(22.6, 39.4), (24, 40.5), (26.5, 40.8), (29, 40.7), (31, 40.0), (32.2, 39.0)], [0.5, 0.9, 1.0, 1.0, 0.8, 0.4], INK, 0, edge=0)
+    shape(p, [(24.2, 41.2), (30.2, 41.0), (29.4, 42.8), (27, 43.3), (25, 42.9)], LIP, 0.72)                            # lower lip
+    p.put(p.ellipse_mask(26.2, 41.9, 1.1, 0.45), LIP, 1.0)                                                             # lip shine
+    shape(p, [(24.8, 43.6), (29.6, 43.3), (28.8, 44.5), (25.6, 44.6)], SKIN, 0.3, under=(SKIN,))
+    p.put(p.ellipse_mask(22.4, 38.9, 0.5, 0.6) & fm, SKIN, 0.3)                                                       # smile corner
     # eyes, brows
     eye34(p, 19.0, 28.4, 8.4, 3.6)
     eye34(p, 32.4, 28.4, 6.4, 3.3, s_far=True)
@@ -184,8 +186,11 @@ def vesna():
         # a thin light streak down the lit side of the lock
         q = [(r[0] - 1.2, r[1]), (m_[0] - 1.4, m_[1]), (mid2[0] - 1.1, mid2[1]), (tp[0] - 0.4, tp[1] - 3)]
         p.strand(q, [1.0, 1.1, 0.8, 0.3], HAIR, 0.72 - 0.12 * (k > 3), edge=0, under=(HAIR,))
+        # an inner strand line on the shadow side, from the middle of the lock towards the tip
+        d = [(m_[0] + 1.6, m_[1] + 2), (mid2[0] + 1.3, mid2[1]), (tp[0] + 0.6, tp[1] - 2.5)]
+        p.strand(d, [0.7, 0.8, 0.3], HAIR, 0.12, edge=0, under=(HAIR,))
     # thin strands crossing the locks (dark cuts and stray light hairs)
-    for j in range(9):
+    for j in range(4):
         x0 = rnd.uniform(12, 38); y0 = rnd.uniform(-2, 6)
         dx = (x0 - 24) * 0.45 + rnd.uniform(-3, 3)
         q = [(x0, y0), (x0 + dx * 0.4 + rnd.uniform(-2, 2), y0 + 7), (x0 + dx, y0 + 14 + rnd.uniform(0, 5))]
@@ -195,6 +200,8 @@ def vesna():
     p.strand([(12, 6), (8.5, 18), (9.5, 30), (11.5, 40), (10, 48)], [5, 6, 5, 4, 2], HAIR, 0.5, edge=0.5)
     p.strand([(37, 6), (40.5, 18), (39.8, 30), (38, 40), (40, 49)], [5, 6, 5, 4, 3], HAIR, 0.38, edge=0.5)
     # shine: a broken arc of light across the bangs, strongest at the upper left
+    lit = np.exp(-(((p.X - 15) / 11.0) ** 2 + ((p.Y - 8) / 9.0) ** 2)) * 0.22 - np.exp(-(((p.X - 44) / 8.0) ** 2 + ((p.Y - 30) / 14.0) ** 2)) * 0.12
+    p.val += lit * (p.mat == HAIR)
     ring = 11.0 + ((p.X - 22) / 14.0) ** 2 * 4.0 + 1.2 * np.sin(p.X * 1.3)          # broken, zig-zag shine
     band = (np.abs(p.Y - ring) < 1.0 + 0.6 * np.cos(p.X * 2.1)) & (p.mat == HAIR) & (p.val > 0.35)
     p.val += band * 0.35 * np.clip(1.15 - (p.X - 10) / 28.0, 0.15, 1)
@@ -214,7 +221,7 @@ def vesna():
         ARM: [(-9, 10), (0.3, 11), (0.62, 12), (0.92, 13)],
         MET: [(-9, 10), (0.3, 14), (0.7, 13)],
     }
-    g = quantize(mat, val, ramps, dither={HAIR: 0.08})
+    g = quantize(mat, val, ramps, dither={HAIR: 0.03})
     ink(g, mat, (HAIR,), (SKIN, WHITE, IRIS, LIP, MET, BG, ARM), 1)
     ink(g, mat, (SKIN,), (BG,), 2)
     ink(g, mat, (ARM, MET), (BG, SKIN), 1)

@@ -102,6 +102,17 @@ MOUTH = ['3.......3',     # y38 smile corners
          '...333...']     # shadow under the lip
 
 
+def decrumb(g, mat, m, passes=2):
+    """a single pixel of material m whose four neighbours all share one other tone takes that tone"""
+    for _ in range(passes):
+        for y in range(1, 47):
+            for x in range(1, 47):
+                if mat[y, x] != m: continue
+                nb = [g[y - 1, x], g[y + 1, x], g[y, x - 1], g[y, x + 1]]
+                if nb.count(nb[0]) == 4 and nb[0] != g[y, x] and all(mat[yy, xx] == m for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+                    g[y, x] = nb[0]
+
+
 def stamp(g, mat, rows, x0, y0):
     leg = {'2': 2, '3': 3, '4': 4, '5': 5, 'w': 13, 'e': 14, 'f': 15, 'k': 1}
     for j, r in enumerate(rows):
@@ -133,6 +144,12 @@ def vesna():
         if i % 2 == 0:
             p.strand([(x + s * 1.2, y) for x, y in pts[1:4]], [0.7, 0.8, 0.3], HAIR, 0.12, edge=0, under=(HAIR,))
 
+    # top corners: locks from the crown curving out of the frame
+    for j in range(7):
+        y0 = -8 + j * 2.2
+        p.strand([(16, y0), (8, y0 + 4), (1, y0 + 10), (-4, y0 + 18)], [6, 7, 6, 5], HAIR, 0.42 + rnd.uniform(-.08, .06), edge=0.4)
+        if j % 2 == 0:
+            p.strand([(30, y0), (40, y0 + 6), (45, y0 + 17), (48, y0 + 32)], [6, 7, 7, 6], HAIR, 0.36 + rnd.uniform(-.05, .05), edge=0.35)
     # hair falling behind the neck (in shadow)
     for s in (-1, 1):
         for j in range(4):
@@ -212,7 +229,7 @@ def vesna():
         p.strand(q, [1.0, 1.2, 0.3], HAIR, 0.12 if dark else 0.7, edge=0, under=(HAIR,))
     # side locks over the near cheek and the far cheek
     p.strand([(12, 6), (8.5, 18), (9.5, 30), (11.5, 40), (10, 48)], [5, 6, 5, 4, 2], HAIR, 0.5, edge=0.5)
-    p.strand([(37, 6), (40.5, 18), (39.8, 30), (38, 40), (40, 49)], [5, 6, 5, 4, 3], HAIR, 0.38, edge=0.5)
+    p.strand([(37, 6), (40.5, 18), (39.8, 30), (38, 40), (40, 49)], [6, 7, 6, 5, 3], HAIR, 0.42, edge=0.3)
     # shine: a broken arc of light across the bangs, strongest at the upper left
     lit = np.exp(-(((p.X - 15) / 9.0) ** 2 + ((p.Y - 9) / 7.0) ** 2)) * 0.08 - np.exp(-(((p.X - 44) / 8.0) ** 2 + ((p.Y - 30) / 14.0) ** 2)) * 0.12
     p.val += lit * (p.mat == HAIR)
@@ -236,10 +253,11 @@ def vesna():
         IRIS: [(-9, 1), (0.3, 10), (0.62, 11)],
         INK: [(-9, 1)],
         LIP: [(-9, 2), (0.3, 15), (0.62, 3), (0.9, 4)],
-        ARM: [(-9, 10), (0.3, 11), (0.62, 12), (0.92, 13)],
-        MET: [(-9, 10), (0.3, 14), (0.7, 13)],
+        ARM: [(-9, 10), (0.38, 11), (0.72, 12), (1.02, 13)],
+        MET: [(-9, 10), (0.35, 14), (0.85, 13)],
     }
     g = quantize(mat, val, ramps, dither={HAIR: 0.03})
+    decrumb(g, mat, HAIR)
     stamp(g, mat, NOSE, 23, 27)
     stamp(g, mat, MOUTH, 21, 38)
     ink(g, mat, (HAIR,), (SKIN, WHITE, IRIS, LIP, MET, BG, ARM), 1)

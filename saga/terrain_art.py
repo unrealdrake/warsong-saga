@@ -344,17 +344,26 @@ def entry(rom, tid):
     return a
 
 
+def pixel_source(theme):
+    """{slot: slot whose original pixels it is painted over} (ember's lava shores sit on rock)"""
+    if theme not in ('snow', 'desert', 'ember'): return {}
+    import importlib
+    return getattr(importlib.import_module(theme + '_art'), 'PXSRC', {})
+
+
 def themed(rom, theme, src):
     """-> {(half, N): 4bpp tile bytes} for a new tileset painted from source tileset src"""
     e = entry(rom, src)
     terr = rom.orig[rom.o32(e + 10):rom.o32(e + 10) + 50]
     res = {(0, 16): rom.o16(e + 2), (1, 16): rom.o16(e + 4), (0, 24): rom.o16(e + 6), (1, 24): rom.o16(e + 8)}
     out = {}
+    pxsrc = pixel_source(theme)
     for (half, N), rid in res.items():
-        G = gfx.decode_res(rid); data = bytearray()
+        data = bytearray()
         for m in range(25):
-            mm = half * 25 + m
-            data += meta_to_tiles(paint(theme, mm, terr[mm], tiles_to_meta(G, m, N), N), N)
+            mm = half * 25 + m; sm = pxsrc.get(mm, mm)          # a few themes draw some slots over another tile
+            G = gfx.decode_res(res[(sm // 25, N)])
+            data += meta_to_tiles(paint(theme, mm, terr[mm], tiles_to_meta(G, sm % 25, N), N), N)
         out[(half, N)] = bytes(data)
     return out
 

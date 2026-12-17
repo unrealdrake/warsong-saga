@@ -170,12 +170,9 @@ def design(n, R):
         m.blob('trees', 5, 52, 3, seed=359); m.blob('trees', 27, 54, 3, seed=360)
         m.path('road', [(16, 63), (15, 48), (17, 36), (12, 28), (16, 14)], 2, seed=361)
         m.fill('grass', 4, 54, 27, 62)
-    elif n == 36:   # Labyrinth of Echoes: winding cave galleries round a central pit
-        m.fill('wall')
-        for i, (x, y, r) in enumerate(((24, 6, 6), (12, 12, 5), (5, 22, 4), (16, 26, 5), (27, 24, 4))):
-            m.blob('floor', x, y, r, seed=360 + i)
-        m.path('floor', [(24, 6), (12, 12), (5, 22), (16, 26), (27, 24), (24, 6)], 3, seed=366)
-        m.path('floor', [(12, 12), (16, 26)], 2, seed=367)
+    elif n == 36:   # Labyrinth of Echoes: crystal caves round the abyss - see saga/echoes.py (passport there)
+        import echoes
+        return echoes.design(R)
     elif n == 37:   # The Last Melody: the cathedral nave, choir in the west where Calais sings
         m.fill('void')
         rooms(m, [(3, 13, 29, 28), (2, 2, 11, 8), (19, 2, 29, 8), (6, 8, 8, 13), (23, 8, 25, 13)])

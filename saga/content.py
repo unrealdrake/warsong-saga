@@ -137,7 +137,18 @@ PORTRAITS = {
 }
 
 
-DK_BALDAROV = (26, 33)      # scenarios where Baldarov (char 1) fights for the Pale King
+DK_BALDAROV = (26, 33)
+
+# 2026-12-17 (user: passive healing for the five strongest bosses and their troops, every turn, no action spent):
+# (scenario, character of the boss commander); the boss and every living unit of his group regain BOSS_HEAL HP
+# (of 10) at the start of every new turn while the boss lives
+BOSS_REGEN = [(33, 1),      # Baldarov, Death Knight of the Pale King
+              (37, 2),      # Calais as the Herald
+              (38, 23),     # the Pale King (Baltia)
+              (39, 45),     # the Grave Knight, Lance's father
+              (40, 23),     # the Pale King on his throne
+              (40, 67)]     # Chaos
+BOSS_HEAL = 2      # scenarios where Baldarov (char 1) fights for the Pale King
 
 
 def apply(b):
@@ -329,10 +340,11 @@ SPRRES: movem.l a0,-(sp)                ; d1 = class -> d1 = its sprite resource
         r.patch(site, tramp['SBD0'], bytes.fromhex('04400041'), 'merc sprite')
     r.patch(0x14280, tramp['SBD2'], bytes.fromhex('04420041'), 'merc sprite')
     # new mechanic: at every new turn undead units (troop type 5) regain one soldier / hit point
-    a3 = r.alloc(0x80)
+    boss_tab = r.add(b''.join(((n - 1).to_bytes(2, 'big') + c.to_bytes(2, 'big')) for n, c in BOSS_REGEN) + b'\xff\xff')
+    a3 = r.alloc(0x100)
     code3, _ = assemble(f'''
         addq.w  #1,$ffffaeb2.w
-        movem.l d0-d2/a0-a2,-(sp)
+        movem.l d0-d4/a0-a3,-(sp)
         lea     $ff517c.l,a1
         move.w  #255,d2
 rg_lp:  move.l  (a1)+,d0
@@ -353,7 +365,45 @@ rg_lp:  move.l  (a1)+,d0
         bne.w   rg_nx
         addq.b  #1,3(a2)
 rg_nx:  dbra    d2,rg_lp
-        movem.l (sp)+,d0-d2/a0-a2
+; 2026-12-17: the five great bosses and every living unit of their groups regain BOSS_HEAL HP at every new turn,
+; on their own (no action spent); a dead boss stops it. Table: scenario index, character; -1 ends.
+        move.w  $ffffaeac.l,d0
+        lea     ${boss_tab:x}.l,a0
+bs_t:   move.w  (a0)+,d1
+        bmi.w   bs_end
+        move.w  (a0)+,d2
+        cmp.w   d1,d0
+        bne.w   bs_t
+        lea     $ff537c.l,a1             ; group 8 (first enemy group)
+        moveq   #7,d3
+bs_g:   move.l  (a1),d1
+        beq.w   bs_ng
+        movea.l d1,a2
+        move.b  1(a2),d1
+        cmp.b   d2,d1
+        bne.w   bs_ng
+        move.b  2(a2),d1
+        andi.b  #6,d1
+        bne.w   bs_ng
+        movea.l a1,a3
+        moveq   #15,d4
+bs_s:   move.l  (a3)+,d1
+        beq.w   bs_sn
+        movea.l d1,a2
+        move.b  2(a2),d1
+        andi.b  #6,d1
+        bne.w   bs_sn
+        move.b  3(a2),d1
+        addq.b  #{BOSS_HEAL},d1
+        cmpi.b  #10,d1
+        bls.w   bs_ok
+        moveq   #10,d1
+bs_ok:  move.b  d1,3(a2)
+bs_sn:  dbra    d4,bs_s
+bs_ng:  lea     64(a1),a1
+        dbra    d3,bs_g
+        bra.w   bs_t
+bs_end: movem.l (sp)+,d0-d4/a0-a3
         rts''', a3)
     r.put(a3, code3)
     t = 0x30 + 6 * 6

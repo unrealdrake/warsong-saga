@@ -182,7 +182,7 @@ def render(rom, tileset, grid, path, units=(), theme=None):
     g = gfx.decode_res(rom.o16(d + 2)) + gfx.decode_res(rom.o16(d + 4))
     if theme:
         import terrain_art
-        art = terrain_art.themed(rom, terrain_art.THEMES[theme][0], tileset)
+        art = terrain_art.themed(rom, {**terrain_art.THEMES, **terrain_art.DRAFTS}[theme][0], tileset)
         g = art[(0, 16)] + art[(1, 16)]
     pal = gfx.palette(0x23DF4)
     tiles = {}

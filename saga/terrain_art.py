@@ -25,8 +25,10 @@ TABLE, ORIG_N = 0x23F10, 9
 # 9 gold 10 blue 11 navy 12 grey 13 charcoal 14 black 15 white
 WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
 THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7),
-          14: ('sky', 3), 15: ('skyash', 3),
-          16: ('snow', 3), 17: ('autumn', 3), 18: ('desert', 3), 19: ('crystal', 6), 20: ('marble', 7), 21: ('harbour', 2)}   # new id -> (painter, source id)
+          14: ('sky', 3), 15: ('skyash', 3)}
+# drafts: drawn for preview pictures only, NOT built into the ROM until the user approves them (2026-12-17: rejected
+# as too simple next to the original tiles; to be redone by hand)
+DRAFTS = {16: ('snow', 3), 17: ('autumn', 3), 18: ('desert', 3), 19: ('crystal', 6), 20: ('marble', 7), 21: ('harbour', 2)}   # new id -> (painter, source id)
 
 
 def h(x, y, s):

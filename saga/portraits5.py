@@ -97,9 +97,9 @@ NOSE = ['..53..',        # y27  bridge light, far-side shade
         '.2..2.',        # nostrils
         '..333.']        # shadow under the nose
 MOUTH = ['3.......3',     # y38 smile corners
-         '.3ewwwe3.',     # open smile: teeth light, grey at the ends, framed by shade (no black line)
-         '..3eee3..',     # lower teeth in shade
-         '...333...']     # shadow under the lip
+         '.2ewwwe2.',     # upper teeth framed by a deep-skin U
+         '..2eee2..',     # lower teeth in shade
+         '...3f3...']     # a touch of lower lip
 
 
 def decrumb(g, mat, m, passes=2):
@@ -173,7 +173,7 @@ def vesna():
     p.put(gm & (np.abs(p.Y - (45.8 + 0.02 * (p.X - 24) ** 2)) < 0.5), INK, 0)
 
     # ---- face, 3/4 turned to the right. Near (lit) side is the left.
-    face = [(11, 14), (24, 11), (38, 15), (38.2, 27), (36.4, 35), (32.5, 41.5), (27, 46.4), (23.5, 46.2), (17, 41.5),
+    face = [(11, 14), (24, 11), (38, 15), (38.2, 27), (36.4, 35), (32.5, 41.2), (28.8, 45.0), (26.2, 46.4), (23.6, 46.2), (21, 44.8), (17, 41.2),
             (12.3, 35.5), (10.2, 27)]
     fm = shape(p, face, SKIN, 0.6)
     # far-side shade band (follows the far contour), deep rim
@@ -185,14 +185,16 @@ def vesna():
     # shadow cast by the bangs on the forehead, under-cheekbone shade on the near side, jaw shade on the neck
     shape(p, [(11, 17), (38, 17), (38, 24.5), (33, 23.5), (30, 25.5), (27, 23.5), (23, 26), (20, 24.5), (16, 26), (12, 25)],
           SKIN, 0.3, under=(SKIN,), closed=False)
-    shape(p, [(11.5, 33), (14, 36.5), (19, 39.5), (23.5, 41), (19.5, 41.6), (14.5, 39), (11.8, 36)], SKIN, 0.32, under=(SKIN,))
-    shape(p, [(15, 40), (24, 47.5), (33, 40), (33, 44), (15, 44)], SKIN, 0.06, under=(SKIN,), closed=False)
+    shape(p, [(11.5, 33), (14, 36.5), (18, 39), (20, 40.2), (17.5, 40.6), (14, 38.8), (11.8, 36)], SKIN, 0.32, under=(SKIN,))
+    nk = p.poly_mask([(13, 40), (25, 48.5), (36, 40), (36, 48), (13, 48)]) & (p.mat == SKIN) & ~fm
+    p.put(nk, SKIN, 0.06)
     # eye sockets: shade above each eye under the brow
     shape(p, [(15, 23.6), (23.5, 23.5), (24.5, 25.5), (15, 26)], SKIN, 0.32, under=(SKIN,))
     shape(p, [(27.5, 23.6), (35, 23.4), (35.5, 26), (28, 26)], SKIN, 0.32, under=(SKIN,))
     # cheek light on the near side, chin light
     shape(p, [(14, 31.5), (18.5, 32), (20, 34), (17.5, 36), (14.5, 34.5)], SKIN, 0.92, under=(SKIN,))
-    shape(p, [(22.5, 43.5), (25.5, 43.3), (25, 45.2), (23, 45)], SKIN, 0.85, under=(SKIN,))
+    shape(p, [(23.2, 42.8), (26.2, 42.6), (26.0, 45.4), (24.2, 45.6), (23.0, 44.6)], SKIN, 0.9, under=(SKIN,))
+    shape(p, [(21.5, 39.0), (23.5, 41.6), (22.0, 42.5), (20.5, 41)], SKIN, 0.85, under=(SKIN,))
     # mouth: small, a touch of smile; lower lip with shadow under it
     # eyes, brows
     eye34(p, 18.6, 28.4, 7.8, 3.6)

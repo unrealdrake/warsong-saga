@@ -6,7 +6,7 @@ Speakers: G = Garett (group 0), H(c) = portrait of character c, E(k) = k-th enem
 Events: (condition, [actions])
   conditions: ('turn', n) ('dead', char) ('alldead', [earliest_turn]) ('herodead', char) ('rect', x0, y0, x1, y1)
               ('charrect', char, x0, y0, x1, y1) ('left', n)
-  actions:    ('say', [...lines]) ('reinf', name) ('win',) ('lose',) ('remove', char) ('item', n) ('setclass', char, cls)
+  actions:    ('say', [...lines]) ('reinf', name) ('win',) ('lose',) ('remove', char) ('item', n) ('setclass', char, cls) ('sethp', char, hp)
 """
 G = 0x000
 def H(c): return 0x50 + c
@@ -66,6 +66,8 @@ S(n=21, title='The Coronation', map=5, music=(15, 8), cfg=1, money=2000, maxdep=
         (G, "A white mask... You! The Herald!"),
         (E(0), "You remember me? I'm touched. I came to deliver an invitation."),
         (E(0), "Your father wishes to see you. He has a new crown now. Made of bone."),
+        (G, "You carried his body to Dalsis?"),
+        (E(0), "I brought it east. The dead knew their king, and Dalsis needed a throne."),
         (G, "...Father? What have you done to him?!"),
         (H(SABRA), "Assassins on the stairs! Protect the King!"),
         (G, "No coronation without a fight, then. Draw swords!"),
@@ -433,6 +435,7 @@ S(n=30, title='The Abbey of Ashes', map=17, music=(7, 8), cfg=2, money=2000, max
         (E(0), "You have your mother's eyes."),
         (H(MINA), "You knew my mother?"),
         (E(0), "I keep her. She sings for us every night."),
+        (E(0), "Fragments, anyway. The Herald wants the true verse from you, child."),
         (E(0), "The Herald pays handsomely for her song."),
         (G, "Monsters wearing robes. Free her!"),
         (H(SERAPHINE), "Mina...? My Mina? Don't come in! It's a trap!"),
@@ -455,12 +458,13 @@ S(n=30, title='The Abbey of Ashes', map=17, music=(7, 8), cfg=2, money=2000, max
         (H(MINA), "Mother... why did they say you died?"),
         (H(SERAPHINE), "The court mage of Baltia took me."),
         (H(SERAPHINE), "The same woman who wrote Alfador's pact with Chaos."),
+        (H(SERAPHINE), "She left me here twelve years ago. She said Mina had to grow into her voice before the song would answer."),
         (G, "The court mage... Calais."),
         (H(CARLEON), "Twenty years at our table... I taught her to ride."),
         (H(SERAPHINE), "She is the Herald."),
         (H(SERAPHINE), "She wants the Lirien song to bind Chaos into herself, and become a god."),
         (H(MINA), "Why me? You know the song too, Mother."),
-        (H(SERAPHINE), "I never sang her the true verse. And my voice is broken now. Yours is not."),
+        (H(SERAPHINE), "I never sang her the true verse. My voice is broken now; yours is the only one that can carry it."),
         (H(MINA), "Then the mask on the riverbank..."),
         (G, "...was her goodbye."),
         (H(SERAPHINE), "Mina, take my harp. Lirien's harp. It remembers every verse of the song."),
@@ -612,18 +616,17 @@ S(n=34, title='The Dalsis Gambit', map=10, music=(4, 8), cfg=2, money=2400, maxd
   ])
 
 # ====================================================================== 35
-S(n=35, title='Wings of Ash', map=16, music=(15, 12), cfg=2, money=2400, maxdep=8,
-  edits=[(0, 0, 11, 1, 'forest')],      # p6 UI-18: no wall stub cut by the top edge
+S(n=35, title='Wings of Ash', map=16, music=(15, 12), cfg=2, money=2400, maxdep=8,      # sky level: basalt isles over a lava abyss (saga/skymaps.py)
   narr="The road to Seneferia crossed the Ash Peaks. The sky over them was black with wings.",
   obj=('Destroy all enemies', '', 'Garett/Mina/Lance/Baldarov'),
-  deploy=[(8, 56), (13, 56), (18, 56), (23, 56), (8, 60), (13, 60), (18, 60), (23, 60)],
-  allies=[(SERAPHINE, SERAPH, 8, 15, 58, 4, TEMPLAR)],
+  deploy=[(8, 56), (13, 54), (19, 55), (23, 57), (8, 60), (13, 61), (18, 60), (23, 61)],
+  allies=[(SERAPHINE, SERAPH, 8, 16, 58, 4, TEMPLAR)],
   roles={SERAPHINE: ('defend', 2)},
-  enemies=[(ASHWYRM, ASHW, 9, 16, 8, 6, DRAKE), (MON[7], ASHW, 8, 29, 16, 6, DRAKE), (MON[0], ASHW, 8, 3, 16, 6, DRAKE),
-           (MON[1], WYVERN, 7, 26, 28, 6, GARG), (MON[2], WYVERN, 7, 3, 28, 6, GARG), (MON[3], GORGO, 7, 19, 30, 6, 84)],
-  reinf={'flock': [(MON[4], WYVERN, 8, 30, 2, 8, GARG), (MON[5], WYVERN, 8, 2, 2, 8, GARG)]},
+  enemies=[(ASHWYRM, ASHW, 9, 16, 4, 6, DRAKE), (MON[7], ASHW, 8, 29, 14, 6, DRAKE), (MON[0], ASHW, 8, 2, 8, 6, DRAKE),
+           (MON[1], WYVERN, 7, 29, 33, 6, GARG), (MON[2], WYVERN, 7, 2, 36, 6, GARG), (MON[3], GORGO, 7, 22, 27, 6, 84)],
+  reinf={'flock': [(MON[4], WYVERN, 8, 29, 3, 8, GARG), (MON[5], WYVERN, 8, 2, 8, 8, GARG)]},
   events=[
-    (('turn', 1), [('say', [
+    (('turn', 1), [('sethp', ASHWYRM, 16), ('say', [
         (H(THORNE), "The peaks are moving... no, those are wings!"),
         (G, "Ash wyrms. Calais must have woken every beast in the north."),
         (H(LANCE), "Finally, something that flies. Leave the sky to me."),
@@ -655,7 +658,7 @@ S(n=36, title='Labyrinth of Echoes', map=15, music=(5, 12), cfg=2, money=2600, m
            (MON[2], 48, 8, 28, 25, 6, 81), (LICH2, LICHC, 8, 11, 8, 6, WRAITH), (GRAVEK, WIGHT, 8, 4, 14, 6, GHOUL),
            (CMD[13], NECRO, 8, 4, 28, 6, GHOUL)],
   events=[
-    (('turn', 1), [('say', [
+    (('turn', 1), [('sethp', LICH, 15), ('say', [
         (H(MINA), "Garett... listen... the walls are whispering my mother's voice."),
         (E(0), "The Lirien song... sing it for me, child..."),
         (E(0), "...and let the echo carry it to the Herald..."),
@@ -688,7 +691,7 @@ S(n=37, title='The Last Melody', map=18, music=(7, 8), cfg=2, money=2800, maxdep
            (CMD[15], DBISHOP, 8, 20, 9, 8, DELF), (CMD[16], DBISHOP, 8, 15, 15, 8, DELF), (MON[6], LARMOR, 8, 28, 9, 8, GOLEM),
            (DREAD3, DKNIGHT, 8, 24, 17, 8, DRIDER)],
   events=[
-    (('turn', 1), [('say', [
+    (('turn', 1), [('sethp', CALAIS, 18), ('say', [
         (E(0), "Too late, Garett. I can feel the whole world from here."),
         (E(0), "Every war. Every scream. I can stop them all."),
         (G, "By becoming the thing you were supposed to seal!"),
@@ -817,7 +820,7 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
            (MON[1], GDRAGON, 9, 6, 56, 0, SKEL)],
   reinf={'chaos': [(CHAOS, CHAOS40, 9, 32, 12, 8, 90)]},
   events=[
-    (('turn', 1), [('sound', 0x2A), ('say', [
+    (('turn', 1), [('sethp', PALE, 20), ('sound', 0x2A), ('say', [
         (E(0), "You came, little king. With the Songkeeper. How generous."),
         (G, "Let my father go."),
         (E(0), "He made a deal. Twenty years of peace for his body. I am owed."),
@@ -827,7 +830,7 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
         (G, "...Then we fight first and argue after."),
         (G, "Everyone! For Baltia, for Dalsis, for every soul he took!"),
     ])]),
-    (('dead', PALE), [('reinf', 'chaos'), ('sound', 0x2A), ('music', 0x10), ('say', [   # p5 A6: Chaos
+    (('dead', PALE), [('reinf', 'chaos'), ('sethp', CHAOS, 30), ('sound', 0x2A), ('music', 0x10), ('say', [
         (H(ALFADOR), "Garett... the body is broken... Chaos is coming out of it..."),
         (E(7), "I AM CHAOS. WITHOUT A BODY, I AM EVERYWHERE."),
         (H(MINA), "Now! The last verse...!"),

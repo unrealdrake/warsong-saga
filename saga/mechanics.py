@@ -2,6 +2,7 @@
 
 * one enemy side: the original split enemies into two factions by character id (monsters >= 74, reinforcements
   >= 68) and the two fought each other; the Saga reuses those ids for ordinary enemies
+* HP above 10 extends survival without increasing the attack budget
 * critical / deadly blows in melee and a rare magic strike in the combat scene, announced by a pop-up text
 * status spells made visible: pop-up text over the victims, sleeping units greyed, confused units face the other way
 * AI: commanders and troops decide whether to rest/heal with some randomness and look at the battle around them
@@ -76,6 +77,41 @@ def word_tiles(text, style):
     return b''.join(letter_tiles(c, style) for c in text)
 
 
+def cap_attack_budget(r):
+    # The original commander animations use floor(HP/2) + 5 for their attack budget.
+    # Keep the actual HP in the battle object and cap only the input to this calculation.
+    budget = bytes.fromhex('302e002ce2485a40')
+    code, labels = assemble('''
+budget:     move.w  $2c(a6),d0
+            bsr.w   cap
+            lsr.w   #1,d0
+            addq.w  #5,d0
+            rts
+forecast:   move.w  $ffffe3a4.l,d0
+            bsr.w   cap
+            subq.w  #1,d0
+            move.w  d0,$ffffe3a4.l
+            move.w  $ffffe3a6.l,d0
+            bsr.w   cap
+            subq.w  #1,d0
+            move.w  d0,$ffffe3a6.l
+            rts
+cap:        cmpi.w  #10,d0
+            bls.w   capped
+            move.w  #10,d0
+capped:     rts
+''', 0)
+    budget_base = r.add(code)
+    budget_call = bytes.fromhex('4eb9') + (budget_base + labels['budget']).to_bytes(4, 'big') + bytes.fromhex('4e71')
+    for site in (0x15BC, 0x166A, 0x1D50, 0x1DFE, 0x2156, 0x21C0, 0x2332, 0x277A, 0x2FBA, 0x34D2, 0x3640):
+        r.patch(site, budget_call, budget, 'cap HP used by commander attacks at 10')
+    # AI rolls once per HP point in its forecast. Cap its roll counts, while retaining full target HP.
+    forecast_call = bytes.fromhex('4eb9') + (budget_base + labels['forecast']).to_bytes(4, 'big')
+    r.patch(0xECD8, forecast_call + bytes.fromhex('4e71') * 3,
+            bytes.fromhex('5379ffffe3a45379ffffe3a6'), 'cap attacks in the battle forecast at 10')
+    return budget, budget_call
+
+
 def apply(b):
     r = b.rom
     cls = b.CLASS_ADDR
@@ -83,6 +119,7 @@ def apply(b):
     # ---- 1. one enemy side ----
     r.patch(0x147A6, bytes.fromhex('7fff'), bytes.fromhex('004a'), 'enemies: no monster faction')
     r.patch(0x14494, bytes.fromhex('7fff'), bytes.fromhex('0044'), 'reinforcements: no monster faction')
+    budget, budget_call = cap_attack_budget(r)
 
     # ---- pop-up text: word table, VRAM upload, spawn, sprite object ----
     wtab = b''
@@ -780,6 +817,7 @@ es_x:   rts
     hend = hitl.find(bytes.fromhex('08e900040022')); assert hend >= 0
     init = bytearray(r.orig[0x1DAA:0x1E58])                                              # big class, table T94
     sub(init, bytes.fromhex('337c20940036'), bytes.fromhex('337c') + w(T94) + bytes.fromhex('0036'))
+    sub(init, budget, budget_call)
     src = lambda fire_at: f"""
 SWEEP:  lea     $ffffe3da.l,a0
         btst.b  #0,$22(a6)
@@ -2469,6 +2507,7 @@ ar_x:   rts
     code, LS = assemble(src + gsrc, a)
     init100 = bytearray(r.orig[0x1DAA:0x1E58])
     sub(init100, bytes.fromhex('337c20940036'), bytes.fromhex('337c') + w(T100) + bytes.fromhex('0036'))
+    sub(init100, budget, budget_call)
     a_init100 = a + len(code)
     assert LS['INIT100RAW'] == a_init100
     code = code + bytes(init100)

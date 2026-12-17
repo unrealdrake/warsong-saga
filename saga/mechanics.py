@@ -1887,38 +1887,32 @@ g6_f:   move.w  #78,d6
         bra.w   gw_x
 INIT100RAW:
 """
-    # ---- 2026-12-16 enemy commanders 110 Warlord, 111 Dark Bishop, 112 Grave Lord (big, 24x24) ----
-    # User: 'the shots of the Grave Lord and the Bishop must leave their staffs; the Warlord's attack moves dumbly,
-    # add in-between frames'. The riders' attack state $1EE0 shows the frame cycle 0,1,2,1 (stand, strike, wind-up,
-    # strike: a gallop) 4 ticks each and spawns the shot ($0CFC, homing) at the body's centre. These three share the
-    # Archsage's handler and table T100 (pixelart.anim_handler); ATK100 / ATKST send them to ATKX: a script per class,
-    # one entry a tick (tile of the frame, x / y shift of the 24x24 sprite, flags 1 = the shot, 2 = the end). Their
-    # resource has a 4th 24x24 frame at tile $25 (37+). The sprite list is kept in the body itself ($46-$49), the
-    # frame tile in $44 (ARFA returns it); XSHOT is $1F10's spawn with the shot moved to the weapon (XOFF).
-    XS_S, XS_ST, XS_WD, XS_EX = 0x0A, 0x13, 0x1C, 0x25
-    def xs(*parts):
-        out = []
-        for n, t, dx, dy, *fl in parts: out += [(t, dx, dy, fl[0] if fl else 0)] * n
-        return out + [(XS_S, 0, 0, 2)]
-    XSCRS = [xs((1, XS_S, 0, 0), (4, XS_WD, -1, 0), (2, XS_WD, -2, 0), (2, XS_EX, 0, 0), (1, XS_ST, 2, 0, 1),
-                (3, XS_ST, 3, 0), (2, XS_ST, 2, 0), (1, XS_ST, 1, 0)),                          # 110 the axe swing
-             xs((1, XS_S, 0, 0), (4, XS_WD, -1, 0), (4, XS_EX, 0, -1), (1, XS_ST, 1, -1, 1), (4, XS_ST, 1, -1)),  # 111
-             xs((1, XS_S, 0, 0), (4, XS_WD, 0, 0), (4, XS_EX, 0, -1), (1, XS_ST, 1, -1, 1), (4, XS_ST, 1, -1))]   # 112
-    XOFFS = [(11, -2), (9, -15), (9, 2)]           # the shot leaves: the axe blade, the orb, the censer
-    xsof, o = [], 0
-    for sc in XSCRS: xsof.append(o); o += 4 * len(sc)
-    b8 = lambda v: '$%02x' % (v & 255)
+    # Scripted commander attacks. The interpreter consumes one entry per tick:
+    # frame tile, sprite displacement, shot flag, and end flag.
+    import hero_motion
+    xfirst, xindices, xoffsets, xsockets, xsteps, xcount = hero_motion.scripts()
+    a_xindices = r.add(xindices)
+    a_xoffsets = r.add(xoffsets)
+    a_xsockets = r.add(xsockets)
+    a_xsteps = r.add(xsteps)
     XSRC = f"""
-; Z/C (bls): the commander a6 is one of 110-112, d0 = class - 110
+; Z/C (bls): a6 is a scripted commander, d0 is the attack table index
 ISX:    move.l  a0,-(sp)
         lea     $ffffe3da.l,a0
         btst.b  #0,$22(a6)
         beq.w   ix_0
         lea     $ffffe422.l,a0
 ix_0:   move.w  (a0),d0
+        subi.w  #{xfirst},d0
+        cmpi.w  #{len(xindices)-1},d0
+        bhi.w   ix_no
+        lea     ${a_xindices:x}.l,a0
+        move.b  0(a0,d0.w),d0
+        bra.w   ix_result
+ix_no:  moveq   #-1,d0
+ix_result:
         movea.l (sp)+,a0
-        subi.w  #110,d0
-        cmpi.w  #2,d0
+        cmpi.w  #{xcount-1},d0
         rts
 ATKX:   move.w  #${A_ARFA:x},$2(a6)
         move.w  a6,d0
@@ -1933,9 +1927,9 @@ ATKXS:  movem.l d1-d7/a1-a6,-(sp)
         addq.w  #1,$20(a6)
         bsr.w   ISX
         add.w   d0,d0
-        lea     XSOF.l,a0
+        lea     ${a_xoffsets:x}.l,a0
         move.w  0(a0,d0.w),d1
-        lea     XSCR.l,a0
+        lea     ${a_xsteps:x}.l,a0
         adda.w  d1,a0
         move.w  $1e(a6),d1
         lsl.w   #2,d1
@@ -1965,7 +1959,7 @@ xs_d:   jsr     $ebd6.l
 XSHOT:  movem.l d0-d3/a0-a2,-(sp)
         bsr.w   ISX
         add.w   d0,d0
-        lea     XOFF.l,a0
+        lea     ${a_xsockets:x}.l,a0
         move.b  0(a0,d0.w),d2
         ext.w   d2
         move.b  1(a0,d0.w),d3
@@ -2003,10 +1997,6 @@ xh_1:   jsr     $6544.l
         bset.b  #4,$22(a6)
 xh_x:   movem.l (sp)+,d0-d3/a0-a2
         rts
-XSOF:   dc.w    {','.join('$%x' % v for v in xsof)}
-XOFF:   dc.b    {','.join(b8(v) for dx, dy in XOFFS for v in (dx, dy))}
-XSCR:   dc.b    {','.join(b8(v) for sc in XSCRS for e in sc for v in e)}
-        even
 """
     SIZE[0] = 0x1700; a = r.alloc(0x1700)
     src = f"""

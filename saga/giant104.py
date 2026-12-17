@@ -15,7 +15,9 @@ import fx
 HERE = os.path.dirname(os.path.abspath(__file__))
 ART = json.load(open(os.path.join(HERE, 'giant104.json')))
 W_, GOLD, ORANGE, RED, MAG, PURP = 15, 7, 3, 8, 11, 12
-BODY, NOFL, RAIS = ART['body'], ART['noflame'], ART['raised']
+from hero_motion import art as hero_art
+POSES = hero_art()[104]['battle']
+BODY, NOFL, RAIS = POSES[0], POSES[4], POSES[2]
 EYES = [tuple(e) for e in ART['eyes']]
 UP = ART['up']
 EBX, EBY = ART.get('eyebox', (19, 16))          # the 16x8 box of the eye sprites (glowing / plain)

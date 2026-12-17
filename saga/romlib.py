@@ -31,7 +31,12 @@ class Rom:
         while self.ptr % align: self.ptr += 1
         a = self.ptr
         self.ptr += n
-        if self.ptr > len(self.b): raise MemoryError('ROM full')
+        if self.ptr > len(self.b):
+            # Leave smaller builds at 1 MiB. The expanded art uses the next
+            # standard cartridge size and the existing absolute addresses.
+            if self.ptr > 0x200000:
+                raise MemoryError('ROM full')
+            self.b.extend(b'\xff' * (0x200000 - len(self.b)))
         return a
 
     def add(self, data, align=2):

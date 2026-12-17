@@ -299,6 +299,8 @@ def apply(b):
         if near and int(near.split(':')[0]) == n:
             v = list(map(int, near.split(':'))); k, nx, ny = v[1:4]; u = list(spec['enemies'][k]); u[3], u[4] = nx, ny
             if len(v) > 4: u[5] = v[4]
+            if len(v) > 5: u[1] = v[5]                  # n:k:x:y:size:class - look at a class in combat
+            if len(v) > 6: u[6] = v[6]                  # ...:class:merc - and its troops' (mercenary) class
             spec = dict(spec, enemies=spec['enemies'][:k] + [tuple(u)] + spec['enemies'][k + 1:])
         for u in spec['enemies']:
             ch, cl, lv, x, y, nm, mc = u[:7]
@@ -376,7 +378,8 @@ def apply(b):
         fatal = {k for k, ns in FATAL.items() if n in ns} | set(spec.get('guests', ()))
         for c, acts in spec['events']:
             if c[0] in ('dead', 'herodead') and c[1] and any(a[0] in ('lose', 'losein') for a in acts): fatal.add(c[1])
-        su[n] = dict(en=info['enemies'], rg=rg, ev=ev, fatal=len(fatal), press=spec.get('press', 1.0))
+        su[n] = dict(en=info['enemies'], rg=rg, ev=ev, fatal=len(fatal), press=spec.get('press', 1.0),
+                     pinned=set(spec.get('pinned', ())))
     b.BALANCE = balance.tune(b, r, b.CLASS_REC, su)
     for info in b.SCEN_INFO:
         for u in info['enemies'] + [x for g in info['groups'].values() for x in reinf[g]]:

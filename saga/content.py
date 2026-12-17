@@ -45,13 +45,20 @@ NEW_CLASSES = {
     121: ('Serpent',   87, dict(at=28, df=17, cost=40, xp=4), [], {}),
     122: ('Drake',         70, dict(at=29, df=18, mv=8, cost=100, xp=5), [], {}),
     123: ('Moon Lord',     49, dict(at=36, df=27, mv=8, cmd=5, cmd_at=6, cmd_df=4, xp=24), [], {T_INF: (3, 0)}),
-    124: ('Dire Wolf',     82, dict(at=30, df=20, mv=8, xp=5), [], {}),
+    124: ('Chimera',       82, dict(at=30, df=20, mv=8, xp=5), [], {}),
 }
 
 # B9/B3: changes to original classes {class: {field: value}}
 OLD_CLASS_TWEAKS = {
     86: dict(df=34),        # Golem: DF 40 was nearly invulnerable under a Living Armor
-    60: dict(mp=24),        # Chaos: one Earthquake per battle instead of two (S20, S40)
+    60: dict(mp=24),        # Chaos of S20: one Earthquake per battle instead of two
+}
+
+# 2026-12-13: Chaos comes back in S40 much stronger than in S20 (the party is ~20 levels and a class tier further).
+# Classes 63 and 64 are empty in the original and lie in the commander range (< 65), so a copy of a boss class
+# there needs no change to the engine's 'class >= 65 is a mercenary' checks.  id -> (base, overrides)
+CLONE_CLASSES = {
+    63: (60, dict(at=45, df=42, mp=40, mv=8, cmd=6, cmd_at=8, cmd_df=8, xp=80)),   # Chaos (S40): two Earthquakes
 }
 
 TIER3_AURA, AURA_CAP = 2, 10     # tier-3 troop bonus step over the previous class, and its ceiling
@@ -130,7 +137,45 @@ PORTRAITS = {
 }
 
 
-DK_BALDAROV = (26, 33)      # scenarios where Baldarov (char 1) fights for the Pale King
+DK_BALDAROV = (26, 33)
+
+# 2026-12-17 (user: passive healing for the five strongest bosses and their troops, every turn, no action spent):
+# (scenario, character of the boss commander); the boss and every living unit of his group regain BOSS_HEAL HP
+# (of 10) at the start of every new turn while the boss lives
+BOSS_REGEN = [(33, 1),      # Baldarov, Death Knight of the Pale King
+              (37, 2),      # Calais as the Herald
+              (38, 23),     # the Pale King (Baltia)
+              (39, 45),     # the Grave Knight, Lance's father
+              (40, 23),     # the Pale King on his throne
+              (40, 67)]     # Chaos
+BOSS_HEAL = 2
+BOSS_HURT = 3            # bosses above 10 HP: scaled HP 1..3 = badly hurt (rest, retreat); 4+ = fight as if full
+EHPV = 0xFF7FE0          # scratch RAM (free, $FF6400-$FF7FFF): a commander's HP scaled to 0..10 of his maximum
+EHP_PTR = 0xFF7FE4       # the record EHP is reading
+
+
+def sethp_list():
+    """(scenario, character, HP) of every 'sethp' event: the bosses that have more than 10 HP"""
+    import story2
+    out = {}
+    for s in story2.SCEN:
+        for _, acts in s.get('events', []):
+            for a in acts:
+                if a[0] == 'sethp': out[(s['n'], a[1])] = max(out.get((s['n'], a[1]), 10), a[2])
+    return [(n, c, hp) for (n, c), hp in sorted(out.items())]
+
+
+def boss_max_hp(n, c):
+    """a boss's maximum HP: 10, or the HP a 'sethp' event of his scenario gives him (main, 2026-12-17: bosses
+    above 10 HP); the passive healing never lowers HP and never lifts it above this"""
+    import story2
+    hp = 10
+    for s in story2.SCEN:
+        if s['n'] == n:
+            for _, acts in s.get('events', []):
+                for a in acts:
+                    if a[0] == 'sethp' and a[1] == c: hp = max(hp, a[2])
+    return hp      # scenarios where Baldarov (char 1) fights for the Pale King
 
 
 def apply(b):
@@ -164,6 +209,11 @@ def apply(b):
         sprite[cid] = r.o16(0x2C48C + 2 * base)
     for cid, ov in OLD_CLASS_TWEAKS.items():
         for k, v in ov.items(): setw(cls[cid], F[k], v)
+    for cid, (base, ov) in CLONE_CLASSES.items():
+        assert cid not in NEW_CLASSES and not names[cid].strip(b' \xff'), cid     # a free slot of the original
+        rec = bytearray(r.orig[0x2C542 + 128 * base: 0x2C542 + 128 * base + 128])
+        for k, v in ov.items(): setw(rec, F[k], v)
+        cls[cid], names[cid], sprite[cid] = rec, names[base], sprite[base]
     # new sprites drawn for every new class (saga/sprites.py)
     import pixelart
     from gfxenc import Resources, encode2
@@ -317,10 +367,12 @@ SPRRES: movem.l a0,-(sp)                ; d1 = class -> d1 = its sprite resource
         r.patch(site, tramp['SBD0'], bytes.fromhex('04400041'), 'merc sprite')
     r.patch(0x14280, tramp['SBD2'], bytes.fromhex('04420041'), 'merc sprite')
     # new mechanic: at every new turn undead units (troop type 5) regain one soldier / hit point
-    a3 = r.alloc(0x80)
+    boss_tab = r.add(b''.join((n - 1).to_bytes(2, 'big') + c.to_bytes(2, 'big') + boss_max_hp(n, c).to_bytes(2, 'big')
+                              for n, c in BOSS_REGEN) + b'\xff\xff')
+    a3 = r.alloc(0x100)
     code3, _ = assemble(f'''
         addq.w  #1,$ffffaeb2.w
-        movem.l d0-d2/a0-a2,-(sp)
+        movem.l d0-d5/a0-a3,-(sp)
         lea     $ff517c.l,a1
         move.w  #255,d2
 rg_lp:  move.l  (a1)+,d0
@@ -341,12 +393,148 @@ rg_lp:  move.l  (a1)+,d0
         bne.w   rg_nx
         addq.b  #1,3(a2)
 rg_nx:  dbra    d2,rg_lp
-        movem.l (sp)+,d0-d2/a0-a2
+; 2026-12-17: the five great bosses and every living unit of their groups regain BOSS_HEAL HP at every new turn,
+; on their own (no action spent); a dead boss stops it. Table: scenario index, character; -1 ends.
+        move.w  $ffffaeac.l,d0
+        lea     ${boss_tab:x}.l,a0
+bs_t:   move.w  (a0)+,d1
+        bmi.w   bs_end
+        move.w  (a0)+,d2
+        move.w  (a0)+,d5                 ; the boss's own maximum HP (10, or more after a 'sethp' event)
+        cmp.w   d1,d0
+        bne.w   bs_t
+        lea     $ff537c.l,a1             ; group 8 (first enemy group)
+        moveq   #7,d3
+bs_g:   move.l  (a1),d1
+        beq.w   bs_ng
+        movea.l d1,a2
+        move.b  1(a2),d1
+        cmp.b   d2,d1
+        bne.w   bs_ng
+        move.b  2(a2),d1
+        andi.b  #6,d1
+        bne.w   bs_ng
+        movea.l a1,a3
+        moveq   #15,d4
+bs_s:   move.l  (a3)+,d1
+        beq.w   bs_sn
+        movea.l d1,a2
+        move.b  2(a2),d1
+        andi.b  #6,d1
+        bne.w   bs_sn
+        moveq   #0,d1
+        move.b  3(a2),d1
+        cmp.w   d5,d1                    ; already at (or above) the cap: leave it alone, never lower it
+        bcc.w   bs_sn
+        addq.w  #{BOSS_HEAL},d1
+        cmp.w   d5,d1
+        bls.w   bs_ok
+        move.w  d5,d1
+bs_ok:  move.b  d1,3(a2)
+bs_sn:  moveq   #10,d5                   ; the troops after the commander: up to 10
+        dbra    d4,bs_s
+        bra.w   bs_t                     ; one group per boss
+bs_ng:  lea     64(a1),a1
+        dbra    d3,bs_g
+        bra.w   bs_t
+bs_end: movem.l (sp)+,d0-d5/a0-a3
         rts''', a3)
     r.put(a3, code3)
     t = 0x30 + 6 * 6
     r.put(t, bytes.fromhex('4ef9') + a3.to_bytes(4, 'big'))
     r.patch(0xCEEA, bytes.fromhex('4eb8') + t.to_bytes(2, 'big'), bytes.fromhex('5278aeb2'), 'undead regeneration')
+    # 2026-12-17: bosses can have more than 10 HP ('sethp'). The engine took "HP == 10" for "full": its healing spells
+    # ($1C5A2, $1C5F8, $1C68C) then cut a 15-HP boss in their area down to 10, and the AI ($1A15E) made such a boss
+    # rest every turn. HP >= 10 now counts as full (beq -> bcc).
+    # 2026-12-17 (user: "10 HP of Chaos is not full: the AI rules for 10-HP units should work the same for bosses
+    # with more HP"): every AI rule reads a commander's HP through EHP: HP scaled to 0..10 of his own maximum
+    # (boss_max_hp: 'sethp' of the scenario, else 10), so 10 means full, 5 half, 3 badly hurt for a 30-HP boss too.
+    # Healing (rest, healing spells) fills up to that maximum instead of 10.
+    hp_tab = r.add(b''.join((n - 1).to_bytes(2, 'big') + c.to_bytes(2, 'big') + hp.to_bytes(2, 'big')
+                            for n, c, hp in sethp_list()) + b'\xff\xff')
+    a4 = r.alloc(0x180)
+    ehp_entries = ''.join(f"EHP{k}:  move.l  a{k},{EHP_PTR:#x}.l\n        bra.w   EHPC\n".replace('0x', '$') for k in range(5))
+    code4, L4 = assemble(f'''
+{ehp_entries}
+; HP of the record at (EHP_PTR) scaled to 0..10 of its maximum -> EHPV, flags = cmp(EHPV, 10)
+EHPC:   movem.l d0-d1/a0,-(sp)
+        movea.l ${EHP_PTR:x}.l,a0
+        bsr.w   MAXHP
+        moveq   #0,d0
+        move.b  3(a0),d0
+        cmpi.w  #10,d1
+        beq.w   eh_w
+        mulu.w  #10,d0
+        divu.w  d1,d0
+        andi.l  #$ffff,d0
+        cmpi.w  #{BOSS_HURT},d0          ; 2026-12-17 (user: "make them aggressive"): a boss above 10 HP counts as
+        bls.w   eh_w                     ; hurt only at a third of his HP or less; above that he fights as if full
+        moveq   #10,d0
+eh_w:   move.w  d0,${EHPV:x}.l
+        movem.l (sp)+,d0-d1/a0
+        cmpi.w  #10,${EHPV:x}.l
+        rts
+; record a0 -> d1 = its maximum HP (10 unless it is the commander of its group with a 'sethp' in this scenario)
+MAXHP:  movem.l d0/d2/a1,-(sp)
+        moveq   #10,d1
+        moveq   #0,d0
+        move.b  9(a0),d0
+        cmpi.w  #16,d0
+        bcc.w   mx_x
+        lsl.w   #6,d0
+        lea     $ff517c.l,a1
+        move.l  (a1,d0.w),d0
+        andi.l  #$ffffff,d0
+        move.l  a0,d2
+        andi.l  #$ffffff,d2
+        cmp.l   d0,d2
+        bne.w   mx_x
+        lea     ${hp_tab:x}.l,a1
+mx_l:   move.w  (a1)+,d0
+        bmi.w   mx_x
+        move.w  (a1)+,d2
+        cmp.w   $ffffaeac.l,d0
+        bne.w   mx_n
+        cmp.b   1(a0),d2
+        bne.w   mx_n
+        move.w  (a1),d1
+        bra.w   mx_x
+mx_n:   addq.l  #2,a1
+        bra.w   mx_l
+mx_x:   movem.l (sp)+,d0/d2/a1
+        rts
+; engine healing (rest / healing spells), record a2, amount d1: NE = already full; else HP = min(HP + d1, max)
+HCAP:   movem.l d1/a0,-(sp)
+        move.w  d1,d5
+        movea.l a2,a0
+        bsr.w   MAXHP
+        moveq   #0,d0
+        move.b  3(a2),d0
+        cmp.w   d1,d0
+        bcc.w   hc_full
+        add.w   d5,d0
+        cmp.w   d1,d0
+        bls.w   hc_w
+        move.w  d1,d0
+hc_w:   move.b  d0,3(a2)
+        movem.l (sp)+,d1/a0
+        moveq   #0,d5
+        rts
+hc_full:movem.l (sp)+,d1/a0
+        moveq   #1,d5
+        rts''', a4)
+    assert len(code4) <= 0x180, len(code4)
+    r.put(a4, code4)
+    b.EHP = {k: L4[f'EHP{k}'] for k in range(5)}
+    b.EHPV = EHPV
+    r.patch(0x1A15E, bytes.fromhex('4eb9') + L4['EHP3'].to_bytes(4, 'big'), bytes.fromhex('0c2b000a0003'),
+            'AI rest decision: HP scaled to the commander\'s own maximum')
+    r.patch(0x1A164, b'\x64', b'\x67', 'AI rest decision: full = scaled HP 10')
+    # the healing blocks: 'cmpi.b #10,3(a2) / beq full / ... / add.b d1,3(a2)' -> jsr HCAP / bne full
+    # (d0 is free there: every block restores d0-d7 on exit; HCAP leaves d6/d7)
+    for blk, end, full in ((0x1C5A2, 0x1C5C4, 0x1C5CE), (0x1C5F8, 0x1C61A, 0x1C61E), (0x1C68C, 0x1C6AE, 0x1C6B2)):
+        c = bytes.fromhex('4eb9') + L4['HCAP'].to_bytes(4, 'big') + bytes.fromhex('6600') + (full - (blk + 8)).to_bytes(2, 'big', signed=True)
+        r.patch(blk, c + bytes.fromhex('4e71') * ((end - blk - len(c)) // 2), r.orig[blk:end], 'healing up to the own maximum HP')
     # bug fix: reinforcement placement ($145A4) walks a 24-step offset table without an end check and runs away
     # (endless loop) when every tile around the entry point is taken; walk a 7x7 spiral instead and fall back
     # to the entry tile itself
@@ -449,6 +637,8 @@ ap_out: movea.l (a1),a3
     import pixelart
     for c in range(N_CLASS_OLD, N_CLASS):
         anim.append(pixelart.anim_handler(c) if c in pixelart.DESIGNS else anim[65])
+    for cid, (base, _) in CLONE_CLASSES.items():
+        anim[cid] = anim[base]
     r.repoint([0xE280], 0xFCBE, r.add(b''.join(struct.pack('>H', v) for v in anim)), 'combat animation handlers')
     # combat scene: per-class graphics table at $FD74 (91 entries) and 'class + 29' icons
     r.repoint([0xDF30], 0xFD74, a_spr, 'combat class graphics')
@@ -485,13 +675,15 @@ mx_lp:  move.w  (a0)+,d1
     # ---- characters ----
     for c, n in CHAR_NAMES.items():
         r.put(0x2B33A + 16 * c, n.ljust(15).encode()[:15] + b'\xff')
-    # 2026-12-08: the new characters get portraits painted anew (portraits.py), not recoloured old faces
-    import portraits
-    for c, paint in ({} if os.environ.get("SAGA_NOPORT") else portraits.CHARS).items():
-        tiles, pb = paint().md()
+    # 2026-12-17: the new characters' portraits come from the user's approved sheet (portraits7.py: crop, 48x48,
+    # own 15-colour palette each); Vorn (29) keeps the original face of char 60 through PORTRAITS below
+    import portraits7
+    new = {} if os.environ.get("SAGA_NOPORT") else portraits7.build()
+    for c, (g, pal) in new.items():
+        tiles, pb = portraits7.md(g, pal)
         r.w16(0x2AC8C + 6 * c, b.RES.add(encode2(tiles))); r.w32(0x2AC8E + 6 * c, r.add(pb))
     for c, (src, f) in PORTRAITS.items():
-        if c in portraits.CHARS and not os.environ.get("SAGA_NOPORT"): continue
+        if c in new: continue
         res = r.o16(0x2AC8C + 6 * src); pa = r.o32(0x2AC8E + 6 * src)
         if f:
             pa = r.add(shift_palette(bytes(r.orig[pa:pa + 32]), f))

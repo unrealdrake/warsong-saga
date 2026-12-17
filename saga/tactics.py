@@ -78,7 +78,7 @@ AG, AI = SYM['AG'], SYM['AI']
 
 
 def asm(src):
-    """@NAME -> absolute address of a scratch variable"""
+    """@NAME -> absolute address of a scratch variable (EHP0..4 / EHPV: content.py, set in apply)"""
     return re.sub(r'@(\w+)(\+1)?', lambda m: '$%x.l' % (SYM[m.group(1)] + (1 if m.group(2) else 0)), src)
 
 
@@ -176,6 +176,7 @@ def nb4(lab, cx, cy):
 
 
 def apply(b):
+    SYM.update({f'EHP{k}': v for k, v in b.EHP.items()}, EHPV=b.EHPV)   # 2026-12-17: scaled HP of bosses
     r = b.rom
     import os
     a_tab = tables(b)
@@ -413,7 +414,8 @@ TCORE:  movem.l d3-d7/a0-a4,-(sp)
         move.b  $c(a0),d0
         move.w  d0,@GY
         moveq   #0,d0
-        move.b  3(a0),d0
+        jsr     @EHP0
+        move.w  @EHPV,d0
         move.w  d0,@GHP
         move.w  #1,@GOK
 tc_g:   clr.w   @NTR                    ; the actor's soldiers
@@ -475,7 +477,8 @@ tc_cl:  move.w  d7,d3
         move.w  d0,@CX
         move.b  $c(a0),d0
         move.w  d0,@CY
-        move.b  3(a0),d0
+        jsr     @EHP0
+        move.w  @EHPV,d0
         move.w  d0,@CHP
         move.b  2(a0),d0
         move.w  d0,@CFL
@@ -713,7 +716,8 @@ ct_s:   move.w  d7,d3
         move.w  d0,@CX
         move.b  $c(a0),d0
         move.w  d0,@CY
-        move.b  3(a0),d0
+        jsr     @EHP0
+        move.w  @EHPV,d0
         move.w  d0,@CHP
         move.w  @CX,d1
         move.w  @CY,d2
@@ -998,7 +1002,8 @@ HELPQ:  movem.l d0-d7/a0-a4,-(sp)
         move.w  d7,d0
         add.w   d0,d0
         move.w  (a1,d0.w),@AFAC
-        cmpi.b  #7,3(a4)
+        jsr     @EHP4
+        cmpi.w  #7,@EHPV
         bcs.w   hk_b                    ; too hurt to help
         move.w  d7,@AG
         clr.w   @AI
@@ -1360,7 +1365,8 @@ TREATQ: movem.l d1-d7/a0-a1,-(sp)
         bsr.w   ADJH
         tst.w   d0
         bne.w   tq_no                   ; an enemy next to him
-        cmpi.b  #10,3(a1)
+        jsr     @EHP1
+        cmpi.w  #10,@EHPV
         bcs.w   tq_y                    ; hurt
         moveq   #0,d5
         moveq   #0,d7
@@ -1405,7 +1411,8 @@ RETQ:   movem.l d0-d7/a0-a2,-(sp)
         bsr.w   ROLEOF
         cmpi.w  #{R_HOLD},@ROL
         bne.w   rq_spell
-        cmpi.b  #5,3(a0)
+        jsr     @EHP0
+        cmpi.w  #5,@EHPV
         bhi.w   rq_hold
         bsr.w   HCMD
         movem.l (sp)+,d0-d7/a0-a2
@@ -1439,7 +1446,8 @@ rq_gt:  cmpi.w  #{R_GOTO},@ROL          ; p7: on the way to the goal, the engine
         move.l  #GOTOQ,40(sp)
         bra.w   rq_n
 rq_hp:
-        cmpi.b  #5,3(a0)
+        jsr     @EHP0
+        cmpi.w  #5,@EHPV
         bhi.w   rq_n
         move.w  d3,d6
         moveq   #1,d4
@@ -1492,11 +1500,13 @@ MOVEQ:  movem.l d0-d7/a0-a2,-(sp)
         beq.w   mq_x
         tst.w   d4
         beq.w   mq_c
-        cmpi.b  #3,3(a0)                ; 2026-12-09 (2): a soldier at HP 1-3 stops and treats too
+        jsr     @EHP0
+        cmpi.w  #3,@EHPV                ; 2026-12-09 (2): a soldier at HP 1-3 stops and treats too
         bhi.w   mq_x
 mq_c:   btst    #4,2(a0)
         bne.w   mq_x                    ; confused
-        cmpi.b  #9,3(a0)
+        jsr     @EHP0
+        cmpi.w  #9,@EHPV
         bhi.w   mq_x                    ; 2026-12-09: HP <= 9 (was 8): a hurt commander never just walks
         move.w  d3,@AG
         clr.w   @AI
@@ -1508,11 +1518,13 @@ mq_c:   btst    #4,2(a0)
         bsr.w   ROLEOF
         cmpi.w  #{R_GOTO},@ROL
         bne.w   mq_fo
-        cmpi.b  #4,3(a0)                ; story march: only a badly hurt one stops to treat
+        jsr     @EHP0
+        cmpi.w  #4,@EHPV                ; story march: only a badly hurt one stops to treat
         bhi.w   mq_x
 mq_fo:  cmpi.w  #{R_FOLLOW},@ROL
         bne.w   mq_t
-        cmpi.b  #7,3(a0)                ; a VIP at Garett's side treats at HP <= 7
+        jsr     @EHP0
+        cmpi.w  #7,@EHPV                ; a VIP at Garett's side treats at HP <= 7
         bhi.w   mq_x
 mq_t:
         move.l  #$ffffffff,-2(a2)       ; no move, no attack
@@ -1533,7 +1545,8 @@ STAYQ:  movem.l d0-d7/a0-a2,-(sp)
         bne.w   sy_x
         btst    #4,2(a0)
         bne.w   sy_x
-        cmpi.b  #10,3(a0)
+        jsr     @EHP0
+        cmpi.w  #10,@EHPV
         bcc.w   sy_x
         bsr.w   HCMD
 sy_x:   movem.l (sp)+,d0-d7/a0-a2
@@ -1541,9 +1554,11 @@ sy_x:   movem.l (sp)+,d0-d7/a0-a2
 HOLDQ:  jsr     $1a116.l               ; use the normal stationary hold action, even without soldiers
         movem.l (sp)+,d0-d4/d6-d7/a0-a2
         rts
-HLOW:   cmpi.b  #5,3(a3)
+HLOW:   jsr     @EHP3                   ; 2026-12-17: HP scaled to the commander's own maximum
+        cmpi.w  #5,@EHPV
         bls.w   hl_treat
-        cmpi.b  #7,3(a3)
+        jsr     @EHP3
+        cmpi.w  #7,@EHPV
         bhi.w   hl_position
         moveq   #0,d0
         move.b  9(a3),d0
@@ -1568,7 +1583,8 @@ hl_position:
         cmpi.b  #4,1(a3)
         bne.w   hl_fort
 hl_finish:
-        cmpi.b  #8,3(a3)
+        jsr     @EHP3
+        cmpi.w  #8,@EHPV
         bcs.w   hl_fort
         bsr.w   HFIN
         tst.w   d0
@@ -1576,7 +1592,8 @@ hl_finish:
         move.l  #$1a17e,(sp)
         rts
 hl_fort:
-        cmpi.b  #10,3(a3)
+        jsr     @EHP3
+        cmpi.w  #10,@EHPV
         bne.w   hl_spell
         bsr.w   HPICK
         tst.w   d0
@@ -1644,7 +1661,8 @@ hf_target:
         move.w  2(a4),d2
         jsr     $b550.l
         beq.w   hf_next
-        cmpi.b  #3,3(a0)
+        jsr     @EHP0
+        cmpi.w  #3,@EHPV
         bhi.w   hf_next
         move.w  (a4),(a1)+
         move.w  2(a4),(a1)+
@@ -1780,7 +1798,8 @@ LASTQ:  movem.l d0-d4/a0,-(sp)
         beq.w   lq_x
         tst.w   d4
         bne.w   lq_x
-        cmpi.b  #10,3(a0)
+        jsr     @EHP0
+        cmpi.w  #10,@EHPV
         bcc.w   lq_x
         bsr.w   HCMD
 lq_x:   movem.l (sp)+,d0-d4/a0
@@ -2817,7 +2836,8 @@ AIEND:  jsr     $1af7c.l
         beq.w   ae_x
         btst    #4,2(a0)                ; 2026-12-09 (2): soldiers too (an AI soldier at 1 HP just stood there)
         bne.w   ae_x                    ; confused
-        cmpi.b  #10,3(a0)
+        jsr     @EHP0
+        cmpi.w  #10,@EHPV
         bcc.w   ae_x
         bsr.w   HCMD
 ae_x:   movem.l (sp)+,d0-d4/a0

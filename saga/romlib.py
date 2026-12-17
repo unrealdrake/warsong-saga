@@ -5,7 +5,7 @@ ORIG_SIZE = 0x80000
 
 
 class Rom:
-    def __init__(self, data, size=0x200000):     # 2 MB since 2026-12-17 (1 MB was full; SRAM sits at $200001)
+    def __init__(self, data, size=0x100000):     # grows to 2 MB in alloc() when needed (SRAM sits at $200001)
         self.b = bytearray(size)
         self.b[:] = b'\xff' * size
         self.b[:len(data)] = data
@@ -33,7 +33,12 @@ class Rom:
         while self.ptr % align: self.ptr += 1
         a = self.ptr
         self.ptr += n
-        if self.ptr > len(self.b): raise MemoryError('ROM full')
+        if self.ptr > len(self.b):
+            # Leave smaller builds at 1 MiB. The expanded art uses the next
+            # standard cartridge size and the existing absolute addresses.
+            if self.ptr > 0x200000:
+                raise MemoryError('ROM full')
+            self.b.extend(b'\xff' * (0x200000 - len(self.b)))
         return a
 
     def add(self, data, align=2):

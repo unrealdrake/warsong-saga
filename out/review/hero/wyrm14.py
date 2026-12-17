@@ -1,0 +1,88 @@
+"""Ash Wyrm 108 v14 - user on v12: "like a dog". A wyrm is a serpent: a winged serpent with no legs. Coils lie on
+the ground (two bands), the fore-body rears up like a cobra in an S, wedge head with swept-back horns and a red eye,
+one huge membrane wing spread above the back (wrist claw on top, three fingers fanning back, scalloped edge),
+ember belly plates on the rearing front. Hand-drawn; outline is automatic."""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from draw import grid
+S = [
+#    012345678901234567890123
+    '.........ww.............',  # 0  wrist claw
+    '.llllllllll.....w.......',  # 1  leading finger, horn tip
+    '..bbbbbbbll......w......',  # 2
+    '....bbbbldl......lw.....',  # 3
+    '....bbbldbl.....lldll...',  # 4  head top
+    '...bbblbbbl....ldlrdlll.',  # 5  eye r
+    '..bblbbbbdl....ddddddddw',  # 6  snout
+    '.lbbbbbbldl.....dnkkkkk.',  # 7  mouth line, second finger tip at x1
+    '....bbbbldl.....ddnnnn..',  # 8  jaw
+    '.....bblbdl....dddn.....',  # 9  neck
+    '....bblbbdl...lddkb.....',  # 10 belly plates with lines
+    '...lbbbbbdl..lddyr......',  # 11 third finger tip
+    '......bbbbl..lddkb......',  # 12
+    '.......bbbldlddyr.......',  # 13 wing root on the back
+    '..........llddkbn.......',  # 14
+    '...lllllll.lddyrn.......',  # 15 back coil (behind the neck)
+    '..lddddddddklddkbn.lw...',  # 16 tail tip comes out on the right
+    '.lddnnnnnnnklddyrnldl...',  # 17
+    '.ldkkkkkkkkkkkdkbkddn...',  # 18 back coil / front coil
+    '.ldlllllllllllddyrdn....',  # 19 front coil
+    '..dddkddddkddddrrdn.....',  # 20
+    '...nnnnnnnnnnnnnnn......',  # 21
+    '..____________________..',  # 22
+    '........................',  # 23
+]
+for r in S: assert len(r) == 24, r
+def edit(rows, ed):
+    g = [list(r) for r in rows]
+    for y, x, t in ed:
+        for i, c in enumerate(t):
+            if c != ' ': g[y][x + i] = c
+    return [''.join(r) for r in g]
+# A: breath - jaw drops, fire in the mouth
+A = edit(S, [(6, 15, 'ddddddddw'), (7, 16, 'dkyyywwy'), (8, 16, 'dknrryy.'), (9, 15, 'dddnkkk.')])
+# B: wing down-stroke - wing swept low and back over the coils
+B = edit(S, [(y, 0, '.' * 12) for y in range(0, 15)] + [
+    (7, 9, 'l'), (8, 8, 'ld'),
+    (9, 0, 'wllllllldl'),
+    (10, 1, 'bbbbbldbl'),
+    (11, 2, 'bbbldbbbl'),
+    (12, 0, 'lbbbldbbbbl'),
+    (13, 2, 'bbldbbbbldl'),
+    (14, 0, 'lbbbbbbbbb'),
+    (15, 3, 'bb'),
+])
+for r in A + B: assert len(r) == 24, r
+NUM = grid(S, 24)
+BIG = [NUM, grid(A, 24), grid(B, 24)]
+W1 = [
+    '.......w........',
+    '.lllllll...w....',
+    '..bbbbll...lw...',
+    '...bbldl..llrll.',
+    '..bbldbl..dddddw',
+    '.bbbbbdl...dnkk.',
+    '...bbbbl..ddn...',
+    '....bbbl.ldyr...',
+    '........lldkb...',
+    '..llllll.ldyr...',
+    '.lddddddkldkb.lw',
+    '.ldkkkkkkkkyrkdl',
+    '.ldllllllllyrdn.',
+    '..ddkdddkdddrn..',
+    '...nnnnnnnnnn...',
+    '................',
+]
+W2 = edit(W1, [(y, 0, '.' * 8) for y in range(0, 9)] + [
+    (3, 7, 'l'), (4, 6, 'ld'),
+    (5, 0, 'wllllld'),
+    (6, 1, 'bbbldbl'),
+    (7, 0, 'lbbldbbl'),
+    (8, 1, 'bbbbbbl'),
+    (10, 13, '...'), (9, 14, 'lw'), (10, 14, 'l'),
+])
+for r in W1 + W2: assert len(r) == 16, r
+import wyrm12
+SMALL = [grid(W1, 16), grid(W2, 16)]
+PROJ = wyrm12.PROJ
+FRAMES = BIG + SMALL + [PROJ]

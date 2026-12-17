@@ -1,0 +1,121 @@
+originals, middle 80% (n={'walk': 86, 'stand16': 52, 'stand24': 34}):
+  walk     black 0.41..0.58  crumbs/100px 15.82..30.0  mean_shape_px 1.5..2.2  slab_px 4..28
+  stand16  black 0.41..0.58  crumbs/100px 17.06..27.0  mean_shape_px 1.6..2.2  slab_px 0..31
+  stand24  black 0.44..0.58  crumbs/100px 16.45..26.28  mean_shape_px 1.6..2.2  slab_px 4..34
+
+91 Sword Saint
+  walk1     black 0.55 crumbs  15.2 shape 2.2 slab  10 acc {'gold': 1}   <-- crumbs/100px 15.21 (15.82..30.0); spikes [(12, 7), (15, 15)]
+  walk2     black 0.56 crumbs  16.3 shape 2.1 slab  14 acc {'gold': 1}   <-- spikes [(12, 7)]
+  stand24   black 0.47 crumbs  10.3 shape 3.5 slab   6 acc {'gold': 2}   <-- crumbs/100px 10.31 (16.45..26.28); mean_shape_px 3.5 (1.6..2.2); spikes [(23, 18), (19, 22)]
+  strike24  black 0.47 crumbs   7.5 shape 4.2 slab   6 acc {'gold': 2}   <-- crumbs/100px 7.51 (16.45..26.28); mean_shape_px 4.2 (1.6..2.2); spikes [(23, 11), (19, 22)]
+  rear24    black 0.45 crumbs   7.7 shape 4.3 slab  12 acc {'gold': 3}   <-- crumbs/100px 7.71 (16.45..26.28); mean_shape_px 4.3 (1.6..2.2); spikes [(16, 0), (19, 10), (19, 22)]
+  proj      black 0.35 crumbs   5.4 shape 5.0 slab   0 acc {}   <-- spikes [(1, 0)]
+
+92 High King
+  walk1     black 0.38 crumbs  17.9 shape 2.5 slab   4 acc {'gold': 4}   <-- black 0.38 (0.41..0.58); mean_shape_px 2.5 (1.5..2.2)
+  walk2     black 0.38 crumbs  18.2 shape 2.4 slab   4 acc {'gold': 4}   <-- black 0.38 (0.41..0.58); mean_shape_px 2.4 (1.5..2.2)
+  stand24   black 0.43 crumbs   9.3 shape 3.8 slab  20 acc {'gold': 7, 'blue': 5}   <-- black 0.43 (0.44..0.58); crumbs/100px 9.27 (16.45..26.28); mean_shape_px 3.8 (1.6..2.2); spikes [(8, 0), (11, 0), (14, 0), (20, 2), (23, 8)]; accent {'gold': 7, 'blue': 5}
+  strike24  black 0.40 crumbs  11.0 shape 3.5 slab  22 acc {'gold': 7, 'light-blue': 1, 'blue': 5}   <-- black 0.4 (0.44..0.58); crumbs/100px 10.98 (16.45..26.28); mean_shape_px 3.5 (1.6..2.2); spikes [(8, 0), (11, 0), (14, 0)]; accent {'gold': 7, 'light-blue': 1, 'blue': 5}
+  rear24    black 0.42 crumbs   9.5 shape 3.8 slab  14 acc {'gold': 7, 'light-blue': 1, 'blue': 5}   <-- black 0.42 (0.44..0.58); crumbs/100px 9.47 (16.45..26.28); mean_shape_px 3.8 (1.6..2.2); spikes [(8, 0), (11, 0), (14, 0), (20, 0), (23, 6), (18, 20)]; accent {'gold': 7, 'light-blue': 1, 'blue': 5}
+  proj      black 0.00 crumbs  44.3 shape 1.7 slab   0 acc {'light-blue': 3}
+
+93 Rune Knight
+  walk1     black 0.45 crumbs  17.5 shape 2.2 slab  10 acc {'blue': 3, 'gold': 2}
+  walk2     black 0.49 crumbs  18.9 shape 2.0 slab  10 acc {'blue': 3, 'gold': 2}   <-- spikes [(14, 13)]
+  stand24   black 0.42 crumbs  15.3 shape 2.7 slab  12 acc {'blue': 2, 'gold': 3}   <-- black 0.42 (0.44..0.58); crumbs/100px 15.27 (16.45..26.28); mean_shape_px 2.7 (1.6..2.2); spikes [(21, 19)]
+  strike24  black 0.42 crumbs  15.1 shape 2.7 slab  43 acc {'blue': 2, 'gold': 2}   <-- black 0.42 (0.44..0.58); crumbs/100px 15.07 (16.45..26.28); mean_shape_px 2.7 (1.6..2.2); slab_px 43 (4..34); spikes [(21, 19)]
+  rear24    black 0.43 crumbs  15.2 shape 2.6 slab  12 acc {'blue': 2, 'gold': 3}   <-- black 0.43 (0.44..0.58); crumbs/100px 15.21 (16.45..26.28); mean_shape_px 2.6 (1.6..2.2)
+  proj      black 0.58 crumbs  11.0 shape 2.7 slab   0 acc {'blue': 1, 'light-blue': 1}   <-- spikes [(15, 4)]
+
+94 Star Ranger
+  walk1     black 0.56 crumbs  10.2 shape 2.6 slab  14 acc {'gold': 1}   <-- crumbs/100px 10.19 (15.82..30.0); mean_shape_px 2.6 (1.5..2.2); spikes [(0, 15), (12, 15)]
+  walk2     black 0.55 crumbs  11.8 shape 2.5 slab  12 acc {'gold': 1}   <-- crumbs/100px 11.82 (15.82..30.0); mean_shape_px 2.5 (1.5..2.2); spikes [(0, 12), (1, 15)]
+  stand24   black 0.64 crumbs   9.3 shape 2.5 slab  84 acc {'gold': 2}   <-- black 0.64 (0.44..0.58); crumbs/100px 9.33 (16.45..26.28); mean_shape_px 2.5 (1.6..2.2); slab_px 84 (4..34); spikes [(19, 1), (19, 11), (20, 22)]
+  strike24  black 0.68 crumbs   6.4 shape 2.9 slab  82 acc {}   <-- black 0.68 (0.44..0.58); crumbs/100px 6.37 (16.45..26.28); mean_shape_px 2.9 (1.6..2.2); slab_px 82 (4..34); spikes [(23, 10), (20, 22)]
+  rear24    black 0.63 crumbs  10.5 shape 2.4 slab  84 acc {'gold': 2}   <-- black 0.63 (0.44..0.58); crumbs/100px 10.54 (16.45..26.28); mean_shape_px 2.4 (1.6..2.2); slab_px 84 (4..34); spikes [(17, 0), (21, 1), (23, 3), (19, 11), (22, 11), (20, 22)]
+  proj      black 0.00 crumbs  39.1 shape 2.1 slab   0 acc {'gold': 2}
+
+95 Cavalier Lord
+  walk1     black 0.49 crumbs  19.6 shape 2.1 slab  20 acc {'gold': 3}
+  walk2     black 0.53 crumbs  18.1 shape 2.1 slab  26 acc {'gold': 3}
+  stand24   black 0.43 crumbs  15.6 shape 2.6 slab  24 acc {'gold': 4, 'blue': 1}   <-- black 0.43 (0.44..0.58); crumbs/100px 15.58 (16.45..26.28); mean_shape_px 2.6 (1.6..2.2); spikes [(21, 19)]
+  strike24  black 0.43 crumbs  15.6 shape 2.6 slab  24 acc {'gold': 4, 'blue': 1}   <-- black 0.43 (0.44..0.58); crumbs/100px 15.58 (16.45..26.28); mean_shape_px 2.6 (1.6..2.2); spikes [(21, 19)]
+  rear24    black 0.44 crumbs  15.2 shape 2.7 slab  18 acc {'gold': 4, 'blue': 1}   <-- crumbs/100px 15.16 (16.45..26.28); mean_shape_px 2.7 (1.6..2.2)
+  proj      black 0.66 crumbs  10.8 shape 2.7 slab   0 acc {'gold': 3}   <-- spikes [(12, 0)]
+
+96 Spellblade
+  walk1     black 0.47 crumbs  20.8 shape 2.0 slab  10 acc {'blue': 1, 'gold': 2}
+  walk2     black 0.50 crumbs  21.0 shape 1.8 slab  10 acc {'blue': 1, 'gold': 2}   <-- spikes [(14, 13)]
+  stand24   black 0.45 crumbs  17.6 shape 2.3 slab  14 acc {'blue': 3, 'gold': 3}   <-- mean_shape_px 2.3 (1.6..2.2); spikes [(21, 19)]
+  strike24  black 0.45 crumbs  16.9 shape 2.4 slab  16 acc {'blue': 3, 'gold': 3}   <-- mean_shape_px 2.4 (1.6..2.2); spikes [(21, 19)]
+  rear24    black 0.47 crumbs  17.4 shape 2.3 slab  14 acc {'blue': 3, 'gold': 3}   <-- mean_shape_px 2.3 (1.6..2.2)
+  proj      black 0.55 crumbs   8.5 shape 4.2 slab   0 acc {'light-blue': 3}   <-- spikes [(2, 0), (3, 1), (2, 7)]
+
+97 Bastion
+  walk1     black 0.45 crumbs  32.8 shape 1.5 slab  27 acc {'blue': 1, 'gold': 3}   <-- crumbs/100px 32.81 (15.82..30.0)
+  walk2     black 0.50 crumbs  30.0 shape 1.5 slab  27 acc {'blue': 1, 'gold': 3}   <-- crumbs/100px 30.04 (15.82..30.0)
+  stand24   black 0.54 crumbs  17.9 shape 2.1 slab  56 acc {'blue': 1, 'gold': 7}   <-- slab_px 56 (4..34); accent {'blue': 1, 'gold': 7}
+  strike24  black 0.53 crumbs  18.3 shape 2.1 slab  44 acc {'blue': 1, 'gold': 7}   <-- slab_px 44 (4..34); accent {'blue': 1, 'gold': 7}
+  rear24    black 0.53 crumbs  16.6 shape 2.2 slab  56 acc {'blue': 1, 'gold': 7}   <-- slab_px 56 (4..34); accent {'blue': 1, 'gold': 7}
+  proj      black 0.73 crumbs   9.5 shape 2.2 slab   0 acc {}
+
+98 Tide Lord
+  walk1     black 0.42 crumbs  23.8 shape 2.0 slab   6 acc {'light-blue': 2, 'gold': 1, 'blue': 3}
+  walk2     black 0.43 crumbs  25.0 shape 1.9 slab  10 acc {'light-blue': 2, 'gold': 1, 'blue': 1}
+  stand24   black 0.52 crumbs  14.5 shape 2.7 slab  83 acc {'gold': 2, 'light-blue': 5, 'blue': 7}   <-- crumbs/100px 14.48 (16.45..26.28); mean_shape_px 2.7 (1.6..2.2); slab_px 83 (4..34); accent {'gold': 2, 'light-blue': 5, 'blue': 7}
+  strike24  black 0.55 crumbs  15.2 shape 2.4 slab  60 acc {'light-blue': 5, 'gold': 4, 'blue': 4}   <-- crumbs/100px 15.23 (16.45..26.28); mean_shape_px 2.4 (1.6..2.2); slab_px 60 (4..34)
+  rear24    black 0.52 crumbs  15.3 shape 2.5 slab  89 acc {'gold': 2, 'light-blue': 5, 'blue': 7}   <-- crumbs/100px 15.26 (16.45..26.28); mean_shape_px 2.5 (1.6..2.2); slab_px 89 (4..34); accent {'gold': 2, 'light-blue': 5, 'blue': 7}
+  proj      black 0.32 crumbs  17.2 shape 3.0 slab   0 acc {'light-blue': 3, 'blue': 2}
+
+99 Dragon Lord
+  walk1     black 0.53 crumbs  22.4 shape 1.8 slab  16 acc {'blue': 1}
+  walk2     black 0.53 crumbs  21.7 shape 1.9 slab  16 acc {'blue': 1}
+  stand24   black 0.57 crumbs  23.1 shape 1.6 slab  54 acc {'blue': 1, 'gold': 2}   <-- slab_px 54 (4..34); spikes [(23, 17)]
+  strike24  black 0.57 crumbs  22.9 shape 1.7 slab  52 acc {'blue': 1, 'gold': 2}   <-- slab_px 52 (4..34); spikes [(23, 18)]
+  rear24    black 0.64 crumbs  16.8 shape 1.8 slab  43 acc {}   <-- black 0.64 (0.44..0.58); slab_px 43 (4..34)
+  proj      black 0.51 crumbs   0.0 shape 6.0 slab   0 acc {'gold': 1}
+
+100 Archsage
+  walk1     black 0.45 crumbs  15.1 shape 2.9 slab  12 acc {'blue': 2, 'gold': 2}   <-- crumbs/100px 15.09 (15.82..30.0); mean_shape_px 2.9 (1.5..2.2); spikes [(13, 15)]
+  walk2     black 0.48 crumbs  16.1 shape 2.7 slab  12 acc {'blue': 2, 'gold': 2}   <-- mean_shape_px 2.7 (1.5..2.2)
+  stand24   black 0.38 crumbs  10.0 shape 4.0 slab  12 acc {'blue': 4, 'gold': 3}   <-- black 0.38 (0.44..0.58); crumbs/100px 10.02 (16.45..26.28); mean_shape_px 4.0 (1.6..2.2)
+  strike24  black 0.38 crumbs  10.0 shape 4.2 slab  12 acc {'blue': 4, 'gold': 3}   <-- black 0.38 (0.44..0.58); crumbs/100px 10.02 (16.45..26.28); mean_shape_px 4.2 (1.6..2.2); spikes [(19, 3)]
+  rear24    black 0.38 crumbs  10.7 shape 3.9 slab   4 acc {'blue': 3, 'gold': 3}   <-- black 0.38 (0.44..0.58); crumbs/100px 10.66 (16.45..26.28); mean_shape_px 3.9 (1.6..2.2); spikes [(20, 3)]
+  proj      black 0.00 crumbs  71.0 shape 1.3 slab   0 acc {}
+
+101 Hierophant
+  walk1     black 0.42 crumbs  18.0 shape 2.6 slab   4 acc {'blue': 3, 'gold': 3}   <-- mean_shape_px 2.6 (1.5..2.2)
+  walk2     black 0.44 crumbs  18.8 shape 2.4 slab   4 acc {'blue': 3, 'gold': 3}   <-- mean_shape_px 2.4 (1.5..2.2)
+  stand24   black 0.36 crumbs  13.0 shape 3.5 slab   4 acc {'blue': 3, 'gold': 3}   <-- black 0.36 (0.44..0.58); crumbs/100px 13.03 (16.45..26.28); mean_shape_px 3.5 (1.6..2.2); spikes [(20, 22)]
+  strike24  black 0.32 crumbs   8.9 shape 5.1 slab   4 acc {'blue': 3, 'gold': 3, 'light-blue': 2}   <-- black 0.32 (0.44..0.58); crumbs/100px 8.91 (16.45..26.28); mean_shape_px 5.1 (1.6..2.2); spikes [(20, 22)]
+  rear24    black 0.36 crumbs  11.3 shape 4.1 slab   4 acc {'blue': 3, 'gold': 3}   <-- black 0.36 (0.44..0.58); crumbs/100px 11.29 (16.45..26.28); mean_shape_px 4.1 (1.6..2.2); spikes [(17, 8), (20, 22)]
+  proj      black 0.00 crumbs   6.1 shape 9.4 slab   0 acc {'light-blue': 2}
+
+102 Songkeeper
+  walk1     black 0.45 crumbs  13.3 shape 2.9 slab  32 acc {'blue': 3, 'gold': 2}   <-- crumbs/100px 13.3 (15.82..30.0); mean_shape_px 2.9 (1.5..2.2); slab_px 32 (4..28); spikes [(15, 1)]
+  walk2     black 0.46 crumbs  12.7 shape 2.9 slab  33 acc {'blue': 3, 'gold': 2}   <-- crumbs/100px 12.71 (15.82..30.0); mean_shape_px 2.9 (1.5..2.2); slab_px 33 (4..28); spikes [(15, 1)]
+  stand     black 0.47 crumbs  14.2 shape 2.7 slab  26 acc {'blue': 3, 'gold': 2}   <-- crumbs/100px 14.22 (17.06..27.0); mean_shape_px 2.7 (1.6..2.2); spikes [(15, 1), (15, 13)]
+  attack    black 0.46 crumbs  15.9 shape 2.6 slab  26 acc {'blue': 3, 'gold': 2}   <-- crumbs/100px 15.86 (17.06..27.0); mean_shape_px 2.6 (1.6..2.2); spikes [(15, 13)]
+  fallen    black 0.45 crumbs  13.4 shape 2.8 slab   0 acc {'blue': 2}   <-- crumbs/100px 13.45 (17.06..27.0); mean_shape_px 2.8 (1.6..2.2)
+  proj      black 0.00 crumbs  23.7 shape 2.9 slab   0 acc {'gold': 3}
+
+103 Seraph
+  walk1     black 0.37 crumbs  13.0 shape 3.3 slab  18 acc {'blue': 1, 'light-blue': 2, 'gold': 2}   <-- black 0.37 (0.41..0.58); crumbs/100px 13.03 (15.82..30.0); mean_shape_px 3.3 (1.5..2.2); spikes [(0, 13)]
+  walk2     black 0.36 crumbs  12.7 shape 3.3 slab  18 acc {'blue': 1, 'light-blue': 2, 'gold': 2}   <-- black 0.36 (0.41..0.58); crumbs/100px 12.71 (15.82..30.0); mean_shape_px 3.3 (1.5..2.2); spikes [(0, 15)]
+  stand     black 0.37 crumbs  13.0 shape 3.3 slab  18 acc {'blue': 1, 'light-blue': 2, 'gold': 2}   <-- black 0.37 (0.41..0.58); crumbs/100px 13.03 (17.06..27.0); mean_shape_px 3.3 (1.6..2.2); spikes [(0, 13)]
+  attack    black 0.34 crumbs  13.0 shape 3.3 slab  18 acc {'blue': 1, 'light-blue': 2, 'gold': 2}   <-- black 0.34 (0.41..0.58); crumbs/100px 13.03 (17.06..27.0); mean_shape_px 3.3 (1.6..2.2); spikes [(0, 13)]
+  fallen    black 0.46 crumbs  16.2 shape 2.4 slab   0 acc {'blue': 3, 'light-blue': 1}   <-- crumbs/100px 16.2 (17.06..27.0); mean_shape_px 2.4 (1.6..2.2)
+  proj      black 0.00 crumbs  29.3 shape 2.9 slab   0 acc {'light-blue': 1}
+
+104 Revenant
+  walk1     black 0.42 crumbs  18.8 shape 2.1 slab  21 acc {'gold': 1, 'blue': 2}
+  walk2     black 0.43 crumbs  19.2 shape 2.1 slab  21 acc {'gold': 1, 'blue': 2}
+  proj      black 0.21 crumbs  14.3 shape 3.1 slab   0 acc {}   <-- spikes [(6, 0), (6, 7)]
+
+109 Valkyrie
+  walk1     black 0.52 crumbs  16.3 shape 2.3 slab  40 acc {}   <-- mean_shape_px 2.3 (1.5..2.2); slab_px 40 (4..28); double_black 1
+  walk2     black 0.53 crumbs  17.8 shape 2.2 slab  32 acc {}   <-- slab_px 32 (4..28); double_black 1
+  stand     black 0.52 crumbs  16.3 shape 2.3 slab  40 acc {}   <-- crumbs/100px 16.33 (17.06..27.0); mean_shape_px 2.3 (1.6..2.2); slab_px 40 (0..31); double_black 1
+  attack    black 0.50 crumbs  17.1 shape 2.3 slab  28 acc {}   <-- mean_shape_px 2.3 (1.6..2.2)
+  fallen    black 0.53 crumbs  21.7 shape 1.9 slab   8 acc {}   <-- double_black 1
+  proj      black 0.00 crumbs  80.0 shape 1.2 slab   0 acc {}

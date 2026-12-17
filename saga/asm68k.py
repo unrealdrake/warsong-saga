@@ -172,6 +172,9 @@ class Asm:
             m1, r1, _ = ea(0)
             assert m1 == 0 and base != 'cmp'
             W(code | (r1 << 9) | ((4 + sz) << 6) | (m2 << 3) | r2); E(x2); return out
+        if base == 'eor':                       # eor.size Dn,<ea>
+            _, dn, _ = ea(0); m, r, x = ea(1)
+            W(0xB100 | (dn << 9) | (sz << 6) | (m << 3) | r); E(x); return out
         if base in ('mulu', 'muls', 'divu', 'divs'):
             m, r, x = ea(0, 1); _, dn, _ = ea(1)
             code = {'mulu': 0xC0C0, 'muls': 0xC1C0, 'divu': 0x80C0, 'divs': 0x81C0}[base]

@@ -149,7 +149,8 @@ def tune(b, rom, crec, scen):
         before = P()
         ceil = m.ceiling(en, rg, ev)
         goal = min(target[n - 1] * (1 - FATAL_STEP * d['fatal']) * d.get('press', 1.0), CEIL * ceil)   # press: dips (S4, S15)
-        units = en + [u for g, t in rg if g and g[0][0] >= 15 for u in g]
+        units = [u for u in en + [u for g, t in rg if g and g[0][0] >= 15 for u in g]
+                 if u[0] not in d.get('pinned', ())]          # pinned: bosses the tuning must not touch
         for it in range(40):
             p = P()
             if abs(p - goal) / goal < 0.06: break

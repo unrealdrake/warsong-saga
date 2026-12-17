@@ -1,0 +1,30 @@
+import os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from draw import grid
+S=[
+'.bbbb.dk...kd..kkd......',
+'bbbrrrld....ylkdrlrbb...',
+'kbkkbyl....kbyrrybbbbb..',
+'.kdbbrr...dlbrlyrrkdddk.',
+'.krrbbk.bbkrrrdrrrbbbk..',
+'.brdrbrbbrbbrrrrrrbrrb..',
+'krdbrkryryrbbrrryybbbb..',
+'brkbrkbrrrrbbkrbbyrbdbb.',
+'brdrrkbrrbrrbdbrbblbdbb.',
+'bbkbbbryrrrdbrbkbkkbbbk.',
+'k..krrrrbbyyrbddkbbbb...',
+'...kryrbbbrrrbrkbrrbk...',
+'..kbrrrkbbrrrbyk.bbbk...',
+'.krrrrb.brryrbrbkbryyb..',
+'.lrrbl.krrrrrbrbkldbll..',
+'.ddlkdkbrbryrbbrbk..dd..',
+'.kkdkkbrrdbrrbbrrk......',
+'kkkkkdyrbdkrrddryrkbk...',
+'kkkkkbybbbbkbdbbrybkbb..',
+'kkkkkrrrrbkkkkbbbrrkkbb.',
+'.kkkkrrbbkkkkkkkrrrrkk..',
+'..kdlrrldk...kkkrdrrll..',
+'..kddkddkk.....kkddddd..',
+'........................',
+]
+NUM=grid(S,24)

@@ -7,7 +7,7 @@ import ctypes, struct, sys
 from unicorn import Uc, UC_ARCH_M68K, UC_MODE_BIG_ENDIAN, UC_PROT_ALL, UcError
 from unicorn.m68k_const import *
 
-SENTINEL = 0x001FFFF0          # return address; ROM area is mapped 2 MB so this is always valid
+SENTINEL = 0x000FFFF0          # return address; ROM area is mapped 1 MB so this is always valid
 RAM = 0x10000
 
 
@@ -16,8 +16,9 @@ class Emu:
         self.rom = rom
         uc = self.uc = Uc(UC_ARCH_M68K, UC_MODE_BIG_ENDIAN)
         uc.ctl_set_cpu_model(UC_CPU_M68K_M68000)   # default model is ColdFire, which rejects 68000 code
-        uc.mem_map(0, 0x200000, UC_PROT_ALL)
-        uc.mem_write(0, bytes(rom[:0x200000]))
+        rom_size = max(0x100000, (len(rom) + 0xfff) & ~0xfff)
+        uc.mem_map(0, rom_size, UC_PROT_ALL)
+        uc.mem_write(0, bytes(rom))
         # 64 KB work RAM, visible both at $FF0000 and $FFFF0000 (24-bit bus mirror)
         self.ram = ctypes.create_string_buffer(RAM)
         uc.mem_map_ptr(0x00FF0000, RAM, UC_PROT_ALL, self.ram)

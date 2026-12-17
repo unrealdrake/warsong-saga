@@ -12,7 +12,7 @@ from asm68k import assemble
 # condition types
 C_TURN, C_CHAR_DEAD, C_ALL_ENEMIES_DEAD, C_HERO_DEAD, C_HERO_IN_RECT, C_CHAR_IN_RECT, C_ENEMIES_LEFT, C_ENEMY_IN_RECT, C_TURN_GE, C_TURN_ALIVE = range(10)
 # action ops
-A_END, A_DIALOG, A_REINF, A_WIN, A_LOSE, A_SETCLASS, A_REMOVE_HERO, A_GIVE_ITEM, A_UNPETRIFY, A_REVIVE, A_TRANSFORM, A_BETRAY, A_LOSE_IN, A_SOUND, A_MUSIC, A_CLEAR_GROUP = range(16)
+A_END, A_DIALOG, A_REINF, A_WIN, A_LOSE, A_SETCLASS, A_REMOVE_HERO, A_GIVE_ITEM, A_UNPETRIFY, A_REVIVE, A_TRANSFORM, A_BETRAY, A_LOSE_IN, A_SOUND, A_MUSIC, A_CLEAR_GROUP, A_SET_HP = range(17)
 
 GENERIC_SRC = r'''
 ; ---------------------------------------------------------------- conditions
@@ -450,7 +450,7 @@ a_14:   cmpi.w  #14,d0              ; music track p1 until the next phase (mecha
         bsr.w   MUSJ
         bra.w   a_lp
 a_15:   cmpi.w  #15,d0              ; clear every unit of a char's player group after the commander falls
-        bne.w   a_done
+        bne.w   a_16
         move.w  (a0)+,d1
         moveq   #0,d2
 cl_lp:  move.w  d2,d0
@@ -471,6 +471,14 @@ cl_sn:  dbra    d3,cl_s
 cl_nx:  addq.w  #1,d2
         cmpi.w  #8,d2
         blt.w   cl_lp
+        bra.w   a_lp
+a_16:   cmpi.w  #16,d0              ; set a living enemy commander's HP (boss phases)
+        bne.w   a_done
+        move.w  (a0)+,d1
+        move.w  (a0)+,d5
+        bsr.w   findchar
+        beq.w   a_lp
+        move.b  d5,3(a3)
         bra.w   a_lp
 a_done: cmpi.w  #3,d4
         bne.w   a_dl
@@ -522,7 +530,7 @@ class EventBuilder:
         return self.stub(self.gcond, self.rom.add(d))
 
     def action(self, ops):
-        """ops: list like [('dialog', addr), ('reinf', g), ('win',), ('lose',), ('setclass', ch, cls), ('remove', ch), ('item', mask)]"""
+        """ops: list like [('dialog', addr), ('reinf', g), ('win',), ('lose',), ('setclass', ch, cls), ('sethp', ch, hp), ('remove', ch), ('item', mask)]"""
         d = bytearray()
         for op in ops:
             k = op[0]
@@ -540,6 +548,7 @@ class EventBuilder:
             elif k == 'sound': d += A_SOUND.to_bytes(2, 'big') + op[1].to_bytes(2, 'big')     # ('sound', sfx $21..)
             elif k == 'music': d += A_MUSIC.to_bytes(2, 'big') + op[1].to_bytes(2, 'big')     # ('music', track 1..$10)
             elif k == 'clear': d += A_CLEAR_GROUP.to_bytes(2, 'big') + op[1].to_bytes(2, 'big')
+            elif k == 'sethp': d += A_SET_HP.to_bytes(2, 'big') + op[1].to_bytes(2, 'big') + op[2].to_bytes(2, 'big')
             elif k == 'losein':          # ('losein', set of scenario numbers 1..48)
                 m = sum(1 << (n - 1) for n in op[1])
                 d += A_LOSE_IN.to_bytes(2, 'big') + b''.join(((m >> (16 * w)) & 0xFFFF).to_bytes(2, 'big') for w in range(3))

@@ -363,17 +363,31 @@ for k, v in DESIGNS.items():
     if v[0] in ('wyrm', 'serpent'): WEAPON_OF[k] = 'fire'
 
 # combat animation handler for each kind (22-tile sprites)
+ARCH_HANDLER = 0x24EC    # mechanics.py: Archsage's big-class handler (ten bolts), after the Star Ranger's bytes
+STAR_HANDLER = 0x2436    # mechanics.py: the big-class handler with Ganelon's attack, in the dead $2400.. bytes
 ANIM = {'cmd_melee': 0x1CFC, 'cmd_mage': 0x2108, 'cmd_holy': 0x22E4, 'm_melee': 0x3AE, 'm_archer': 0x9D0, 'm_flyer': 0xFE4}
 
 
 def resource(cid):
-    import sprites2_classes                       # hand-drawn figures (the procedural ones above are kept for reference)
-    if cid in sprites2_classes.C: return sprites2_classes.resource(cid)
+    import hero_motion
+    import sprites2_classes
+    if cid in sprites2_classes.C:
+        art = hero_motion.resource(cid, sprites2_classes.resource(cid))
+        if cid == 104:
+            import giant104
+            return giant104.build(art)[0]
+        return art
     kind, look = DESIGNS[cid]
     return to_tiles(build_frames(kind, look), weapon_tile(WEAPON_OF[cid]))
 
 
 def anim_handler(cid):
+    if cid == 100: return ARCH_HANDLER              # 2026-12-10 Archsage: big frames + ten bolts, one per target (mechanics)
+    if cid == 101: return ARCH_HANDLER              # 2026-12-11 Hierophant: the same handler; mechanics gives him the beam
+    if cid == 104: return ARCH_HANDLER              # 2026-12-11 Revenant giant: the same handler; mechanics draws him (GFR)
+    import hero_motion
+    if hero_motion.scripted(cid): return ARCH_HANDLER  # scripted poses and release from the active weapon
+    if cid == 94: return STAR_HANDLER               # 2026-12-10 Star Ranger: big frames + Ganelon's column, of fire (mechanics)
     import sprites2_classes
     if cid in sprites2_classes.BIG: return 0x1DAA if cid < 113 else 0x488     # 37-tile riders / beasts
     kind, look = DESIGNS[cid]

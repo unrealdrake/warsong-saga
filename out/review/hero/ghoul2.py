@@ -1,0 +1,110 @@
+"""Ghoul 113 v2 (mercenary, small 16x16, ancestor 83 skeleton). Redrawn at the ancestor's density on its pose: a
+gaunt grave-eater, grey-green flesh (l light, G mid, d shade), bald head with a pointed ear, yellow eye, fangs,
+the near arm raised with three white claws, the far arm hanging with claws, a ragged brown loincloth, bony legs."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from draw import grid
+ST = [
+'......kkkkk.....',
+'.....kGlllGk.kwk',
+'.....klGkyGkkwlk',
+'....kkGlGlwkklwk',
+'...klkkGGkwkkGlk',
+'..kkGGkkkkkkGGk.',
+'.kdGlGkGGkdGGk..',
+'kGlkkGklGkkkk...',
+'kwlwkkGGdGk.....',
+'kkkk.kbbbbk.....',
+'.....kbsbbk.....',
+'.....kGkdGk.....',
+'.....kdkkGk.....',
+'....kGdkkdGk....',
+'....kGkk.kGk....',
+'...kwlk..kwlk...',
+]
+W1 = [
+'.......kkkkk....',
+'......kGlllGk...',
+'......klGkyGk...',
+'.....kkGlGlwk.kk',
+'...kklkkGGkwkkwk',
+'..kGGGkkkkkkGlwk',
+'.kdGlGkGGkdGGkk.',
+'kGlkkGklGkkkk...',
+'kwlwkkGGdGk.....',
+'kkkk.kbbbbk.....',
+'.....kbsbbk.....',
+'....kGkkdGk.....',
+'...kGdk.kdGk....',
+'...kGk...kGk....',
+'..kGk.....kGk...',
+'.kwlk.....kwlk..',
+]
+W2 = [
+'.......kkkkk....',
+'......kGlllGk...',
+'......klGkyGk...',
+'.....kkGlGlwk...',
+'....klkkGGkwk...',
+'..kkGGkkkkkkkkk.',
+'.kdGlGkGGkdGGlwk',
+'kGlkkGklGkkkkwlk',
+'kwlwkkGGdGk.kkk.',
+'kkkk.kbbbbk.....',
+'.....kbsbbk.....',
+'......kGdk......',
+'......kdGk......',
+'.....kGdGk......',
+'.....kGkGk......',
+'....kwlkwlk.....',
+]
+ATK = [
+'................',
+'.......kkkkk....',
+'......kGlllGk...',
+'......klGkyGkk..',
+'.....kkGlGlwkwk.',
+'...kklkkGGkwlwlk',
+'..kGGGkkkkkkkwwk',
+'.kdGlGGkGGkdGGlk',
+'kdGkkGGklGkkwlwk',
+'kkkkkGGGdGk.kkk.',
+'.....kbbbbk.....',
+'.....kbsbbk.....',
+'....kGkkdGk.....',
+'...kGdk.kdGk....',
+'..kGk....kGk....',
+'.kwlk....kwlk...',
+]
+FALL = [
+'................',
+'................',
+'................',
+'................',
+'................',
+'................',
+'................',
+'................',
+'................',
+'................',
+'..kk.....kkkk...',
+'.kwlk...kGlllk..',
+'kGlGkkkkklGkyk..',
+'kGGkGGbbbkGlwk..',
+'kdGkGkbsbkkGGkwk',
+'.kkkkkkkkkkkkkkk',
+]
+SMALL = [grid(W1, 16), grid(W2, 16)]
+BATTLE = [grid(ST, 16), grid(ATK, 16), grid(FALL, 16)]
+PROJ = grid([
+'................',
+'..kk.......kk...',
+'.kwlk.....kwlk..',
+'.klwlkkkkklwlk..',
+'..kllwwwwwlllk..',
+'.klwlkkkkklwlk..',
+'.kwlk.....kwlk..',
+'..kk.......kk...',
+], 16)
+NUM = BATTLE[0]
+FRAMES = BATTLE + SMALL + [PROJ]

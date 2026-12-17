@@ -499,13 +499,15 @@ mx_lp:  move.w  (a0)+,d1
     # ---- characters ----
     for c, n in CHAR_NAMES.items():
         r.put(0x2B33A + 16 * c, n.ljust(15).encode()[:15] + b'\xff')
-    # 2026-12-08: the new characters get portraits painted anew (portraits.py), not recoloured old faces
-    import portraits
-    for c, paint in ({} if os.environ.get("SAGA_NOPORT") else portraits.CHARS).items():
-        tiles, pb = paint().md()
+    # 2026-12-17: the new characters' portraits come from the user's approved sheet (portraits7.py: crop, 48x48,
+    # own 15-colour palette each); Vorn (29) keeps the original face of char 60 through PORTRAITS below
+    import portraits7
+    new = {} if os.environ.get("SAGA_NOPORT") else portraits7.build()
+    for c, (g, pal) in new.items():
+        tiles, pb = portraits7.md(g, pal)
         r.w16(0x2AC8C + 6 * c, b.RES.add(encode2(tiles))); r.w32(0x2AC8E + 6 * c, r.add(pb))
     for c, (src, f) in PORTRAITS.items():
-        if c in portraits.CHARS and not os.environ.get("SAGA_NOPORT"): continue
+        if c in new: continue
         res = r.o16(0x2AC8C + 6 * src); pa = r.o32(0x2AC8E + 6 * src)
         if f:
             pa = r.add(shift_palette(bytes(r.orig[pa:pa + 32]), f))

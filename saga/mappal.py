@@ -104,8 +104,8 @@ def orig_rgb(rom):
 def apply(b):
     import os
     r = b.rom
-    import snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art
-    for art in (snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art): PALETTES.setdefault(art.TID, art.PAL)
+    import snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art
+    for art in (snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art): PALETTES.setdefault(art.TID, art.PAL)
     if os.environ.get('SAGA_PALTEST'):          # test build: sky tileset 14 with a pale sky blue in place of index 10
         cols = orig_rgb(r); cols[10] = (108, 180, 252)
         PALETTES[14] = cols

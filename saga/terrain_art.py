@@ -24,8 +24,8 @@ TABLE, ORIG_N = 0x23F10, 9
 # palette line 3: 0 black 1 tan 2 brown 3 rust-red 4 dark brown 5 light grey 6 green 7 dark green 8 lavender
 # 9 gold 10 blue 11 navy 12 grey 13 charcoal 14 black 15 white
 WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
-THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2),
-          14: ('sky', 3), 15: ('skyash', 3), 16: ('snow', 3), 17: ('desert', 1), 18: ('ember', 6), 19: ('harbour', 2), 20: ('crystal', 6), 21: ('marble', 7), 22: ('chaos', 7)}   # 16 snow_art.py, 17 desert_art.py: own palettes (mappal)
+THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('petrify', 2), 
+          14: ('sky', 3), 15: ('skyash', 3), 16: ('snow', 3), 17: ('desert', 1), 18: ('ember', 6), 19: ('harbour', 2), 20: ('crystal', 6), 21: ('marble', 7), 22: ('chaos', 7), 23: ('stone', 2)}   # 16 snow_art.py, 17 desert_art.py: own palettes (mappal)
 # drafts: drawn for preview pictures only, NOT built into the ROM until the user approves them (2026-12-17: rejected
 # as too simple next to the original tiles; to be redone by hand)
 DRAFTS = {}   # new id -> (painter, source id)
@@ -155,7 +155,7 @@ def ledge_tile(kind, m, N):
     return out
 
 
-ART = ('snow', 'desert', 'ember', 'harbour', 'crystal', 'marble', 'chaos')     # themes painted by their own module <theme>_art.py, own palette
+ART = ('snow', 'desert', 'ember', 'harbour', 'crystal', 'marble', 'chaos', 'stone')     # themes painted by their own module <theme>_art.py, own palette
 
 
 def paint(theme, m, t, px, N):
@@ -282,7 +282,7 @@ def paint(theme, m, t, px, N):
                     if L >= 4 and n2 > 0.7: o = 7
                 else:
                     o = c
-            elif theme == 'stone':
+            elif theme == 'petrify':
                 if wet:                                   # still dark water among the stones
                     o = 11 if n1 < 0.7 else 13
                     if c == 15 or r > 0.99: o = 8
@@ -318,7 +318,7 @@ def paint(theme, m, t, px, N):
         crack(out, N, s, 3, 9, lambda x, y: out[y][x] in (13, 12, 0) and src[y][x] in STONE, n=2 if N == 16 else 3)
     if theme == 'chaos' and t in (10, 12):
         crack(out, N, s, 4, 3, lambda x, y: out[y][x] in (13, 12), n=1)
-    if theme == 'stone' and t == 9:
+    if theme == 'petrify' and t == 9:
         crack(out, N, s, 13, 13, lambda x, y: out[y][x] in (12, 5), n=1)
     return out
 

@@ -109,8 +109,8 @@ def bfs_dist(W, H, ok, starts):
 def new_slots(n):
     """slots an own-palette theme draws NEW pictures into (lava and crystal brinks, quays, ships ...): the originals
     never show them side by side with anything, so the seam test cannot judge pairs that hold one"""
-    import importlib
-    for name in ('snow', 'desert', 'ember', 'harbour', 'crystal', 'marble', 'chaos'):
+    import importlib, terrain_art
+    for name in terrain_art.ART:
         mod = importlib.import_module(name + '_art')
         if n in getattr(mod, 'THEME', {}): return set(getattr(mod, 'PXSRC', {}))
     return set()

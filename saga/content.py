@@ -149,6 +149,7 @@ BOSS_REGEN = [(33, 1),      # Baldarov, Death Knight of the Pale King
               (40, 23),     # the Pale King on his throne
               (40, 67)]     # Chaos
 BOSS_HEAL = 2
+BOSS_HURT = 3            # bosses above 10 HP: scaled HP 1..3 = badly hurt (rest, retreat); 4+ = fight as if full
 EHPV = 0xFF7FE0          # scratch RAM (free, $FF6400-$FF7FFF): a commander's HP scaled to 0..10 of his maximum
 EHP_PTR = 0xFF7FE4       # the record EHP is reading
 
@@ -466,8 +467,8 @@ EHPC:   movem.l d0-d1/a0,-(sp)
         mulu.w  #10,d0
         divu.w  d1,d0
         andi.l  #$ffff,d0
-        cmpi.w  #10,d0
-        bls.w   eh_w
+        cmpi.w  #{BOSS_HURT},d0          ; 2026-12-17 (user: "make them aggressive"): a boss above 10 HP counts as
+        bls.w   eh_w                     ; hurt only at a third of his HP or less; above that he fights as if full
         moveq   #10,d0
 eh_w:   move.w  d0,${EHPV:x}.l
         movem.l (sp)+,d0-d1/a0

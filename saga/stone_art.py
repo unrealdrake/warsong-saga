@@ -20,8 +20,7 @@ import math
 from terrain_art import h, vn
 
 TID, SRC = 23, 2
-import os
-THEME = {32: TID} if os.environ.get('SAGA_DRAFT') else {}    # a draft until the user approves it
+THEME = {32: TID}
 PAL = [(0, 0, 0), (252, 252, 252), (216, 216, 216), (180, 180, 180), (144, 144, 144), (108, 108, 108), (72, 72, 72),
        (36, 36, 36), (216, 180, 144), (108, 144, 108), (72, 108, 72), (180, 144, 108), (144, 108, 72),
        (108, 108, 144), (72, 72, 108), (108, 36, 144)]

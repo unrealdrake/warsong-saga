@@ -14,7 +14,7 @@ SIZE = {21: (1, 32, 32), 22: (3, 32, 64), 23: (2, 64, 32), 24: (3, 32, 32), 25: 
         39: (3, 32, 32), 40: (7, 64, 64)}
 
 # scenario -> new tileset painted by terrain_art (the layout and terrain rules stay those of SIZE's tileset)
-THEME = {24: 11, 27: 10, 32: 12, 35: 10, 39: 11}   # 32: the old grey recolour until the stone world (stone_art) is approved
+THEME = {24: 11, 27: 10, 35: 10, 39: 11}
 HANDMADE = {37, 40}          # maps drawn tile by tile (melody.py, spire.py), not quilted: mapcheck skips the seam test
 
 
@@ -134,8 +134,8 @@ def design(n, R):
         import sulras
         return sulras.design(R)
     elif n == 32:   # Into the City of Stone: the petrified city - see saga/petra.py (passport there)
-        import petra, stone_art
-        if 32 in stone_art.THEME: return petra.design(R)    # the stone world: a draft until approved
+        import petra
+        return petra.design(R)
         m.fill('grass')
         m.path('road', [(16, 0), (16, 63)], 3, wobble=0); m.path('road', [(0, 20), (31, 20)], 2, wobble=0)
         m.path('road', [(0, 36), (31, 36)], 2, wobble=0)

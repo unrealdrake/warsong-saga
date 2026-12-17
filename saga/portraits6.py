@@ -489,12 +489,12 @@ def pale_king():
                      0.5 - 0.06 * k - 0.12 * (s > 0), edge=0.5, keep=(SKIN, WHITE, IRIS, INK) if k == 0 else None)
     # crown: a band over the hair with three points and a blue stone
     for cx, ht in ((12, 5), (18.5, 7), (25, 9.5), (31.5, 7), (38, 5)):
-        pk = p.poly_mask([(cx - 3, 11.5), (cx, 11.5 - ht), (cx + 3, 11.5)])
+        pk = p.poly_mask([(cx - 3, 13), (cx, 13 - 0.8 * ht), (cx + 3, 13)])
         p.put(pk, MET, np.clip(0.85 - 0.015 * (p.X - 10) - 0.35 * (p.X > cx), 0, 1))
-    band = p.poly_mask(smooth([(9, 11), (25, 9.5), (41, 11), (41, 15), (25, 13.5), (9, 15)], closed=False))
+    band = p.poly_mask(smooth([(9, 12.5), (25, 11), (41, 12.5), (41, 16.5), (25, 15), (9, 16.5)], closed=False))
     p.put(band, MET, np.clip(0.75 - 0.015 * (p.X - 10) - 0.1 * (p.Y - 11), 0, 1))
-    p.put(band & (np.abs(p.Y - (12.5 + 0.004 * (p.X - 25) ** 2)) < 0.4), INK, 0)
-    p.put(p.ellipse_mask(25, 12.2, 1.6, 1.4), GLOW, 0.75)
+    p.put(band & (np.abs(p.Y - (14 + 0.004 * (p.X - 25) ** 2)) < 0.4), INK, 0)
+    p.put(p.ellipse_mask(25, 13.7, 1.6, 1.4), GLOW, 0.75)
     
     ramps = {BG: [(0, 10), (0.5, 15)], SKIN: [(-9, 2), (0.2, 3), (0.45, 4), (0.8, 5)],
              HAIR: [(-9, 1), (0.22, 6), (0.42, 7), (0.62, 8), (0.8, 9)], WHITE: [(0, 3), (0.75, 4)],
@@ -641,13 +641,13 @@ def dragon(kind):
     p = Pic(); rnd = random.Random(46 if ash else 49)
     stripes(p)
     # crown of spines behind the head, sweeping up and to the right, lit at the tips
-    for k in range(7):
-        a = -1.25 + k * 0.2
-        bx, by = 33 + k * 1.3, 15 + k * 1.6
-        L = 15 - abs(k - 2) * 1.2
-        tip = (bx + L * math.cos(a), by + L * math.sin(a))
-        p.strand([(bx, by), ((bx + tip[0]) / 2 + 1, (by + tip[1]) / 2 + 1), tip], [3.6, 2.4, 0.4], BONE, 0.45 + 0.04 * k, edge=0.5)
-        p.strand([((bx + tip[0]) / 2 + 1.5, (by + tip[1]) / 2 + 1), tip], [1.4, 0.4], GLOW, 0.75, edge=0)
+    # base (x, y), tip (x, y), base width: big horns first, then a fan of smaller spines down the neck, all curved back
+    spines = [((30, 14), (37, 0.5), 5.0), ((35, 15), (46, 3), 4.6), ((38.5, 19), (48, 12), 3.8),
+              ((40.5, 23.5), (48, 20.5), 3.0), ((42, 28), (48, 28.5), 2.4), ((25, 14), (27, 4.5), 3.0)]
+    for k, ((bx, by), (tx, ty), w) in enumerate(spines):
+        mx, my = (bx + tx) / 2 + 0.18 * (ty - by), (by + ty) / 2 - 0.18 * (tx - bx)      # bend backward
+        p.strand([(bx, by), (mx, my), (tx, ty)], [w, w * 0.55, 0.3], BONE, 0.62 - 0.05 * k, edge=0.55)
+        p.strand([((bx + 2 * mx) / 3, (by + 2 * my) / 3), (mx, my), (tx, ty)], [w * 0.22, w * 0.18, 0.2], GLOW, 0.8, edge=0)
     # neck from the lower right
     p.strand([(46, 52), (43, 40), (37, 30), (31, 24)], [20, 19, 16, 13], SCALE, 0.42, edge=0.3)
     for k in range(7):                                    # ridges across the neck
@@ -667,9 +667,10 @@ def dragon(kind):
     mouth = p.poly_mask(smooth([(3.5, 30.4), (16, 31.2), (30, 31.8), (35, 32.2), (30, 34.2), (16, 34.4), (4.5, 33.4)]))
     p.put(mouth, INK, 0)
     p.put(mouth & p.ellipse_mask(24, 33, 9, 1.0), GLOW, 0.6 if ash else 0.3)
-    for k, x in enumerate((5, 9, 13.5, 18, 22.5, 27)):
-        p.put(p.poly_mask([(x - 0.3, 30.4), (x + 2.0, 30.6), (x + 0.8, 34.0 - 0.15 * k)]), BONE, 0.95 - 0.05 * k)
-        p.put(p.poly_mask([(x + 1.6, 34.6), (x + 3.6, 34.6), (x + 2.4, 31.6 + 0.1 * k)]), BONE, 0.8 - 0.05 * k)
+    for k, x in enumerate((5.5, 12, 19.5, 26.5)):                 # big fangs down from the upper jaw
+        p.put(p.poly_mask([(x - 0.6, 30.0), (x + 2.6, 30.4), (x + 0.9, 34.6 - 0.3 * k)]), BONE, 0.95 - 0.08 * k)
+    for k, x in enumerate((9, 16, 23)):                            # and up from the lower jaw
+        p.put(p.poly_mask([(x - 0.4, 34.8), (x + 2.6, 34.8), (x + 1.4, 31.2 + 0.2 * k)]), BONE, 0.75 - 0.08 * k)
     # nostril, horned brow, eye
     p.put(p.ellipse_mask(5.5, 25.6, 1.1, 0.7, -0.4), INK, 0)
     p.strand([(14, 21), (20, 17.2), (26, 16.2), (31, 17)], [1.4, 2.6, 2.2, 1.0], SCALE, 0.12, edge=0, under=(SCALE,))

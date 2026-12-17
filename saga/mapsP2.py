@@ -14,7 +14,7 @@ SIZE = {21: (1, 32, 32), 22: (3, 32, 64), 23: (2, 64, 32), 24: (3, 32, 32), 25: 
         39: (3, 32, 32), 40: (7, 64, 64)}
 
 # scenario -> new tileset painted by terrain_art (the layout and terrain rules stay those of SIZE's tileset)
-THEME = {24: 11, 27: 10, 32: 12, 35: 10, 39: 11, 40: 13}
+THEME = {24: 11, 27: 10, 32: 12, 35: 10, 39: 11}
 
 
 def rooms(m, rects):
@@ -196,15 +196,9 @@ def design(n, R):
         m.path('grass', [(21, 16), (9, 25), (2, 30)], 2, seed=399); m.path('grass', [(21, 16), (30, 30)], 2, seed=400)
         m.path('grass', [(6, 18), (4, 8)], 2, seed=401)
         m.blob('grass', 12, 5, 2, seed=402); m.blob('grass', 4, 8, 2, seed=403); m.blob('grass', 9, 25, 2, seed=404)
-    elif n == 40:   # Song of Ashes: the shrine of Chaos - altar, great hall, side chapels, crypts, south porch
-        m.fill('void')
-        rooms(m, [(14, 18, 49, 40), (24, 4, 39, 16), (1, 20, 11, 40), (52, 20, 62, 40), (1, 48, 13, 62),
-                  (50, 48, 62, 62), (20, 44, 43, 62),
-                  (29, 16, 34, 18), (11, 28, 14, 31), (49, 28, 52, 31), (29, 40, 34, 44), (6, 40, 8, 48), (55, 40, 57, 48)])
-        for x in range(18, 48, 6):
-            m.fill('wall', x, 22, x, 22); m.fill('wall', x, 36, x, 36)
-        m.fill('wall', 26, 26, 37, 26); m.fill('wall', 26, 32, 37, 32)            # the dais around the Pale King
-        m.fill('floor', 31, 26, 32, 26)
+    elif n == 40:   # Song of Ashes: the shrine of Chaos atop the Spire - see saga/spire.py (passport there)
+        import spire
+        return spire.design(R)
     else:
         raise ValueError(n)
     return ts, m

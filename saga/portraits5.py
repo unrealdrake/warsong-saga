@@ -119,7 +119,8 @@ def vesna():
     rnd = random.Random(5)
     p.val[:] = ((p.X + p.Y) % 9 < 1.6) * 1.0
 
-    # ---- hair behind the head: big masses falling to the shoulders
+    # ---- hair behind the head: a dark base so nothing shows through, then big masses falling to the shoulders
+    p.put(p.ellipse_mask(25, 10, 21, 20), HAIR, 0.3)
     for i in range(22):
         t = i / 21.0
         s = -1 if t < .5 else 1
@@ -128,7 +129,7 @@ def vesna():
         ph = rnd.uniform(0, 6.28)
         pts = [(x0, -6), (25 + s * (10 + 12 * f), 6), (25 + s * (15 + 9 * f) + 1.5 * math.sin(ph), 20),
                (25 + s * (16 + 9 * f) + 2 * math.sin(ph + 2), 34), (25 + s * (15 + 11 * f) + 2.5 * math.sin(ph + 4), 50)]
-        p.strand(pts, [7, 8.5, 8, 7, 5], HAIR, 0.5 + rnd.uniform(-.1, .1) - 0.1 * (s > 0), edge=0.4)
+        p.strand(pts, [7, 8.5, 8, 7, 5], HAIR, 0.42 + rnd.uniform(-.1, .1) - 0.1 * (s > 0), edge=0.4)
         if i % 2 == 0:
             p.strand([(x + s * 1.2, y) for x, y in pts[1:4]], [0.7, 0.8, 0.3], HAIR, 0.12, edge=0, under=(HAIR,))
 
@@ -192,13 +193,13 @@ def vesna():
         locks.append((r, m_, (tx, ty), w))
     for k, (r, m_, tp, w) in enumerate(locks):
         mid2 = (m_[0] * .45 + tp[0] * .55, m_[1] * .4 + tp[1] * .6)
-        bend = 0.8 if k > 2 else -0.8
+        bend = 2.2 if k > 2 else -2.2
         mid2 = (mid2[0] + bend, mid2[1])
         hook = (tp[0] + (1.8 if k > 3 else -1.8), tp[1] + 1.2)
-        p.strand([r, m_, mid2, tp, hook], [w, w, w * 0.8, 2.0, 0.4], HAIR, 0.5 + rnd.uniform(-.08, .08) - 0.05 * (k > 3), edge=0.5)
+        p.strand([r, m_, mid2, tp, hook], [w, w, w * 0.8, 2.0, 0.4], HAIR, 0.44 + rnd.uniform(-.08, .08) - 0.05 * (k > 3), edge=0.5)
         # a thin light streak down the lit side of the lock
         q = [(r[0] - 1.2, r[1]), (m_[0] - 1.4, m_[1]), (mid2[0] - 1.1, mid2[1]), (tp[0] - 0.4, tp[1] - 3)]
-        p.strand(q, [1.0, 1.1, 0.8, 0.3], HAIR, 0.72 - 0.12 * (k > 3), edge=0, under=(HAIR,))
+        p.strand(q, [0.9, 1.0, 0.7, 0.3], HAIR, 0.62 - 0.12 * (k > 3), edge=0, under=(HAIR,))
         # an inner strand line on the shadow side, from the middle of the lock towards the tip
         d = [(m_[0] + 1.6, m_[1] + 2), (mid2[0] + 1.3, mid2[1]), (tp[0] + 0.6, tp[1] - 2.5)]
         p.strand(d, [0.7, 0.8, 0.3], HAIR, 0.12, edge=0, under=(HAIR,))
@@ -213,14 +214,18 @@ def vesna():
     p.strand([(12, 6), (8.5, 18), (9.5, 30), (11.5, 40), (10, 48)], [5, 6, 5, 4, 2], HAIR, 0.5, edge=0.5)
     p.strand([(37, 6), (40.5, 18), (39.8, 30), (38, 40), (40, 49)], [5, 6, 5, 4, 3], HAIR, 0.38, edge=0.5)
     # shine: a broken arc of light across the bangs, strongest at the upper left
-    lit = np.exp(-(((p.X - 15) / 11.0) ** 2 + ((p.Y - 8) / 9.0) ** 2)) * 0.22 - np.exp(-(((p.X - 44) / 8.0) ** 2 + ((p.Y - 30) / 14.0) ** 2)) * 0.12
+    lit = np.exp(-(((p.X - 15) / 9.0) ** 2 + ((p.Y - 9) / 7.0) ** 2)) * 0.08 - np.exp(-(((p.X - 44) / 8.0) ** 2 + ((p.Y - 30) / 14.0) ** 2)) * 0.12
     p.val += lit * (p.mat == HAIR)
-    ring = 11.0 + ((p.X - 22) / 14.0) ** 2 * 4.0 + 1.2 * np.sin(p.X * 1.3)          # broken, zig-zag shine
-    band = (np.abs(p.Y - ring) < 1.0 + 0.6 * np.cos(p.X * 2.1)) & (p.mat == HAIR) & (p.val > 0.35)
-    p.val += band * 0.35 * np.clip(1.15 - (p.X - 10) / 28.0, 0.15, 1)
-    ring2 = 4.0 + ((p.X - 20) / 10.0) ** 2 * 2.5
-    band2 = (np.abs(p.Y - ring2) < 0.8) & (p.mat == HAIR) & (p.val > 0.35) & (p.X < 30)
-    p.val += band2 * 0.25
+    # shine: short horizontal dashes along an arc over the bangs (the original's highlight ring)
+    ring = 10.5 + ((p.X - 21) / 13.0) ** 2 * 4.0
+    dash = np.sin(p.X * 1.9 + 0.6 * np.sin(p.X * 0.7)) > -0.2
+    band = (np.abs(p.Y - ring) < 1.3) & dash & (p.mat == HAIR) & (p.val > 0.3)
+    p.val += band * 0.5 * np.clip(1.25 - (p.X - 10) / 26.0, 0.3, 1)
+    halo = (np.abs(p.Y - ring) < 2.2) & ~band & (p.mat == HAIR) & (p.val > 0.3)
+    p.val += halo * 0.12 * np.clip(1.2 - (p.X - 10) / 26.0, 0, 1)
+    ring2 = 2.5 + ((p.X - 18) / 9.0) ** 2 * 2.0
+    band2 = (np.abs(p.Y - ring2) < 0.7) & dash & (p.mat == HAIR) & (p.val > 0.3) & (p.X < 28)
+    p.val += band2 * 0.3
 
     mat, val = p.reduce()
     ramps = {

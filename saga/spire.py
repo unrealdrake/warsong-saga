@@ -149,12 +149,13 @@ def layout():
             g[y][x] = t
     for (x, y) in ((32, 2), (0 + 23, 9), (40, 9)):           # the Eye of Chaos over the altar and in the apse
         if kind[y][x] == 'w': g[y][x] = EYE
+    from terrain_art import h
     # floor variety: ember fissures in the hall and crypt flags, cracked basalt, the porch's big worn slabs
     for y in range(H):
         for x in range(W):
-            r = ((x * 73 + y * 151 + x * y * 7) % 97) / 97.0
+            r = h(x, y, 410)
             if g[y][x] == FLAGS:
-                if 20 <= x <= 43 and 44 <= y <= 62: g[y][x] = PORCH if r > 0.12 else FLAGS2
+                if 20 <= x <= 43 and 44 <= y <= 62: g[y][x] = PORCH if r > 0.25 else 34
                 elif r < 0.10: g[y][x] = FLAGS2
             elif g[y][x] == BASALT and r < 0.25: g[y][x] = BASALT2
     # pieces of the Spire hang in the storm: small clusters, well clear of the walls

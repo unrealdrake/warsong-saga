@@ -143,6 +143,13 @@ def paint(m, t, px, N):
             elif m == FLAGS2:                              # hall flags with an ember fissure running across
                 o = crack_floor(x, y, N, m)
                 if abs(y - N / 2 - 3 * (vn(x, 0, N, 3, 180) - 0.5) * N / 4) < 0.6: o = 12 if h(x, y, 181) > 0.75 else 11
+            elif m == 34:                                  # a porch slab split by a crack, a violet glow inside
+                o = 5 if vn(x, y, N, 5, 192) < 0.6 else 4
+                if x == 0 or y == 0: o = 0
+                elif x == 1 or y == 1: o = 3
+                cx = N * 0.3 + (N * 0.4) * y / N + 2 * (vn(0, y, N, 3, 193) - 0.5) * 3
+                if abs(x - cx) < 0.6 and y > 1: o = 0
+                elif abs(x - cx - 1) < 0.6 and y > 2: o = 8 if h(x, y, 194) > 0.5 else 6
             elif m == PORCH:                               # the porch: big worn slabs, one per cell
                 o = 5 if vn(x, y, N, 5, 190) < 0.6 else 4
                 if x == 0 or y == 0: o = 0

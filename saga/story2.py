@@ -475,7 +475,7 @@ S(n=30, title='The Abbey of Ashes', map=17, music=(7, 8), cfg=2, money=2000, max
 S(n=31, title='The Masked Herald', map=2, music=(7, 12), cfg=3, money=2200, maxdep=7,
   narr="On the road west from the abbey came the news: Calais had taken Sulras in a single night. 'Bring the girl. Or watch the city die.'",
   obj=('Defeat the Herald', '', 'Garett or Mina falls'),
-  deploy=[(17, 25), (35, 8), (20, 27), (33, 11), (15, 22), (38, 14), (24, 26)],
+  deploy=[(17, 25), (35, 8), (20, 27), (33, 11), (15, 22), (35, 14), (24, 26)],
   allies=[(SERAPHINE, SERAPH, 7, 19, 27, 4, TEMPLAR)],
   roles={SERAPHINE: ('defend', 2), CALAIS: ('defend', 6)},   # p4 AI-14: the Herald waits for Garett
   enemies=[(CALAIS, HERALDC, 8, 55, 23, 6, DELF), (MALVESE, SHAMAN, 7, 42, 13, 6, BARB), (CMD[3], GRAVELORD, 6, 32, 29, 6, GHOUL),

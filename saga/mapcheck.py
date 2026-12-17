@@ -23,6 +23,7 @@ FLAT = [(200, 190, 170), (120, 200, 90), (170, 210, 120), (220, 190, 120), (40, 
         (110, 170, 230), (30, 70, 170), (150, 150, 150), (80, 80, 80), (190, 170, 210), (170, 120, 60),
         (210, 200, 180), (130, 110, 90), (0, 0, 0)]
 WET, WALLS, DRY_OPEN = {6, 7}, {8, 9}, {0, 1, 2, 3, 12, 13}
+PROPS = {6: {21, 22, 23}}      # cave boulders / petrified statues and fire vents: single objects like the originals', not wall stubs
 # fast mode (no build): foot soldier (class 1) passability by terrain kind; the full mode reads the real table
 FOOT = {0: 1, 1: 1, 2: 1, 3: 1, 4: 2, 5: 0, 6: 3, 7: 0, 8: 0, 9: 0, 10: 1, 11: 1, 12: 1, 13: 2, 14: 0}
 MIN_CELLS = 32 * 32          # the smallest original battlefield
@@ -105,6 +106,16 @@ def bfs_dist(W, H, ok, starts):
     return d
 
 
+def new_slots(n):
+    """slots an own-palette theme draws NEW pictures into (lava and crystal brinks, quays, ships ...): the originals
+    never show them side by side with anything, so the seam test cannot judge pairs that hold one"""
+    import importlib
+    for name in ('snow', 'desert', 'ember', 'harbour', 'crystal', 'marble', 'chaos'):
+        mod = importlib.import_module(name + '_art')
+        if n in getattr(mod, 'THEME', {}): return set(getattr(mod, 'PXSRC', {}))
+    return set()
+
+
 class MapCase:
     def __init__(self, n, ts, theme, grid, terr, info=None, foot=None, tile_ok=None):
         self.n, self.ts, self.theme, self.grid, self.terr = n, ts, theme, grid, terr
@@ -116,6 +127,7 @@ class MapCase:
         self.marks = []                 # (x, y, colour)
         import mapsP2
         self.handmade = n in mapsP2.HANDMADE    # interiors drawn tile by tile: columns, braziers, idols are furniture, not wall stubs
+        self.new = new_slots(n)
 
     def T(self, x, y):
         return self.terr[self.grid[y][x] & 0x7F]
@@ -186,8 +198,9 @@ class MapCase:
         for y in range(self.H):
             for x in range(self.W):
                 a = self.grid[y][x] & 0x7F
-                if x + 1 < self.W and not self.tile_ok(a, self.grid[y][x + 1] & 0x7F, 'right'): bad.append((x, y))
-                if y + 1 < self.H and not self.tile_ok(a, self.grid[y + 1][x] & 0x7F, 'down'): bad.append((x, y))
+                if a in self.new: continue
+                if x + 1 < self.W and (self.grid[y][x + 1] & 0x7F) not in self.new and not self.tile_ok(a, self.grid[y][x + 1] & 0x7F, 'right'): bad.append((x, y))
+                if y + 1 < self.H and (self.grid[y + 1][x] & 0x7F) not in self.new and not self.tile_ok(a, self.grid[y + 1][x] & 0x7F, 'down'): bad.append((x, y))
         self.stats['seams'] = len(bad)
         lim = self.W * self.H // 60
         (self.e if len(bad) > 2 * lim else self.w if len(bad) > lim else (lambda *a: None))(
@@ -198,14 +211,15 @@ class MapCase:
         # deep water straight against dry land with no bank tile: in the originals a deep river is edged by shallows
         # or a shore picture; a wall/fort/bridge may touch it (moats, quays)
         raw = [(x, y) for y in range(H) for x in range(W) if T(x, y) == 7 and
-               any(T(*p) in (1, 2, 4, 13) for p in n4(x, y, W, H))]
+               any(T(*p) in (1, 2, 4, 13) and (self.grid[p[1]][p[0]] & 0x7F) not in self.new for p in n4(x, y, W, H))]
         self.stats['deep_on_land'] = len(raw)
         # bridges: every bridge cell needs water at both sides across, and road/land at the ends
         for comp in components(W, H, lambda x, y: T(x, y) == 11):
             cs = set(comp)
             # water on the left/right of a bridge cell = the bridge runs north-south (ends above/below), and back
-            lr = sum(1 for (x, y) in comp for p in ((x - 1, y), (x + 1, y)) if 0 <= p[0] < W and T(*p) in WET)
-            ud = sum(1 for (x, y) in comp for p in ((x, y - 1), (x, y + 1)) if 0 <= p[1] < H and T(*p) in WET)
+            SPAN = WET | ({14} if self.ts in (6, 7) else set())   # caves and halls: a bridge may span a chasm (abyss, lava)
+            lr = sum(1 for (x, y) in comp for p in ((x - 1, y), (x + 1, y)) if 0 <= p[0] < W and T(*p) in SPAN)
+            ud = sum(1 for (x, y) in comp for p in ((x, y - 1), (x, y + 1)) if 0 <= p[1] < H and T(*p) in SPAN)
             if self.is_sky:
                 lr = sum(1 for (x, y) in comp for p in ((x - 1, y), (x + 1, y)) if 0 <= p[0] < W and T(*p) == 5)
                 ud = sum(1 for (x, y) in comp for p in ((x, y - 1), (x, y + 1)) if 0 <= p[1] < H and T(*p) == 5)
@@ -214,13 +228,13 @@ class MapCase:
             ends = {(x + dx, y + dy) for (x, y) in comp for dx, dy in step} - cs
             bad = [p for p in ends if 0 <= p[0] < W and 0 <= p[1] < H and T(*p) in WALLS | ({7} if self.is_sky else {5, 7})]
             if bad: self.w(f'bridge at {comp[0]} ends in {NAMES[T(*bad[0])]} at {bad[0]}', bad)
-            if not any(not (0 <= p[0] < W and 0 <= p[1] < H) or T(*p) not in WET | WALLS | {5} | set() for p in ends) and not self.is_sky:
+            if not any(not (0 <= p[0] < W and 0 <= p[1] < H) or T(*p) not in SPAN | WALLS | {5} | set() for p in ends) and not self.is_sky:
                 self.e(f'bridge at {comp[0]} leads nowhere (no dry land at its ends)', comp)
         # roads: dead ends that are not at the edge, a gate, a bridge, a building or a ford
         dead = []
         for y in range(H):
             for x in range(W):
-                if T(x, y) != 3: continue
+                if T(x, y) != 3 or (self.grid[y][x] & 0x7F) in self.new: continue      # a grave drawn on a road slot is no road
                 nb = [T(*p) for p in n4(x, y, W, H)]
                 edge = x in (0, W - 1) or y in (0, H - 1)
                 if not edge and sum(v in (3, 11, 0, 12, 10) for v in nb) <= 1 and not any(v in WALLS | WET | {10} for v in nb):
@@ -232,12 +246,14 @@ class MapCase:
             if len(comp) <= 3: self.w(f'a {len(comp)}-cell puddle at {comp[0]}', comp)
         # mountains: a lone peak cell in a plain is a pimple, real ranges are 3+ cells
         for comp in components(W, H, lambda x, y: T(x, y) == 5):
+            if any((self.grid[y][x] & 0x7F) in self.new for x, y in comp): continue    # a brink drawn over a crag slot (lava, abyss)
             if len(comp) <= 2 and not self.is_sky: self.w(f'a {len(comp)}-cell lone peak at {comp[0]}', comp)
 
     def structures(self):
         """walls and forts: short stubs, enclosed rooms with no door, rooms only reachable through walls"""
         W, H, T = self.W, self.H, self.T
         for comp in components(W, H, lambda x, y: T(x, y) in WALLS):
+            if all((self.grid[y][x] & 0x7F) in self.new | PROPS.get(self.ts, set()) for x, y in comp): continue   # a lamp post, a boulder: a prop, not a wall
             if len(comp) <= 3 and not self.is_sky and not self.handmade: self.w(f'a {len(comp)}-cell wall stub at {comp[0]} (a building is a ring, a ruin keeps its outline)', comp)
         # floor/pave/castle pockets that no foot soldier can enter from the outside world
         inside = components(W, H, lambda x, y: T(x, y) in (0, 10, 12))
@@ -463,8 +479,8 @@ class MapCase:
 
     def signature(self):
         """coarse layout (4x4 blocks of the dominant terrain group) + terrain histogram, for the similarity table"""
-        grp = {0: 'b', 1: 'o', 2: 'o', 3: 'r', 4: 'f', 5: 'm', 6: 'w', 7: 'w', 8: 'b', 9: 'b', 10: 'b', 11: 'r',
-               12: 'b', 13: 'o', 14: 'm'}
+        grp = {0: 'b', 1: 'o', 2: 'o', 3: 'r', 4: 'f', 5: 'm', 6: 'w', 7: 'w', 8: 'k', 9: 'k', 10: 'b', 11: 'r',
+               12: 'b', 13: 'o', 14: 'm'}      # walls apart from floors: two caves are not copies just for being caves
         blocks = []
         for by in range(8):
             for bx in range(8):

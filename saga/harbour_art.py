@@ -28,8 +28,9 @@ SEA, DEEP, SWELL, FOAM = 14, 15, 2, 1
 
 SHIP = {10: (0, 0), 11: (1, 0), 21: (2, 0), 12: (3, 0), 15: (0, 1), 16: (1, 1), 22: (2, 1), 17: (3, 1)}
 BOAT, LAMP, TOWER, CRATES, BARRELS, PIER_V, PIER_H, QUAY = 20, 27, 32, 42, 49, 23, 24, 45
+FLAGS = 29                              # a pave slot S31 never needs: the flagstones of the squares
 QUAYK = {1: 0, 2: 1, 4: 2, 8: 3, 3: 5, 6: 7, 12: 8, 9: 9}   # land beside: N 1, E 2, S 4, W 8 -> water slot
-PXSRC = {**{s: 6 for s in SHIP}, **{s: 6 for s in QUAYK.values()}, BOAT: 6, LAMP: 45, TOWER: 45, CRATES: 45, BARRELS: 45, PIER_V: 6, PIER_H: 6}
+PXSRC = {**{s: 6 for s in SHIP}, **{s: 6 for s in QUAYK.values()}, BOAT: 6, LAMP: 45, TOWER: 45, CRATES: 45, BARRELS: 45, PIER_V: 6, PIER_H: 6, 38: 38, QUAY: QUAY, FLAGS: FLAGS}   # 38 graves on a road slot, 45 the warehouse setts: own pixels, redrawn
 
 # original colours (tileset 2) -> new, per kind of tile
 HOUSE = {0: 0, 1: 4, 2: 5, 3: 12, 4: 6, 5: 9, 6: 7, 7: 8, 8: 10, 9: 12, 10: 14, 11: 15, 12: 11, 13: 0, 14: 0, 15: 1}
@@ -47,6 +48,18 @@ def cobble(x, y, N):
     if cy == s - 1 or cx == s - 1: return 5 if h(x, y, 6) > 0.25 else 4
     o = 3 if k > 0.45 else 4
     if h(x, y, 7) > 0.92: o = 4 if o == 3 else 5                         # grain
+    return o
+
+
+def flags(x, y, N):
+    """the squares: big pale flagstones, two per cell side, with a darker centre stone"""
+    q = N // 2
+    cx, cy = x % q, y % q
+    if cx == q - 1 or cy == q - 1: return 5 if h(x, y, 61) > 0.3 else 4
+    if cx == 0 or cy == 0: return 9 if h(x, y, 62) > 0.5 else 3
+    k = h(x // q, y // q, 63)
+    o = 9 if k > 0.6 else 3
+    if h(x, y, 64) > 0.95: o = 4
     return o
 
 
@@ -268,6 +281,7 @@ def paint(m, t, px, N):
     if t in (6, 7): return shore(px, N)
     if m == 38:                                   # bones on the cobbles / in the graveyard grass
         return [[8 if c in (1, 2, 4, 9) else HOUSE.get(c, 10) for x, c in enumerate(row)] for y, row in enumerate(px)]
+    if m == FLAGS: return [[flags(x, y, N) for x in range(N)] for y in range(N)]   # the squares: big flagstones
     if t == 3 or m == QUAY: return [[cobble(x, y, N) for x in range(N)] for y in range(N)]   # streets, quays, floors
     out = [[0] * N for _ in range(N)]
     for y in range(N):

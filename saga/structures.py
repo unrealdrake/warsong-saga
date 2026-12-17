@@ -81,12 +81,16 @@ def house(m, x0, y0, x1, y1, door='s', rooms=True, interior='pave', wall='wall',
         for _ in range(max(1, (w * h) // 9)):                      # beds and a hearth along the side walls
             y = rnd.randint(y0 + 1, y1 - 1); x = rnd.choice((x0 + 1, x1 - 1))
             prop(m, ts, rnd.choice(('bed', 'bed2')), x, y)
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
         if rooms and w >= 7 and h >= 5:
             px = x0 + w // 2
+            if px == cx: px = cx + 1 if cx + 1 < x1 - 1 else cx - 1     # the partition must not stand under the door
             for y in range(y0 + 1, y1 - 1): prop(m, ts, 'house_v', px, y)
         cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
         p = {'s': (cx, y1), 'n': (cx, y0)}.get(door, (cx, y1))
         prop(m, ts, 'door', *p)
+        for dx in (-1, 1):                                          # the originals hang a door between two posts
+            if x0 + 1 < p[0] + dx < x1 - 1: prop(m, ts, 'house_c', p[0] + dx, p[1])   # (not against a corner post)
         return p
     ring(m, wall, x0, y0, x1, y1); rect(m, interior, x0 + 1, y0 + 1, x1 - 1, y1 - 1)
     if rooms and w >= 6 and h >= 4:

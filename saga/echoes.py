@@ -26,7 +26,7 @@ def design(R):
     m.blob('floor', 10, 7, 3, seed=363)                          # the Whispering Gallery
     m.blob('floor', 4, 14, 3, seed=364)                          # west chamber
     m.blob('floor', 5, 27, 3, seed=365)                          # the crypt
-    m.blob('floor', 18, 26, 5, seed=366)                         # the Mirror Garden
+    m.blob('floor', 18, 26, 6, seed=366)                         # the Mirror Garden
     m.blob('floor', 27, 25, 4, seed=367)                         # the geode cave
     # winding galleries, 3 wide, a ring through every hall
     for pts in ([(18, 7), (14, 6), (10, 7)], [(10, 9), (11, 12), (12, 14)], [(9, 16), (6, 15), (4, 14)],
@@ -42,12 +42,16 @@ def design(R):
     m.path('floor', [(20, 9), (20, min(ys) - 1)], 2, wobble=0); m.path('floor', [(20, max(ys) + 1), (19, 24)], 2, wobble=0)
     # crystal clusters and statues
     import crystal_art as CA
-    for i, (x, y) in enumerate(((11, 14), (14, 14), (10, 17), (14, 18), (12, 19))):   # the ring of columns round the Lich
-        fx(x, y, CA.CLUSTERS[i % 3], 'wall')
-    for i, (x, y) in enumerate(((25, 3), (21, 8), (30, 4), (17, 28), (21, 28))): fx(x, y, CA.CLUSTERS[i % 3], 'wall')
+    ring = (((11, 14), (10, 14), (10, 13)), ((14, 14), (15, 14), (15, 13)), ((10, 17), (9, 17), (9, 18)),
+            ((14, 18), (15, 18), (15, 19)), ((12, 19), (12, 20), (11, 20)))
+    for i, pair in enumerate(ring):              # the ring of crystal columns round the Lich
+        for j, (x, y) in enumerate(pair): fx(x, y, CA.CLUSTERS[(i + j) % 3], 'wall')
+    for i, (x, y) in enumerate(((25, 3), (26, 3), (26, 2), (21, 8), (21, 9), (22, 9), (30, 4), (30, 5), (29, 5),
+                                (17, 28), (17, 29), (16, 29), (21, 28), (22, 28), (22, 29))):
+        fx(x, y, CA.CLUSTERS[i % 3], 'wall')     # crystal outcrops in the halls, three cells each
     for (x, y, t) in ((16, 25, BOULDER1), (19, 29, BOULDER2), (14, 26, BOULDER1)): fx(x, y, t)   # gorgons' statues
     for (x, y) in ((26, 23), (29, 26), (25, 27)): fx(x, y, GEODE)
-    for (x, y) in ((3, 26), (7, 29), (2, 13)): fx(x, y, SHARDS, 'rubble')
+    for (x, y) in ((3, 26), (3, 27), (4, 27), (7, 29), (8, 29), (2, 13), (2, 12)): fx(x, y, SHARDS, 'rubble')   # heaps of broken crystal
 
     def post(grid):
         """the pit only where drawn, with ragged brinks (crystal_art.SHORE); three rock tiles only; crystals grow on
@@ -84,8 +88,34 @@ def design(R):
                         k = next((c for c in (3, 6, 12, 9) if k & c == c), 0) or next((b for b in (1, 2, 4, 8) if k & b), 0) \
                             or next(b for b in (16, 32, 64, 128) if k & b)
                     grid[y][x] = CA.SHORE[k]
-                elif any(0 <= x + dx < 32 and 0 <= y + dy < 32 and R.terr[grid[y + dy][x + dx]] == 12
-                         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) and h(x, y, 77) > 0.72:
-                    grid[y][x] = CA.CLUSTERS[(x + 2 * y) % 3]           # crystals grow on the hall walls
+        # crystals grow on the hall walls in veins of three or four, not as single specks
+        lip = lambda x, y: (x, y) not in m.fixed and grid[y][x] in CA.ROCKS and any(
+            0 <= x + dx < 32 and 0 <= y + dy < 32 and R.terr[grid[y + dy][x + dx]] == 12 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        for y in range(32):
+            for x in range(32):
+                if not lip(x, y) or h(x, y, 77) < 0.86: continue
+                vein, cx, cy = [(x, y)], x, y
+                while len(vein) < 4:
+                    nxt = [(cx + dx, cy + dy) for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1))
+                           if 0 <= cx + dx < 32 and 0 <= cy + dy < 32 and (cx + dx, cy + dy) not in vein and lip(cx + dx, cy + dy)]
+                    if not nxt: break
+                    cx, cy = nxt[0]; vein.append((cx, cy))
+                if len(vein) >= 3:
+                    for i, (vx, vy) in enumerate(vein): grid[vy][vx] = CA.CLUSTERS[(vx + 2 * vy + i) % 3]
+        for y in range(32):                      # no lone specks: a rock alone on the floor, a floor cell alone in the rock
+            for x in range(32):
+                if (x, y) in m.fixed or not (0 < x < 31 and 0 < y < 31): continue
+                nb = [grid[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                kinds = {R.terr[t] for t in nb}
+                if grid[y][x] in CA.ROCKS and kinds == {12}: grid[y][x] = floor
+                elif R.terr[grid[y][x]] == 12 and kinds <= {9} and m.cls[y][x] != 'floor': grid[y][x] = rock(x, y)
+        import tilefit                           # each rock cell takes the rock tile whose edges fit its neighbours
+        rocks = CA.ROCKS + (13,)
+        floors = tuple(t for t in R.tiles if R.terr[t] == 12)
+        for _ in range(2):
+            tilefit.settle(R, grid, rocks, [(x, y) for y in range(32) for x in range(32)
+                                            if (x, y) not in m.fixed and grid[y][x] in rocks])
+            tilefit.settle(R, grid, floors, [(x, y) for y in range(32) for x in range(32)
+                                             if (x, y) not in m.fixed and grid[y][x] in floors])
     m.post = post
     return 6, m

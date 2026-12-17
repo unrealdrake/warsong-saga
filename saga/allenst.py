@@ -119,5 +119,11 @@ def design(R):
                         o = k
                         k = next((c for c in (3, 6, 12, 9) if key(x, y) & c == c), o)
                 grid[y][x] = ember_art.SHORE[k]
+        for y in range(1, 31):                   # no lone specks: a rock alone on the floor becomes floor
+            for x in range(1, 31):
+                if (x, y) in m.fixed or grid[y][x] not in rocks: continue
+                if {R.terr[grid[y + dy][x + dx]] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} == {12}: grid[y][x] = floor
+        import tilefit                           # each rock cell takes the rock tile whose edges fit its neighbours
+        tilefit.settle(R, grid, rocks, [(x, y) for y in range(32) for x in range(32) if (x, y) not in m.fixed and grid[y][x] in rocks])
     m.post = post
     return 6, m

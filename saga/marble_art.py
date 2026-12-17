@@ -104,12 +104,48 @@ def organ(x, y, N, m):
     return 1 if x % w == 1 else 3 if x % w < w - 1 else 4
 
 
+CHANCEL, THRESH, SHAFT = 30, 35, 14      # free fort slots (t8): the raised chancel, the marble door steps; 14 a column shaft
+
+
+def chancel(x, y, N):
+    """the raised chancel: polished slabs, one per cell, a gold fillet round each, lit top-left"""
+    o = marble_px(x, y, N, 7)
+    if x == 0 or y == 0: o = 1
+    elif x == N - 1 or y == N - 1: o = 5
+    elif x == 1 or y == 1 or x == N - 2 or y == N - 2: o = 8 if (x + y) % 3 else 9
+    return o
+
+
+def threshold(x, y, N):
+    """a marble door step: a pale slab, a thin gold inlay a few pixels in, a soft shadow on its lower edges"""
+    o = marble_px(x, y, N, 9)
+    k = max(2, N // 6)
+    if x == 0 or y == 0: o = 1
+    elif x == N - 1 or y == N - 1: o = 4
+    elif (x in (k, N - 1 - k) and k <= y <= N - 1 - k) or (y in (k, N - 1 - k) and k <= x <= N - 1 - k): o = 8
+    return o
+
+
+def shaft(x, y, N):
+    """the upper part of a tall marble column standing on its drum (49) below"""
+    a, b = N // 4, N - N // 4
+    if a <= x < b:
+        if y < N // 6: return 8 if y == N // 6 - 1 else 1 if x < (a + b) // 2 else 3     # gilt capital
+        if x == a or x == b - 1: return 5
+        if x == a + 1: return 1
+        return 2 if x < (a + b) // 2 else 3 if x < b - 2 else 4
+    return floor(FLOOR_CHECK, x, y, N)
+
+
 def paint(m, t, px, N):
     out = [[0] * N for _ in range(N)]
     for y in range(N):
         for x in range(N):
             c = px[y][x]
-            if t == 14:                                    # beyond the walls: black, a rare violet wisp of Chaos
+            if m == CHANCEL: o = chancel(x, y, N)
+            elif m == THRESH: o = threshold(x, y, N)
+            elif m == SHAFT: o = shaft(x, y, N)
+            elif t == 14:                                    # beyond the walls: black, a rare violet wisp of Chaos
                 o = 7 if abs(vn(x, y, N, 4, 90 + m) - 0.5) < 0.02 else 0
             elif m in (FLOOR_CHECK, FLOOR_SLAB, FLOOR_ROSE, FLOOR_MOSAIC):
                 o = floor(m, x, y, N)

@@ -248,3 +248,11 @@ State of Warsong Saga after the 2026-11-27/28 sessions. Engine pitfalls live in 
 - 2026-12-17 (16): APPROVED crystal tileset 20 (`saga/crystal_art.py`) and S36 map Labyrinth of Echoes (`saga/echoes.py`). Embedded; build 2048 KB, test_all TURNS=3 40/40 PASS; emulator S36 opens with the new tiles (out/review/crystal/game_s36.png). Next: marble S37 (DRAFTS 21).
 - 2026-12-17 (17): APPROVED marble tileset 21 (`saga/marble_art.py`, was DRAFTS 21) and S37 cathedral map (`saga/melody.py`, drawn tile by tile). Embedded; build 2048 KB, test_all TURNS=3 40/40 PASS; emulator S37 OK (out/review/marble/game_s37.png). Next: Chaos S40 or other worlds (STONE S32, ASH S35, DEADWOOD S39).
 - 2026-12-17 (18): APPROVED chaos tileset 22 (`saga/chaos_art.py`, replaces old recolour theme 13) and S40 Spire shrine (`saga/spire.py`, tile by tile, polished to a clean mapcheck: detail 0.50, 10/64 empty, 6.8 landmarks). mapcheck: `mapsP2.HANDMADE={37,40}` skip seam/stub tests. Embedded; test_all TURNS=3 40/40 PASS; emulator S40 OK. Open: S37 mapcheck warnings (landmarks 1.0, 6/16 empty zones). Next worlds: STONE S32, ASH S35, DEADWOOD S39.
+
+### (19) 2026-12-17 — доводка S16/S31/S36/S37/S40 по анализатору
+- S31: прилавки рынка, фонари вдоль набережной, мощёные площади (слот 29), грузы, рощи, смесь травы через `saga/tilefit.py`, тупики дорог убраны; в structures.house дверь больше не упирается в перегородку. mapcheck: чисто.
+- S37: колонны стали высокими (SHAFT 14), пороги в дверях (35), в алтарной части — плиты с золотой каймой (30). mapcheck: чисто. S40: чисто.
+- S36/S16: вместо одиночных камней теперь выходы породы и жилы, камни и пол уложены через tilefit. Остаток «швов» — это кромки пропасти на новых слотах (так задумано), заглушки и точки — это валуны, статуи и отдушины (в оригинальной пещере o16 их 17–18).
+- mapcheck: новые слоты (PXSRC) и рукотворные карты не считаются ложными ошибками; мост может проходить над пропастью; пропсы пещеры {21,22,23} не считаются обрубками стен.
+- Сборка 2048 КБ, test_all 40/40 PASS.
+- Дальше: STONE S32, ASH S35, DEADWOOD S39.

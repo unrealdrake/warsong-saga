@@ -22,8 +22,11 @@ CARPET, CARPET_TOP = 41, 36
 COLUMN, PEW, NICHE_W, NICHE_E, STATUE = 49, 19, 1, 6, 4
 CANDLE, FONT, ALTAR, TABLE, DESK = 37, 31, 8, 9, 24
 BANNER, BANNER_W, CIRCLE, STAIRS, THRONE, GARGOYLE = 26, 16, 18, 44, 48, 32
+CHANCEL, THRESH, SHAFT = 30, 35, 14        # the raised chancel and the door steps (fort slots), a column's shaft
 
 W = H = 32
+DOORS = ((12, 5, 12, 6), (9, 11, 10, 11), (18, 13, 20, 13), (23, 13, 24, 13), (26, 7, 26, 8), (28, 13, 29, 13),
+         (26, 19, 26, 23), (26, 27, 26, 28), (12, 18, 12, 23), (12, 28, 12, 29), (31, 20, 31, 23))
 
 
 def layout():
@@ -64,7 +67,7 @@ def layout():
     fill(CARPET_TOP, 11, 21, 31, 21); fill(CARPET, 11, 22, 31, 22)
     # nave: two rows of columns, pews between, saints along the aisles
     for x in (14, 17, 20, 23):
-        put(COLUMN, (x, 16), (x, 27))
+        put(SHAFT, (x, 15), (x, 26)); put(COLUMN, (x, 16), (x, 27))
     for y in (18, 19, 24, 25):
         for x in list(range(14, 19)) + list(range(21, 25)):
             g[y][x] = PEW
@@ -73,28 +76,28 @@ def layout():
     # sanctuary
     fill(MOSAIC, 6, 17, 10, 21)
     put(CIRCLE, (8, 19))                          # Calais's ritual circle
-    put(CANDLE, (6, 17), (10, 17), (6, 21), (10, 21))
-    put(ALTAR, (3, 19)); put(CANDLE, (3, 17), (3, 21))
+    put(CANDLE, (6, 17), (6, 18), (10, 17), (10, 18), (6, 20), (6, 21), (10, 20), (10, 21))   # tall candle stands
+    put(ALTAR, (3, 19)); put(CANDLE, (3, 18), (3, 20))
     put(ROSE, (0, 19))                            # the west rose window behind the altar
     for x in range(2, 10):
         for y in (14, 24): g[y][x] = PEW         # choir stalls
     for i, x in enumerate(range(2, 8)): put(ORGAN[i % 2], (x, 11))   # the organ in the north wall
     put(BANNER, (1, 12), (11, 12))
     put(NICHE_W, (1, 15), (1, 23)); put(NICHE_E, (11, 15), (11, 25))
-    fill(SLAB, 1, 27, 5, 30); put(STAIRS, (2, 29), (3, 29)); put(GARGOYLE, (1, 27), (5, 27))   # the crypt stairs
+    fill(SLAB, 1, 27, 5, 30); put(STAIRS, (2, 29), (3, 29)); put(GARGOYLE, (1, 27), (1, 30))   # the crypt stairs
     # chapter hall
     put(ROSETTE, (19, 7))
-    for x in (15, 23): put(COLUMN, (x, 4), (x, 10))
+    for x in (15, 23): put(SHAFT, (x, 3), (x, 9)); put(COLUMN, (x, 4), (x, 10))
     put(NICHE_W, (13, 3), (13, 9)); put(NICHE_E, (25, 3), (25, 10))
     put(BANNER, (16, 1), (22, 1)); put(THRONE, (19, 1)); put(CANDLE, (18, 1), (20, 1))
     # sacristy: the treasures
     put(ALTAR, (28, 1), (29, 1)); put(TABLE, (27, 4), (30, 4)); put(DESK, (29, 11))
     put(BANNER, (27, 1), (30, 1))
     # baptistery
-    put(FONT, (6, 5)); put(CANDLE, (4, 3), (8, 3), (4, 8), (8, 8))
+    put(FONT, (6, 5)); put(CANDLE, (5, 5), (7, 5))
     put(NICHE_W, (1, 4)); put(NICHE_E, (11, 3))
     # narthex: holy-water fonts by the doors, saints
-    put(FONT, (28, 17), (28, 30)); put(NICHE_E, (30, 15)); put(NICHE_E, (30, 30))
+    put(FONT, (27, 17), (28, 30)); put(NICHE_E, (30, 15)); put(NICHE_E, (30, 30))
     put(BANNER, (27, 14), (30, 14))
     # glass in the outer walls
     glass_h = [(x, 0) for x in (3, 5, 7, 9, 15, 17, 21, 23, 28)] + [(x, 31) for x in (3, 5, 7, 9, 16, 19, 22, 28)]
@@ -122,6 +125,14 @@ def layout():
     put(ROSE, (0, 19))
     for x, y in ((x, 11) for x in range(2, 8)): pass
     for i, x in enumerate(range(2, 8)): g[11][x] = ORGAN[i % 2]
+    # the chancel is raised: its checkered floor becomes the dais slabs (Calais holds the high ground)
+    for y in range(12, 27):
+        for x in range(1, 12):
+            if g[y][x] == CHECK: g[y][x] = CHANCEL
+    # marble steps in every doorway: each room is a hall of its own
+    for (x0, y0, x1, y1) in DOORS:
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1): g[y][x] = THRESH
     return g
 
 

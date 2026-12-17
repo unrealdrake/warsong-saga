@@ -16,10 +16,13 @@ by the fish market. The Herald waits on the square by the sea gate (SE).
 from mapgen import Sketch
 import structures
 import harbour_art as HA
+from terrain_art import h
 
 SHIP3 = ((10, 11, 12), (15, 16, 17))
 SHIP4 = ((10, 11, 21, 12), (15, 16, 22, 17))
 SKULL, FENCE_H, FENCE_V = 38, 44, 39
+UNITS = {(17, 25), (35, 8), (20, 27), (33, 11), (15, 22), (35, 14), (24, 26), (19, 27), (55, 23), (42, 13), (32, 29),
+         (56, 12), (22, 5), (52, 2), (47, 24)}   # deploy, Seraphine and the enemy commanders (story2 S31): keep them clear
 
 
 def house(m, x0, y0, x1, y1, door='s', seed=0):
@@ -60,6 +63,7 @@ def design(R0):
     m.fill('water', 37, 4, 43, 6)                                 # the dock basin
     m.fill('road', 59, 1, 63, 3)                                  # the mole, the lighthouse on its end
     fx(62, 1, HA.LAMP, 'wall'); fx(62, 2, HA.TOWER, 'wall')
+    for x in (9, 20, 26, 53, 60): fx(x, 4, HA.LAMP, 'wall')            # lamp posts along the quay
     # ships and piers
     for (x0, y0), ship in (((7, 1), SHIP3), ((24, 1), SHIP4), ((50, 1), SHIP4)):
         for r, row in enumerate(ship):
@@ -93,7 +97,8 @@ def design(R0):
     m.fill('grass', 30, 28, 34, 30)
     for (x, y) in ((31, 28), (33, 30), (30, 30), (34, 28)): fx(x, y, SKULL, 'grass')
     # the fish market: stalls under awnings, the Herald's square: a fountain basin
-    for x in (32, 33, 36, 37): fx(x, 7, 40, 'wall')
+    for x0 in (31, 35):                                            # market stalls: a roof with a gable at each end
+        fx(x0, 7, 25, 'wall'); fx(x0 + 1, 7, 40, 'wall'); fx(x0 + 2, 7, 40, 'wall'); fx(x0 + 3, 7, 35, 'wall')
     fx(31, 11, HA.CRATES, 'road'); fx(38, 11, HA.BARRELS, 'road')
     for (x, y) in ((52, 24), (57, 24), (52, 27), (57, 27)): fx(x, y, 18, 'trees')   # lime trees on the square
     for (x, y) in ((50, 20), (59, 28), (59, 20)): fx(x, y, HA.BARRELS if x < 55 else HA.CRATES, 'road')
@@ -103,7 +108,8 @@ def design(R0):
     for i, (x, y, r) in enumerate(((17, 30, 2), (1, 18, 2), (61, 14, 1), (38, 24, 2), (16, 17, 2), (8, 23, 2), (24, 30, 2), (51, 13, 1))):
         m.blob('trees', x, y, r, seed=320 + i)
     for y in range(17, 22): fx(43, y, 18, 'trees')                # limes along the canal
-    for x in (50, 51, 58, 59): fx(x, 29, 40, 'wall')               # stalls on the square's south side
+    for x0 in (49, 57):                                            # stalls on the square's south side
+        fx(x0, 29, 25, 'wall'); fx(x0 + 1, 29, 40, 'wall'); fx(x0 + 2, 29, 40, 'wall'); fx(x0 + 3, 29, 35, 'wall')
     fx(34, 10, HA.BARRELS, 'road'); fx(32, 10, HA.CRATES, 'road')
     def post(grid):
         """last safety: a reserved slot the repair pass put somewhere -> plain grass / quay"""
@@ -132,5 +138,64 @@ def design(R0):
                 if k in (5, 10) or bin(k).count('1') >= 3:          # a one-cell inlet: keep the side with more land
                     k = next(c for c in (4, 1, 2, 8, 6, 12, 3, 9) if k & c == c)
                 grid[y][x] = HA.QUAYK[k] if k else (4 if grid[y][x] == 4 else 6)
+        T = lambda x, y: R.terr[grid[y][x]]
+        for y in range(1, 31):                   # no lone specks of deep water in the shallows, of grass in the meadow
+            for x in range(1, 63):
+                if (x, y) in m.fixed: continue
+                nb = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+                ks = {T(*q) for q in nb}
+                if len(ks) == 1 and T(x, y) not in ks and T(x, y) in (7, 2, 1) and ks <= {6, 1, 2}:
+                    grid[y][x] = next(grid[q[1]][q[0]] for q in nb)
+        for y in range(1, 31):                   # crates and barrels come in stacks of two
+            for x in range(1, 63):
+                if grid[y][x] not in (HA.CRATES, HA.BARRELS): continue
+                nb = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+                if any(grid[q][p] in (HA.CRATES, HA.BARRELS) for p, q in nb): continue
+                for p, q in nb:
+                    if (p, q) not in m.fixed and (p, q) not in UNITS and T(p, q) in (3, 0) and grid[q][p] != 38:
+                        grid[q][p] = HA.BARRELS if grid[y][x] == HA.CRATES else HA.CRATES; break
+        for y in range(1, 31):                   # a path of setts to every door (no door straight onto the grass)
+            for x in range(64):
+                if grid[y][x] != 46: continue
+                for q in (y - 1, y + 1):
+                    if (x, q) not in m.fixed and grid[q][x] == 13: grid[q][x] = 14
+        for y in range(32):                      # the two squares are paved in flagstones, not street setts
+            for x in range(64):
+                if (49 <= x <= 60 and 19 <= y <= 29 or 31 <= x <= 38 and 8 <= y <= 12) and grid[y][x] == 14 and (x, y) not in m.fixed:
+                    grid[y][x] = HA.FLAGS
+        # life in the town: cargo on the quays, small groves on the lawns, lamps by the squares
+        free = lambda x, y, kinds: (0 <= x < 64 and 0 <= y < 32 and (x, y) not in m.fixed and (x, y) not in UNITS
+                                    and R.terr[grid[y][x]] in kinds and grid[y][x] not in (46, 38))
+        for i, (x, y) in enumerate(((5, 6), (12, 5), (17, 6), (28, 4), (45, 6), (49, 4), (56, 6), (62, 5))):
+            for j, (cx, cy) in enumerate(((x, y), (x + 1, y))):
+                if free(cx, cy, (3,)): grid[cy][cx] = (HA.CRATES, HA.BARRELS)[(i + j) % 2]
+        for y in range(8, 32):
+            for x in range(1, 63):
+                if h(x, y, 501) > 0.86 and free(x, y, (2,)) and all(free(x + dx, y + dy, (2, 1)) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                    for dx, dy in ((0, 0), (1, 0), (0, 1))[:2 + (h(x, y, 502) > 0.5)]:
+                        grid[y + dy][x + dx] = 18
+        for x in range(3, 62, 7):                # lamps along the quay's land edge, clear of warehouse doors
+            if free(x, 6, (3,)) and grid[7][x] not in (45, 46) and free(x, 5, (3,)): grid[6][x] = HA.LAMP
+        for (x, y) in ((50, 20), (59, 20), (50, 27), (59, 27), (32, 9), (37, 9)):   # the squares' lamps and benches
+            if free(x, y, (0, 3)): grid[y][x] = HA.LAMP if (x + y) % 2 else HA.BARRELS
+        for (x, y) in ((48, 18), (61, 18), (30, 7), (39, 12)):
+            if free(x, y, (3, 0)): grid[y][x] = HA.LAMP
+        for y in range(32):                      # the two grasses of the tileset mixed, as the originals lay them
+            for x in range(64):
+                if (x, y) not in m.fixed and grid[y][x] in (13, 43) and not (30 <= x <= 34 and 28 <= y <= 30):
+                    grid[y][x] = 43 if h(x, y, 503) > 0.55 else 13
+        import tilefit                           # ... then each takes the grass whose edges the originals show beside its neighbours
+        tilefit.settle(R, grid, (13, 43), [(x, y) for y in range(32) for x in range(64)
+                                           if (x, y) not in m.fixed and grid[y][x] in (13, 43) and not (30 <= x <= 34 and 28 <= y <= 30)])
+        # streets lead somewhere: a road stub ending in the grass (not at a door, wall, quay or the edge) goes back to grass
+        for _ in range(6):
+            cut = []
+            for y in range(1, 31):
+                for x in range(1, 63):
+                    if (x, y) in m.fixed or R.terr[grid[y][x]] != 3: continue
+                    nb = [R.terr[grid[q][p]] for p, q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))]
+                    if sum(v in (3, 11, 0, 12, 10) for v in nb) <= 1 and not any(v in (8, 9, 6, 7, 10) for v in nb): cut.append((x, y))
+            for (x, y) in cut: grid[y][x] = 13
+            if not cut: break
     m.post = post
     return 2, m

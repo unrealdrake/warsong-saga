@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-26T19:06:55.416Z
 ---
 
-Warsong Saga is built by `saga/build.py` from `rom/Warsong (USA).gen` into `out/Warsong Saga.gen` (1 MB); docs in `docs/saga.md` (2026-11-26).
+Warsong Saga is built by `saga/build.py` from `rom/Warsong (USA).gen` into `out/Warsong Saga.gen` (2 MB since 2026-12-17, was 1 MB); docs in `docs/saga.md` (2026-11-26).
 
 **Why:** non-obvious engine rules found the hard way, easy to break again.
 
@@ -34,3 +34,4 @@ Warsong Saga is built by `saga/build.py` from `rom/Warsong (USA).gen` into `out/
 - MD colours are 0BGR: line-0 index 7 = gold (0ae), 5/6 = light blue/blue, 8 = red. Effect-object slots 32-39 are dispatched every frame by the main loop ($4770) but spell effects fill them; my pop-ups are RAM records at $FF0E20 drawn from $4778. Sprite table (SAT) is at VRAM $F000-$F27F; $10E0-$1A00 is overwritten by combat panel text. Pop-up letters live at $F280, strike art at $F820 (empty through whole battles, scanned). Free RAM used: $FF0800-$FF08FF (palette flash), $FF0E00-$FF0E8F. $4FDA advances a1 (sprite def) - reload it before every call.
 - Combat soldiers: objects $9D12+ (60 x $4A); $22 bit0 side (unreliable on arrows), bit2 dead; $23 bit4 commander (HP $2C); $36 descriptor (0 for projectiles), $18(desc) = falling handler + jsr $F4D4. All kills go through $ED54 callers (E970 melee + 7 one-sided sites).
 - Betrayal event op 'betray' (events.py A_BETRAY): moves an ally group into enemy slot 8+$FF316A; counts against the 8 enemy groups (campaign.n_betray). Allies that betray need a char id unique within the scenario (58 Oswin, 59 Kestrel are free ids).
+- ROM is 2 MB (romlib.Rom size 0x200000, tools/emu.py maps 2 MB): the extension area runs $80000..$1FFFFF, SRAM stays at $200001. Test that data above 1 MB works: `SAGA_EXT_HI=1` starts every addition at $100000 (checked 2026-12-17: all 40 load and play). The bigger ROM shifts RNG (longer boot checksum): the 'ally dies on turn 3' regression failure moved from S6 to S7 - expected 39/40 with S7 failing at TURNS=3 (S7 passes TURNS=2).

@@ -5,12 +5,14 @@ ORIG_SIZE = 0x80000
 
 
 class Rom:
-    def __init__(self, data, size=0x100000):
+    def __init__(self, data, size=0x200000):     # 2 MB since 2026-12-17 (1 MB was full; SRAM sits at $200001)
         self.b = bytearray(size)
         self.b[:] = b'\xff' * size
         self.b[:len(data)] = data
         self.orig = bytes(data)
         self.ptr = ORIG_SIZE
+        import os
+        if os.environ.get('SAGA_EXT_HI'): self.ptr = 0x100000      # test build: every addition above 1 MB
         self.log = []
 
     # --- raw access ---

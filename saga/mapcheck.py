@@ -114,6 +114,8 @@ class MapCase:
         self.tile_ok = tile_ok          # (a, b, 'right'|'down') -> the pair exists in an original map
         self.err, self.warn, self.note = [], [], []
         self.marks = []                 # (x, y, colour)
+        import mapsP2
+        self.handmade = n in mapsP2.HANDMADE    # interiors drawn tile by tile: columns, braziers, idols are furniture, not wall stubs
 
     def T(self, x, y):
         return self.terr[self.grid[y][x] & 0x7F]
@@ -179,6 +181,7 @@ class MapCase:
 
     def seams(self):
         if not self.tile_ok or self.is_sky: return        # sky maps are composed tile by tile, not quilted from the originals
+        if self.handmade: return                         # drawn tile by tile on an own tileset (melody, spire): no original pairs to match
         bad = []
         for y in range(self.H):
             for x in range(self.W):
@@ -235,7 +238,7 @@ class MapCase:
         """walls and forts: short stubs, enclosed rooms with no door, rooms only reachable through walls"""
         W, H, T = self.W, self.H, self.T
         for comp in components(W, H, lambda x, y: T(x, y) in WALLS):
-            if len(comp) <= 3 and not self.is_sky: self.w(f'a {len(comp)}-cell wall stub at {comp[0]} (a building is a ring, a ruin keeps its outline)', comp)
+            if len(comp) <= 3 and not self.is_sky and not self.handmade: self.w(f'a {len(comp)}-cell wall stub at {comp[0]} (a building is a ring, a ruin keeps its outline)', comp)
         # floor/pave/castle pockets that no foot soldier can enter from the outside world
         inside = components(W, H, lambda x, y: T(x, y) in (0, 10, 12))
         reach = getattr(self, 'reach_from_deploy', None)

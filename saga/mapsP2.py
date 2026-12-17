@@ -15,6 +15,7 @@ SIZE = {21: (1, 32, 32), 22: (3, 32, 64), 23: (2, 64, 32), 24: (3, 32, 32), 25: 
 
 # scenario -> new tileset painted by terrain_art (the layout and terrain rules stay those of SIZE's tileset)
 THEME = {24: 11, 27: 10, 32: 12, 35: 10, 39: 11}
+HANDMADE = {37, 40}          # maps drawn tile by tile (melody.py, spire.py), not quilted: mapcheck skips the seam test
 
 
 def rooms(m, rects):

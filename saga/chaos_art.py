@@ -99,12 +99,59 @@ def ribs(x, y, N, m):
     return 2 if (y + x // w) % 7 else 3
 
 
+SHARDS_SLOTS = (20, 21, 22, 9)          # free door/table slots (t9): broken pieces of the Spire hanging in the storm
+FLAGS2, PORCH, BASALT2, SHAFT = 24, 19, 11, 14
+
+
+def shard(x, y, N, m):
+    """a chunk of the Spire floating in the storm: obsidian, lit top-left, a violet rim, a glowing seam"""
+    k = SHARDS_SLOTS.index(m)
+    cx, cy = N * (0.5 + 0.12 * (k % 2 - 0.5)), N * (0.45 + 0.1 * (k // 2))
+    rx, ry = N * (0.42 - 0.06 * k), N * (0.30 + 0.05 * (k % 3))
+    jag = 0.18 * (vn(x, y, N, 3, 170 + k) - 0.5)
+    dx, dy = (x - cx) / rx, (y - cy) / ry
+    top = dy < 0
+    d = dx * dx + dy * dy * (0.7 if not top else 1.3) + jag
+    if d > 1: return sky(x, y, N, m)
+    if d > 0.8: return 8 if (dx + dy) < 0 else 7                  # violet rim, lit side
+    if dy < -0.35: return 4 if dx < 0.2 else 5                   # the flat top: a piece of floor
+    if abs(vn(x, y, N, 4, 175 + k) - 0.5) < 0.03: return 10      # a seam still glowing
+    return 6 if dx > -0.2 else 5
+
+
+def shaft(x, y, N, px):
+    """the upper part of a tall obsidian column standing on its drum (49) below"""
+    a, b = N // 4, N - N // 4
+    if a <= x < b:
+        if y < N // 6: return 3 if y == 0 or x in (a, b - 1) else 4      # capital
+        if x == a: return 0
+        if x == b - 1: return 0
+        if x == a + 1: return 4
+        if x < (a + b) // 2: return 5
+        return 6 if x < b - 2 else 7
+    return crack_floor(x, y, N, 14)
+
+
 def paint(m, t, px, N):
     out = [[0] * N for _ in range(N)]
     for y in range(N):
         for x in range(N):
             c = px[y][x]
             if t == 14: o = sky(x, y, N, m)
+            elif m in SHARDS_SLOTS: o = shard(x, y, N, m)
+            elif m == SHAFT: o = shaft(x, y, N, px)
+            elif m == FLAGS2:                              # hall flags with an ember fissure running across
+                o = crack_floor(x, y, N, m)
+                if abs(y - N / 2 - 3 * (vn(x, 0, N, 3, 180) - 0.5) * N / 4) < 0.6: o = 12 if h(x, y, 181) > 0.75 else 11
+            elif m == PORCH:                               # the porch: big worn slabs, one per cell
+                o = 5 if vn(x, y, N, 5, 190) < 0.6 else 4
+                if x == 0 or y == 0: o = 0
+                elif x == 1 or y == 1: o = 3
+                if h(x, y, 191) > 0.985: o = 6
+            elif m == BASALT2:                             # basalt with a violet crack
+                o = basalt(x, y, N, m)
+                if abs(x - y + 2 * (vn(x, y, N, 3, 200) - 0.5) * 4) < 0.7: o = 8
+
             elif m == 13: o = crack_floor(x, y, N, m)
             elif m == 23: o = basalt(x, y, N, m)
             elif m == 39: o = blood_mosaic(x, y, N)

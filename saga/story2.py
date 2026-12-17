@@ -612,16 +612,15 @@ S(n=34, title='The Dalsis Gambit', map=10, music=(4, 8), cfg=2, money=2400, maxd
   ])
 
 # ====================================================================== 35
-S(n=35, title='Wings of Ash', map=16, music=(15, 12), cfg=2, money=2400, maxdep=8,
-  edits=[(0, 0, 11, 1, 'forest')],      # p6 UI-18: no wall stub cut by the top edge
+S(n=35, title='Wings of Ash', map=16, music=(15, 12), cfg=2, money=2400, maxdep=8,      # sky level: basalt isles over a lava abyss (saga/skymaps.py)
   narr="The road to Seneferia crossed the Ash Peaks. The sky over them was black with wings.",
   obj=('Destroy all enemies', '', 'Garett/Mina/Lance/Baldarov'),
-  deploy=[(8, 56), (13, 56), (18, 56), (23, 56), (8, 60), (13, 60), (18, 60), (23, 60)],
-  allies=[(SERAPHINE, SERAPH, 8, 15, 58, 4, TEMPLAR)],
+  deploy=[(8, 56), (13, 54), (19, 55), (23, 57), (8, 60), (13, 61), (18, 60), (23, 61)],
+  allies=[(SERAPHINE, SERAPH, 8, 16, 58, 4, TEMPLAR)],
   roles={SERAPHINE: ('defend', 2)},
-  enemies=[(ASHWYRM, ASHW, 9, 16, 8, 6, DRAKE), (MON[7], ASHW, 8, 29, 16, 6, DRAKE), (MON[0], ASHW, 8, 3, 16, 6, DRAKE),
-           (MON[1], WYVERN, 7, 26, 28, 6, GARG), (MON[2], WYVERN, 7, 3, 28, 6, GARG), (MON[3], GORGO, 7, 19, 30, 6, 84)],
-  reinf={'flock': [(MON[4], WYVERN, 8, 30, 2, 8, GARG), (MON[5], WYVERN, 8, 2, 2, 8, GARG)]},
+  enemies=[(ASHWYRM, ASHW, 9, 16, 4, 6, DRAKE), (MON[7], ASHW, 8, 29, 14, 6, DRAKE), (MON[0], ASHW, 8, 2, 8, 6, DRAKE),
+           (MON[1], WYVERN, 7, 29, 33, 6, GARG), (MON[2], WYVERN, 7, 2, 36, 6, GARG), (MON[3], GORGO, 7, 22, 27, 6, 84)],
+  reinf={'flock': [(MON[4], WYVERN, 8, 29, 3, 8, GARG), (MON[5], WYVERN, 8, 2, 8, 8, GARG)]},
   events=[
     (('turn', 1), [('say', [
         (H(THORNE), "The peaks are moving... no, those are wings!"),

@@ -142,14 +142,9 @@ def design(n, R):
         m.path('road', [(16, 63), (14, 40), (18, 20), (15, 0)], 2, seed=176)
         m.blob('trees', 20, 30, 4, seed=177)
         return 3, m
-    if n == 18:     # the ruins of Seneferia: broken halls scattered over a dead plain
-        m = Sketch(R, 32, 32); m.fill('grass')
-        for i, (x0, y0, x1, y1) in enumerate(((3, 3, 10, 9), (20, 2, 28, 8), (12, 13, 19, 19), (3, 22, 9, 28), (22, 21, 29, 28))):
-            m.fill('fort', x0, y0, x1, y1); m.fill('floor', x0 + 2, y0 + 2, x1 - 2, y1 - 2)
-        for i, (x, y) in enumerate(((15, 4), (26, 15), (5, 15), (16, 27))):
-            m.blob('rubble', x, y, 2, seed=180 + i)
-        m.blob('water', 28, 30, 2, seed=185)
-        return 1, m
+    if n == 18:     # Seneferia, the sand-swallowed capital: see saga/seneferia.py (passport there)
+        import seneferia
+        return seneferia.design(R)
     if n == 19:     # the labyrinth under the ruins
         m = Sketch(R, 32, 32); m.fill('void')
         for x0, y0, x1, y1 in ((1, 1, 10, 9), (14, 1, 30, 7), (1, 13, 8, 30), (12, 11, 22, 21), (24, 11, 30, 30), (10, 24, 22, 30)):

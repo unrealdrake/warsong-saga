@@ -25,6 +25,8 @@ ROM-хак Warsong (USA, Mega Drive): **Warsong Saga**, 40 сценариев, �
   - скилл **sprite-sanity** ([.claude/skills/sprite-sanity/SKILL.md](.claude/skills/sprite-sanity/SKILL.md)): требования пользователя к арту (анатомия, чёткое
     разделение частей, цельный образ, взрослые пропорции, каждый пиксель осмыслен, эталон — оригиналы игры), карта частей `PARTS`
     до пикселей, `python tools/sprite_lint.py --parts --orig` (швы без разделителя, оригиналы рядом), «назови каждый кусок» перед показом.
+- Карты и местность: при любой правке уровня/карты/тайлсета — скилл **map-review**
+  ([.claude/skills/map-review/SKILL.md](.claude/skills/map-review/SKILL.md)) и анализатор `python saga/mapcheck.py N [--fast]`; постройки берутся из каталога `saga/structures.py` (`python saga/catalog.py` — картинки).
 - Сборка, ловушки движка, рецепты тестов в эмуляторе — [docs/claude/warsong-saga-build.md](docs/claude/warsong-saga-build.md).
 - Полная хронология и открытые вопросы — [docs/claude/warsong-saga-status.md](docs/claude/warsong-saga-status.md).
   Обновлять этот файл после каждого одобрения (дата, что одобрено, какой скрипт главный).
@@ -82,6 +84,10 @@ ROM-хак Warsong (USA, Mega Drive): **Warsong Saga**, 40 сценариев, �
   атака Гаретом вверх `C,DOWN,C,UP,C,C` — вражеский командир этого класса без отряда стоит над ним.
 
 ## Окружение
+
+- **Окончания строк:** `saga/*.py` старых файлов (campaign, mapgen, story*, terrain_art и др.) — CRLF. Правя их скриптом на Python,
+  открывать/писать в бинарном режиме или вернуть `\r\n` — иначе git покажет diff на тысячи строк. Новые файлы (mapcheck, structures,
+  catalog, skymaps) — LF.
 
 - `pip install -r requirements.txt` (Pillow, numpy, capstone, unicorn).
 - Скрипты не завязаны на `C:/dev/p/warsong`: корень вычисляется от `__file__`. Старые одноразовые скрипты в

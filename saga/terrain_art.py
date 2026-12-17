@@ -24,7 +24,11 @@ TABLE, ORIG_N = 0x23F10, 9
 # palette line 3: 0 black 1 tan 2 brown 3 rust-red 4 dark brown 5 light grey 6 green 7 dark green 8 lavender
 # 9 gold 10 blue 11 navy 12 grey 13 charcoal 14 black 15 white
 WATER, GREEN, EARTH, STONE = {8, 10, 11}, {6, 7}, {1, 2, 3, 4, 9}, {5, 12, 13}
-THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7)}   # new id -> (painter, source id)
+THEMES = {10: ('ash', 3), 11: ('bog', 3), 12: ('stone', 2), 13: ('chaos', 7),
+          14: ('sky', 3), 15: ('skyash', 3), 16: ('snow', 3), 17: ('desert', 1)}   # 16 snow_art.py, 17 desert_art.py: own palettes (mappal)
+# drafts: drawn for preview pictures only, NOT built into the ROM until the user approves them (2026-12-17: rejected
+# as too simple next to the original tiles; to be redone by hand)
+DRAFTS = {19: ('crystal', 6), 20: ('marble', 7), 21: ('harbour', 2)}   # new id -> (painter, source id)
 
 
 def h(x, y, s):
@@ -89,8 +93,81 @@ def crack(px, N, s, glow, core, mask, n=2):
             y += 1 if h(k, j, s) < 0.55 else 0
 
 
+def sky_tile(kind, m, N):
+    """open air (terrain highmnt = impassable on foot, cost 1 for flyers): flat sky with small puffs that never touch the
+    tile edge, so any two sky tiles join without a seam.  m == 25 is instead the underside of an island (rock face with a
+    jagged edge, sky showing below it) - it is placed under the southern shore of every island."""
+    import random
+    rnd = random.Random(m * 131 + N)
+    ash = kind == 'skyash'
+    deep = m in (30, 31, 32, 36, 37)                     # the lower sky: darker, with soft lavender clouds far below
+    base = (4 if deep else 0) if ash else (11 if deep else 10)
+    out = [[base] * N for _ in range(N)]
+    if m == 25:
+        rock = [13, 12, 4, 0] if ash else [2, 12, 4, 13]
+        edge = [int(N * (0.55 + 0.3 * h(x, 0, 41) * (1 if (x // 3) % 2 else 0.5))) for x in range(N)]
+        for x in range(N):
+            for y in range(N):
+                if y < edge[x]:
+                    v = vn(x, y, N, 4, 17)
+                    o = rock[0] if v < 0.4 else rock[1] if v < 0.7 else rock[2]
+                    if y >= edge[x] - 2: o = rock[3] if (x + y) % 3 else rock[2]
+                    if y < 2: o = 7 if not ash else 12            # a lip of turf / slag where the island begins
+                    out[y][x] = o
+        if ash:
+            for _ in range(3):
+                x, y = rnd.randrange(N), rnd.randrange(N // 2)
+                if out[y][x] in (13, 12): out[y][x] = 3
+        return out
+    top, under, shade = ((3, 13, 13) if deep else (12, 13, 13)) if ash else ((8, 10, 10) if deep else (15, 5, 8))
+    for _ in range(0 if m in (28, 30, 36) else rnd.choice((0, 1, 1))):
+        w = rnd.randint(N // 4, N // 2); hh = max(2, w // 3)
+        cx = rnd.randint(w // 2 + 2, N - w // 2 - 3); cy = rnd.randint(hh + 2, N - hh - 3)
+        cells = set()
+        for k in range(3):
+            ex, ey = cx + (k - 1) * w // 3, cy - (k % 2)
+            for yy in range(N):
+                for xx in range(N):
+                    if ((xx - ex) / (w / 2.6)) ** 2 + ((yy - ey) / (hh / 1.1 + 0.5)) ** 2 <= 1: cells.add((xx, yy))
+        for (xx, yy) in cells:
+            if 1 <= xx < N - 1 and 1 <= yy < N - 1:
+                low = (xx, yy + 1) not in cells
+                out[yy][xx] = under if low else top
+                if low and (xx, yy - 1) in cells and (xx + yy) % 2 == 0 and not ash: out[yy][xx] = shade
+    if ash:
+        for _ in range(N // 3):
+            x, y = rnd.randrange(1, N - 1), rnd.randrange(1, N - 1)
+            if out[y][x] == base: out[y][x] = rnd.choice((3, 3, 9)) if deep else rnd.choice((13, 13, 3))
+    return out
+
+
+def ledge_tile(kind, m, N):
+    """a walkable rocky ledge at the rim of an island (terrain forest/hills: foot cost 2)"""
+    ash = kind == 'skyash'
+    out = [[0] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            v = 0.5 * vn(x, y, N, 6, 5 + m) + 0.5 * vn(x, y, N, 3, 9 + m)
+            if ash: o = 13 if v < 0.4 else 12 if v < 0.75 else 5
+            else: o = 12 if v < 0.35 else 2 if v < 0.65 else 5
+            if h(x, y, 77 + m) > 0.93: o = 7 if not ash else 3
+            out[y][x] = o
+    return out
+
+
 def paint(theme, m, t, px, N):
     """repaint meta tile m (terrain t) given as rows of palette indices; returns new rows"""
+    import terrain_new
+    if theme in ('snow', 'desert'):
+        import importlib
+        return importlib.import_module(theme + '_art').paint(m, t, px, N)
+    if theme in terrain_new.PAINTERS: return terrain_new.PAINTERS[theme](m, t, px, N)
+    sky_kind = None
+    if theme in ('sky', 'skyash'):
+        sky_kind = theme
+        if t == 5: return sky_tile(theme, m, N)
+        if t == 4: return ledge_tile(theme, m, N)
+        theme = 'ash' if theme == 'skyash' else 'skyland'
     s = m * 31 + N
     src = [row[:] for row in px]
     out = [row[:] for row in px]
@@ -122,6 +199,66 @@ def paint(theme, m, t, px, N):
                     o = 13 if L < 3 else 12
                 else:
                     o = c
+            elif theme in ('snow', 'autumn', 'desert'):
+                o = c
+                water = t in (6, 7) or (t == 11 and wet)
+                rock = t in (5, 9) and (c in STONE | WATER | {15})
+                if theme == 'snow':
+                    if water:                                 # frozen water: ice blue with white cracks, dark deep
+                        if c == 15 or c == 5: o = 15
+                        elif t == 7: o = 11 if c == 11 else 10
+                        else: o = 10 if c == 11 else 5
+                        if o != 15 and r > 0.97: o = 15
+                    elif rock:                                # snow-capped crags
+                        o = [0, 13, 12, 12, 5, 15, 15][L]
+                        if c in (10, 11): o = 12 if c == 11 else 5
+                    elif c in GREEN and t == 1:               # firs: dark needles, snow on the light side
+                        o = 7 if c == 7 else 15
+                    elif t == 4 and c in EARTH:               # frosted ledges
+                        o = [0, 13, 12, 12, 5, 15, 15][L]
+                    elif t == 3 and c in EARTH:               # trodden road: grey slush
+                        o = 12 if c in (2, 4) else 5
+                    elif c in GREEN or (t == 2 and c in EARTH):   # snowfield: white, faint blue-grey hollows
+                        o = 15
+                        if r > 0.975: o = 5
+                        elif r < 0.01: o = 10
+                elif theme == 'autumn':
+                    if c in GREEN and t == 1:                 # russet and golden crowns
+                        gold = h(m, 0, 5) > 0.45
+                        o = (2 if gold else 3) if c == 7 else (9 if gold else 1) if n2 < 0.8 else 9
+                        if c == 7 and not gold and n2 > 0.8: o = 4
+                    elif t == 3 and c in EARTH:               # leaf-strewn track
+                        o = c if r > 0.06 else 3
+                    elif t == 4 and c in EARTH:               # bracken slopes
+                        o = {9: 9, 1: 9, 3: 3, 2: 3, 4: 4}[c]
+                    elif c in GREEN or (t == 2 and c in EARTH):   # ochre grass, scattered leaves
+                        o = 1 if c in (6, 7) else 2 if c in (4, 2) else c
+                        if r > 0.97: o = 3 if r > 0.985 else 9
+                        elif r < 0.02: o = 9
+                elif theme == 'desert':
+                    if water:
+                        o = c
+                    elif rock:                                # red canyon walls
+                        o = [0, 4, 4, 3, 3, 2, 1][L]
+                        if c in (10, 11): o = 4 if c == 11 else 3
+                    elif c in GREEN and t == 1:               # dry scrub, olive-brown
+                        o = 2 if c == 7 else 9
+                    elif t == 1 and c in (0, 14):             # scrub outlines: soft brown, not black
+                        o = 4
+                    elif t == 4 and c in EARTH:               # sandstone terraces
+                        o = {9: 1, 1: 1, 3: 2, 2: 3, 4: 4}[c]
+                    elif t == 3 and c in EARTH:               # caravan road: packed brown
+                        o = 2 if c in (1, 9) else 4
+                    elif c in GREEN or (t == 2 and c in EARTH):   # sand with ripples
+                        o = 9 if c in (7, 4, 2) else 1
+                        if r > 0.985: o = 2
+                    elif t in (8, 13) and c in STONE:
+                        o = {5: 1, 12: 2, 13: 4}[c]
+            elif theme == 'skyland':
+                if wet and t == 11: o = 10                # what was water under a bridge is open sky
+                elif c in STONE and t in (8, 9, 13): o = {5: 15, 12: 5, 13: 12}.get(c, c)    # marble
+                elif c in (8, 10, 11) and t in (8, 9, 13): o = 5    # blue shading of the stone -> light grey
+                else: o = c
             elif theme == 'bog':
                 if wet:                                   # black still water with scum and pale glints
                     v = 0.5 * n1 + 0.5 * n2

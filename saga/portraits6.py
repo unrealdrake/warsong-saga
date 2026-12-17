@@ -111,8 +111,60 @@ FACE_M = [(11, 14), (24, 11), (38, 15), (38.6, 27), (37.4, 35), (34.4, 41), (30.
           (15.5, 40.6), (12, 35), (10.2, 27)]
 
 
+FACE_M2 = [(11, 14), (24, 11), (38, 15), (38.8, 27), (38, 34), (35.5, 40), (31, 45), (27.5, 46.8), (22.5, 46.6), (18.5, 44.5),
+           (14.5, 39.5), (11.6, 34), (10.2, 27)]
+
+
+def face_male(p, gaunt=0.0, age=0, neck=True):
+    """a grown man's face, lit hard from the upper left like the original male portraits: the far half of the face
+    in shade from the nose ridge, a lit cheekbone with a hollow under it, deep eye sockets, a defined jaw"""
+    if neck:
+        shape(p, [(17, 36), (31, 36), (34, 48), (14, 48)], SKIN, 0.3, closed=False)
+    fm = shape(p, FACE_M2, SKIN, 0.62)
+    # far half in shade, from the nose ridge; deep rim on the far contour
+    shape(p, [(29.5, 14), (40, 14), (40, 28), (39, 35), (36, 41), (31, 46), (27.5, 47.6), (27.2, 44), (29.6, 41), (30.6, 36),
+              (29.6, 30), (29.2, 26), (30.2, 20)], SKIN, 0.3, under=(SKIN,))
+    shape(p, [(37.2, 14), (40, 14), (40, 28), (39, 35), (36, 41), (31, 46), (28, 47.8), (27.5, 46.8), (32.5, 42.5), (36.2, 36), (37.6, 27)],
+          SKIN, 0.06, under=(SKIN,))
+    # shadow under the hairline, deep sockets under the brows
+    shape(p, [(11, 17), (38, 17), (38, 23.6), (30, 23.6), (25, 22.5), (20, 23.2), (12, 24.5)], SKIN, 0.3, under=(SKIN,), closed=False)
+    shape(p, [(14, 25.2), (23.5, 25.6), (24.2, 28.5), (15, 28)], SKIN, 0.3, under=(SKIN,))
+    shape(p, [(27.8, 25.6), (35.5, 25.2), (35.6, 28), (28.2, 28.5)], SKIN, 0.08, under=(SKIN,))
+    # near side: lit cheekbone, the hollow under it running down to the jaw, a darker jaw line
+    shape(p, [(13.5, 31.2), (20.5, 31.6), (22, 33.2), (17, 34.4), (13.2, 33.6)], SKIN, 0.92 - 0.25 * gaunt, under=(SKIN,))
+    p.strand([(12.6, 34.6), (16.5, 36.8), (20.5, 39.4), (22.6, 41.6)], [1.2 + gaunt, 1.6 + gaunt, 1.4 + gaunt, 0.6], SKIN, 0.3,
+             edge=0, under=(SKIN,))
+    p.strand([(12.2, 36), (14.8, 40.4), (18.6, 44.6), (22.6, 46.6)], [1.2, 1.4, 1.4, 1.0], SKIN, 0.3, edge=0, under=(SKIN,))
+    # temple light, chin: lit front with a shade under the lower lip
+    shape(p, [(12, 19), (16, 18.5), (15.5, 23.5), (12, 24)], SKIN, 0.9, under=(SKIN,))
+    shape(p, [(22.6, 43.2), (26.6, 43.0), (26.4, 45.8), (23.6, 46.0)], SKIN, 0.9, under=(SKIN,))
+    if neck:
+        nk = p.poly_mask([(12, 40), (25, 49), (37, 40), (37, 48), (12, 48)]) & (p.mat == SKIN) & ~fm
+        p.put(nk, SKIN, 0.06)
+    if gaunt:
+        p.strand([(14, 35), (18, 38), (21, 42)], [0.8, 1.0, 0.6], SKIN, 0.12, edge=0, under=(SKIN,))
+        for ex in (18.6, 31.4):
+            p.put(p.ellipse_mask(ex, 28.4, 5.0, 3.2) & fm & (p.mat == SKIN), SKIN, 0.06 if ex > 25 else 0.22)
+    if age or gaunt:                            # weathered skin: a fine speckle like the original old men
+        scale_texture(p, SKIN, 0.1 + 0.05 * age, 1.0, 7)
+    if age:                                     # creases: forehead, crow's feet, under the eyes, nose-to-mouth folds
+        for y in (17.4, 19.4, 21.4):
+            p.strand([(15, y + 0.4), (20, y - 0.2), (26, y), (31, y + 0.4)], [0.5, 0.6, 0.6, 0.4], SKIN, 0.22, edge=0, under=(SKIN,))
+        for ex in (18.6,):
+            p.strand([(ex - 3.4, 31.2), (ex, 32.2), (ex + 3.2, 31.6)], [0.5, 0.6, 0.4], SKIN, 0.22, edge=0, under=(SKIN,))
+            p.strand([(ex - 3.0, 32.8), (ex, 33.8), (ex + 2.6, 33.2)], [0.4, 0.5, 0.3], SKIN, 0.3, edge=0, under=(SKIN,))
+            p.strand([(ex - 4.8, 27.8), (ex - 6, 29.6)], [0.5, 0.4], SKIN, 0.22, edge=0, under=(SKIN,))
+            p.strand([(ex - 4.6, 29.6), (ex - 6.2, 31.6)], [0.5, 0.4], SKIN, 0.22, edge=0, under=(SKIN,))
+        p.strand([(14, 36.5), (16, 39.5), (17.5, 42.5)], [0.5, 0.6, 0.4], SKIN, 0.25, edge=0, under=(SKIN,))
+        p.strand([(24.6, 22.4), (24.8, 24.6)], [0.5, 0.4], SKIN, 0.2, edge=0, under=(SKIN,))      # frown line between the brows
+        p.strand([(22, 35.6), (20.6, 38.4), (20.8, 41.2)], [0.6, 0.7, 0.4], SKIN, 0.2, edge=0, under=(SKIN,))
+        p.strand([(30.6, 36.2), (31.6, 39), (31.4, 41.4)], [0.6, 0.7, 0.4], SKIN, 0.05, edge=0, under=(SKIN,))
+    return fm
+
+
 def face(p, male=False, gaunt=0.0, age=0, neck=True):
     """the face shape and its painted shading (3/4 to the right, lit from the upper left). Returns the face mask."""
+    if male: return face_male(p, gaunt, age, neck)
     if neck:
         shape(p, [(17, 36), (31, 36), (33, 48), (15, 48)], SKIN, 0.32, closed=False)
     fm = shape(p, FACE_M if male else FACE_F, SKIN, 0.6)
@@ -145,13 +197,18 @@ def face(p, male=False, gaunt=0.0, age=0, neck=True):
     return fm
 
 
-def eyes_brows(p, male=False, brow=HAIR, brow_v=0.05, glow=False, far_patch=False, h=None):
+def eyes_brows(p, male=False, brow=HAIR, brow_v=0.05, glow=False, far_patch=False, h=None, bushy=False):
     if male:
-        eye34(p, 18.6, 28.8, 7.0, h or 2.3)
-        if not far_patch: eye34(p, 31.4, 28.8, 6.6, (h or 2.3) - 0.1, s_far=True)
+        eye34(p, 18.6, 28.8, 7.0, h or 2.6)
+        if not far_patch: eye34(p, 31.4, 28.8, 6.6, (h or 2.6) - 0.1, s_far=True)
         p.strand([(13.2, 25.6), (16.5, 24.8), (20.5, 25.0), (23.2, 26.2)], [1.2, 2.0, 1.8, 1.0], brow, brow_v, edge=0)
         if not far_patch:
             p.strand([(27.2, 26.2), (30.5, 24.9), (34.5, 24.8), (36.4, 25.6)], [1.0, 1.8, 1.6, 0.8], brow, brow_v, edge=0)
+        if bushy:
+            p.strand([(12.6, 25.0), (16.5, 23.6), (20.5, 23.8), (23.6, 25.4)], [1.4, 2.6, 2.4, 1.2], brow, brow_v, edge=0.3)
+            p.strand([(13.4, 24.4), (17, 23.2), (21, 23.6)], [0.5, 0.7, 0.4], brow, brow_v + 0.3, edge=0, under=(brow,))
+            if not far_patch:
+                p.strand([(27, 25.4), (30.5, 23.8), (34.5, 23.7), (37, 24.8)], [1.2, 2.4, 2.2, 1.0], brow, brow_v - 0.1, edge=0.3)
     else:
         eye34(p, 18.6, 28.4, 7.8, h or 3.6)
         if not far_patch: eye34(p, 31.4, 28.4, 7.2, (h or 3.6) - 0.1, s_far=True)
@@ -229,9 +286,49 @@ def stubble(p, fm, amount=0.18):
     p.val -= (m & jaw) * amount
 
 
-def finish(p, pal, ramps, nose, mouth, inks=None, dither=None, mouth_at=(21, 38), nose_at=(23, 27), hair_mats=(HAIR, BEARD)):
+def turn_map(c_src=25.0, c_out=28.0):
+    """forward map of x for a stronger 3/4 turn: the near side widens, the far side narrows"""
+    return lambda x: x * c_out / c_src if x < c_src else c_out + (x - c_src) * (48 - c_out) / (48 - c_src)
+
+
+def turn(p, c_src=25.0, c_out=28.0, tilt=0.0, piv=(25.0, 30.0)):
+    """turn the whole painted head (resample mat and val): x is remapped so the face swings towards the far side,
+    then the picture is tilted by `tilt` radians about piv"""
+    X, Y = p.X, p.Y
+    if tilt:
+        c, s = math.cos(tilt), math.sin(tilt)
+        dx, dy = X - piv[0], Y - piv[1]
+        X, Y = piv[0] + dx * c + dy * s, piv[1] - dx * s + dy * c
+    xs = np.where(X < c_out, X * c_src / c_out, c_src + (X - c_out) * (48 - c_src) / (48 - c_out))
+    ix = np.clip((xs * 4).astype(int), 0, 191); iy = np.clip((Y * 4).astype(int), 0, 191)
+    p.mat = p.mat[iy, ix]; p.val = p.val[iy, ix]
+
+
+def soften(p, mats, r=6):
+    """blur the tone inside each material (normalised box blur at 4x, radius r hi-res px): painted shadow edges turn
+    into gradients, which the dithered reduction then renders as the original's smooth checker transitions"""
+    for m in mats:
+        msk = (p.mat == m).astype(np.float64)
+        if not msk.any(): continue
+        v = p.val * msk
+        def box(a):
+            c = np.cumsum(np.cumsum(np.pad(a, ((r + 1, r), (r + 1, r))), 0), 1)
+            return c[2 * r + 1:, 2 * r + 1:] - c[:-2 * r - 1, 2 * r + 1:] - c[2 * r + 1:, :-2 * r - 1] + c[:-2 * r - 1, :-2 * r - 1]
+        s = box(v) / np.maximum(box(msk), 1e-6)
+        p.val = np.where(msk > 0, s, p.val).astype(np.float32)
+
+
+def finish(p, pal, ramps, nose, mouth, inks=None, dither=None, mouth_at=(21, 38), nose_at=(24, 27), hair_mats=(HAIR, BEARD),
+           turned=True, tilt=0.06):
+    if turned:
+        turn(p, tilt=tilt)
+        f = turn_map()
+        if nose: nose_at = (int(round(f(nose_at[0] + 2) - 2)), nose_at[1])
+        if mouth: mouth_at = (int(round(f(mouth_at[0] + len(mouth[0]) / 2) - len(mouth[0]) / 2)), mouth_at[1])
+    soften(p, [m for m in (SKIN, MASK, BONE, SCALE, CLOTH, ARM) if m in ramps])
     mat, val = p.reduce(priority=(INK, IRIS, WHITE, LIP, GLOW))
-    g = quantize(mat, val, ramps, dither=dither or {HAIR: 0.03, BEARD: 0.03})
+    g = quantize(mat, val, ramps, dither=dither or {HAIR: 0.03, BEARD: 0.03, SKIN: 0.16, MASK: 0.16, BONE: 0.14, SCALE: 0.1,
+                                                     CLOTH: 0.12, ARM: 0.12})
     for m in hair_mats:
         if m in ramps: decrumb(g, mat, m)
     if nose: stamp(g, mat, nose, *nose_at)
@@ -246,8 +343,8 @@ def finish(p, pal, ramps, nose, mouth, inks=None, dither=None, mouth_at=(21, 38)
 
 
 NOSE_F = ['..53..', '..53..', '..533.', '..533.', '..5433', '..5433', '..5443', '..5543', '.35543', '.2..2.', '..333.']
-NOSE_M = ['..53..', '..53..', '..533.', '..533.', '..5433', '..5433', '..5443', '..5443', '..5543', '.35543', '.2.322', '..3332']
-MOUTH_M = ['3.......3', '.3222222.', '..33333..', '...333...']           # closed, firm
+NOSE_M = ['.53..', '.53..', '.53..', '.543.', '.543.', '.5443', '.5443', '.5543', '355432', '2.3222', '.3332.']
+MOUTH_M = ['........3', '.3222222.', '..2...2..', '...333...']           # closed, a half smile
 MOUTH_GRIM = ['.2222222.', '2.......2', '...333...']        # corners down, set jaw
 
 
@@ -255,9 +352,9 @@ MOUTH_GRIM = ['.2222222.', '2.......2', '...333...']        # corners down, set 
 def hadrian():
     """captain of Pythion's guard: short dark hair, a scar across the face, stubble, steel and a red cloak"""
     pal = [(0, 0, 0), (1, 0, 0),
-           (3, 1, 1), (5, 3, 2), (6, 4, 3), (7, 5, 4),
+           (3, 1, 0), (5, 3, 1), (7, 5, 2), (7, 6, 4),
            (1, 0, 0), (2, 1, 0), (3, 2, 1), (5, 3, 2),          # hair: dark brown
-           (2, 0, 0), (5, 1, 1), (7, 3, 2),                     # red: bg, cloak
+           (1, 0, 0), (4, 1, 1), (6, 2, 2),                     # red: bg, cloak
            (7, 7, 7), (4, 4, 5), (2, 2, 3)]                     # white, steel, dark steel
     p = Pic(); rnd = random.Random(33)
     stripes(p)
@@ -266,24 +363,25 @@ def hadrian():
     pauldrons(p)
     gorget(p)
     fm = face(p, male=True)
-    stubble(p, fm, 0.28)
+    stubble(p, fm, 0.1)
     eyes_brows(p, male=True)
     # the scar: from the far brow across the nose to the near cheek
-    p.strand([(34, 20), (30.5, 25.5), (27, 31), (22, 36)], [1.0, 1.3, 1.2, 0.7], SKIN, 0.05, edge=0, under=(SKIN, WHITE, IRIS, INK))
-    p.strand([(33.2, 19.6), (29.7, 25.1), (26.2, 30.6), (21.3, 35.5)], [0.6, 0.7, 0.7, 0.4], SKIN, 0.95, edge=0, under=(SKIN,))
-    bangs_back(p, rnd, 0.42)
-    shine(p, y=8.5, amt=0.35, width=1.0)
+    p.strand([(13.4, 30.6), (16.4, 33.6), (19.6, 37.2)], [0.8, 0.9, 0.5], SKIN, 0.12, edge=0, under=(SKIN,))      # scar on the near cheek
+    p.strand([(13.0, 31.2), (16.0, 34.2), (19.2, 37.8)], [0.5, 0.6, 0.3], SKIN, 0.98, edge=0, under=(SKIN,))
+    bangs_sweep(p, rnd, 0.42, tips=[(10.5, 26, 6.0), (15.5, 21.5, 6.0), (21, 24.5, 5.5), (26, 20.5, 5.0), (31.5, 22, 6.0),
+                                   (37.5, 25, 6.0), (42.5, 30, 7.5)])
+    shine(p, y=10, amt=0.4, width=1.1)
     ramps = {BG: [(0, 10), (0.5, 11)], SKIN: [(-9, 2), (0.2, 3), (0.45, 4), (0.8, 5)],
              HAIR: [(-9, 1), (0.22, 6), (0.42, 7), (0.62, 8), (0.8, 9)], WHITE: [(0, 14), (0.75, 13)],
-             IRIS: [(-9, 1), (0.3, 7), (0.62, 8)], INK: [(-9, 1)], LIP: [(-9, 2)],
+             IRIS: [(-9, 1), (0.3, 15), (0.62, 14)], INK: [(-9, 1)], LIP: [(-9, 2)],
              ARM: [(-9, 15), (0.38, 14), (0.72, 13)], MET: [(-9, 15), (0.35, 14), (0.85, 13)], CLOTH: [(-9, 10), (0.35, 11), (0.7, 12)]}
-    return finish(p, pal, ramps, NOSE_M, MOUTH_GRIM, mouth_at=(21, 39), inks=[((ARM, MET), (BG, SKIN, CLOTH), 1), ((CLOTH,), (BG, SKIN), 1)])
+    return finish(p, pal, ramps, NOSE_M, MOUTH_M, mouth_at=(21, 39), inks=[((ARM, MET), (BG, SKIN, CLOTH), 1), ((CLOTH,), (BG, SKIN), 1)])
 
 
 def kord():
     """barbarian: wild red-brown hair, a red headband, a thick beard, an old scar over the eye, fur on the shoulders"""
     pal = [(0, 0, 0), (1, 0, 0),
-           (3, 1, 1), (5, 3, 2), (6, 4, 3), (7, 5, 4),
+           (3, 1, 0), (5, 3, 1), (6, 4, 2), (7, 6, 4),
            (2, 1, 0), (4, 1, 0), (6, 3, 1), (7, 5, 2),          # hair and beard: rust
            (1, 1, 2), (6, 1, 1), (7, 3, 2),                     # bg dark, headband red
            (7, 7, 6), (4, 3, 2), (6, 5, 4)]                     # white, fur dark, fur light
@@ -317,7 +415,7 @@ def kord():
 def kestrel():
     """old soldier, Momus' comrade: short grey hair, black eyepatch over the far eye, grey moustache, leather"""
     pal = [(0, 0, 0), (1, 0, 0),
-           (3, 2, 1), (5, 3, 2), (6, 4, 3), (7, 6, 4),
+           (3, 1, 0), (5, 3, 1), (6, 4, 2), (7, 6, 4),
            (2, 2, 2), (4, 4, 4), (5, 5, 5), (7, 7, 6),          # grey hair
            (1, 2, 1), (3, 2, 1), (5, 3, 2),                     # bg dark green, leather
            (7, 7, 7), (3, 3, 3), (2, 4, 2)]                     # white, grey, bg green
@@ -326,7 +424,7 @@ def kestrel():
     back_hair_short(p, rnd, 0.45)
     robe(p, CLOTH)
     fm = face(p, male=True, age=1)
-    eyes_brows(p, male=True, far_patch=True)
+    eyes_brows(p, male=True, far_patch=True, brow=BEARD, brow_v=0.45, bushy=True, h=2.3)
     # eyepatch and its strap
     p.put(p.ellipse_mask(31.6, 28.6, 3.8, 3.0), INK, 0)
     p.put(p.ellipse_mask(31.0, 27.8, 1.2, 0.8), WHITE, 0.4)
@@ -335,7 +433,8 @@ def kestrel():
     p.strand([(27.2, 25.4), (30.5, 24.2), (34.5, 24.0)], [0.9, 1.4, 0.8], HAIR, 0.55, edge=0)
     beard(p, rnd, 0.55, full=False)
     kmouth = True
-    bangs_short(p, rnd, 0.5, low=17)
+    bangs_sweep(p, rnd, 0.48, tips=[(11, 24, 6.0), (16, 20, 6.0), (21.5, 21.5, 5.5), (26.5, 19, 5.0), (31.5, 20.5, 6.0),
+                                   (37.5, 23, 6.0), (42.5, 28, 7.5)])
     shine(p, y=7.5, amt=0.3, width=1.0)
     ramps = {BG: [(0, 10), (0.5, 15)], SKIN: [(-9, 2), (0.2, 3), (0.45, 4), (0.8, 5)],
              HAIR: [(-9, 1), (0.22, 6), (0.42, 7), (0.62, 8), (0.8, 9)], BEARD: [(-9, 1), (0.22, 6), (0.42, 7), (0.62, 8), (0.8, 9)],
@@ -347,7 +446,7 @@ def kestrel():
 def abbot():
     """Abbot Crane: an old monk in a deep dark-blue hood, white beard and brows, a deep-set calm gaze"""
     pal = [(0, 0, 0), (1, 0, 0),
-           (3, 2, 1), (5, 3, 2), (6, 4, 3), (7, 6, 4),
+           (3, 1, 0), (5, 3, 1), (6, 4, 2), (7, 6, 4),
            (3, 3, 3), (5, 5, 5), (6, 6, 6), (7, 7, 7),          # white beard
            (0, 0, 1), (1, 1, 3), (2, 2, 5),                     # hood: dark blue
            (7, 7, 7), (4, 4, 4), (3, 3, 6)]                     # white, grey, hood light
@@ -359,7 +458,7 @@ def abbot():
     p.put(fm & (p.Y < 18.5) & (p.mat == SKIN), SKIN, 0.08)
     # the hood's front edge comes down over the forehead
     p.strand([(10, 20), (17, 15.2), (25, 13.6), (33, 15.0), (40, 19.5)], [3.2, 3.6, 3.6, 3.4, 3.0], CLOTH, 0.55, edge=0.4)
-    eyes_brows(p, male=True, brow=BEARD, brow_v=0.75, h=2.3)
+    eyes_brows(p, male=True, brow=BEARD, brow_v=0.62, h=2.2, bushy=True)
     beard(p, rnd, 0.62)
     ramps = {BG: [(0, 10), (0.5, 11)], SKIN: [(-9, 2), (0.2, 3), (0.45, 4), (0.8, 5)],
              BEARD: [(-9, 14), (0.3, 6), (0.45, 7), (0.62, 8), (0.8, 9)], WHITE: [(0, 14), (0.75, 13)],
@@ -430,7 +529,7 @@ def seraphine():
              IRIS: [(-9, 1), (0.3, 11), (0.62, 12)], INK: [(-9, 1)], CLOTH: [(-9, 14), (0.4, 8), (0.62, 9)],
              MET: [(-9, 6), (0.3, 15), (0.92, 13)]}
     from portraits5 import NOSE, MOUTH
-    return finish(p, pal, ramps, NOSE, MOUTH, inks=[((CLOTH,), (BG, SKIN), 1), ((MET,), (BG,), 1)], hair_mats=(HAIR,))
+    return finish(p, pal, ramps, NOSE, MOUTH, nose_at=(23, 27), inks=[((CLOTH,), (BG, SKIN), 1), ((MET,), (BG,), 1)], hair_mats=(HAIR,))
 
 
 # ---------------------------------------------------------------------------------------------------- not human
@@ -453,12 +552,17 @@ def herald():
     shape(p, [(25.2, 25.5), (26.2, 26), (27.2, 35), (26.0, 35)], MASK, 0.95, under=(MASK,))
     for ex, w, s in ((18.4, 8.4, -1), (31.8, 7.0, 1)):
         p.strand([(ex - s * w / 2, 25.2), (ex, 23.8), (ex + s * w / 2, 24.6)], [0.6, 0.9, 0.5], MASK, 0.3, edge=0, under=(MASK,))
-        sl = p.poly_mask([(ex - w / 2, 28.8), (ex - w * 0.15, 26.6), (ex + w / 2, 27.4), (ex + w * 0.15, 29.8)])
+        sl = p.ellipse_mask(ex, 28.2, w / 2, 1.35, -s * 0.28)
         p.put(sl & mk, INK, 0)
-        p.put(p.ellipse_mask(ex + 0.3, 28.3, 1.3, 0.9) & mk, GLOW, 0.95)
-        p.put(p.ellipse_mask(ex + 0.3, 28.3, 2.2, 1.2) & mk & (p.mat == INK), GLOW, 0.45)
+        p.put(p.ellipse_mask(ex + 0.3, 28.3, 1.0, 0.9) & mk, GLOW, 0.95)
+        p.put(p.ellipse_mask(ex + 0.3, 28.3, 1.9, 1.0) & mk & (p.mat == INK), GLOW, 0.45)
         p.strand([(ex - 1, 30.5), (ex - 1.5, 33.5), (ex - 1.2, 36)], [0.6, 0.5, 0.2], MASK, 0.3, edge=0, under=(MASK,))  # a painted tear
-    p.strand([(25, 11), (25.2, 16), (25.6, 21)], [0.6, 0.6, 0.4], CLOTH, 0.7, edge=0, under=(MASK,))     # violet line on the brow
+    # painted violet ornament: a diamond on the brow, swirls from the slits to the temples
+    p.put(p.poly_mask([(25.2, 15), (27.2, 18.5), (25.2, 22), (23.2, 18.5)]) & mk, CLOTH, 0.75)
+    p.put(p.ellipse_mask(25.2, 18.5, 0.8, 1.2) & mk, GLOW, 0.95)
+    p.strand([(14.4, 27.6), (13.4, 24.5), (15, 21.5), (18.5, 21)], [0.7, 0.8, 0.7, 0.3], CLOTH, 0.7, edge=0, under=(MASK,))
+    p.strand([(35.4, 27.4), (36.2, 24.5), (34.8, 21.8), (31.8, 21.2)], [0.6, 0.7, 0.6, 0.3], CLOTH, 0.45, edge=0, under=(MASK,))
+    p.strand([(20, 41.6), (25.5, 42.6), (30.5, 41.6)], [0.4, 0.5, 0.4], CLOTH, 0.6, edge=0, under=(MASK,))
     p.strand([(22, 40.5), (25.5, 41.2), (29.5, 40.5)], [0.4, 0.6, 0.4], MASK, 0.35, edge=0, under=(MASK,))   # carved mouth line
     # silver trim on the hood's edge and a clasp
     p.strand([(13, 15), (11, 30), (13, 44), (21, 49)], [1.3, 1.4, 1.4, 1.2], MET, 0.8, edge=0.2)
@@ -471,7 +575,7 @@ def herald():
 def lich():
     """the Lich: a skull in a green hood, cracked bone, green soul-fire in the sockets"""
     pal = [(0, 0, 0), (1, 0, 0),
-           (3, 3, 2), (5, 5, 4), (6, 6, 5), (7, 7, 6),          # bone
+           (2, 2, 1), (3, 3, 2), (5, 5, 3), (6, 6, 5),          # bone
            (0, 1, 0), (1, 3, 1), (2, 4, 2), (3, 5, 3),          # hood green
            (0, 0, 0), (0, 2, 1), (3, 7, 4),                     # bg, bg stripes, fire
            (7, 7, 7), (1, 6, 3), (5, 7, 5)]                     # white, fire mid, fire light
@@ -480,22 +584,27 @@ def lich():
     hood(p, CLOTH, top=-4, wide=20, inner=True)
     # skull: cranium, cheekbones, upper jaw with teeth, no lower jaw in shadow
     sk = shape(p, [(13, 14), (25, 9.5), (37, 14), (38, 26), (35.5, 34), (31, 38), (30, 44), (21, 44.5), (19.5, 38), (14, 34), (11.5, 25)],
-               BONE, 0.7)
+               BONE, 0.58)
     shape(p, [(33.5, 12), (39, 12), (39, 27), (36, 35), (31, 39), (30.5, 45), (29, 45), (29.5, 38), (33.5, 33), (34.5, 26)], BONE, 0.35, under=(BONE,))
     shape(p, [(36.5, 14), (39, 14), (39, 27), (36.5, 35), (32, 39), (31, 38), (34.5, 33), (36.2, 26)], BONE, 0.12, under=(BONE,))
     shape(p, [(14, 16), (22, 13), (20, 18), (15, 21)], BONE, 0.95, under=(BONE,))
-    for ex, rx in ((19, 3.6), (31, 3.1)):                                             # sockets with fire
-        p.put(p.ellipse_mask(ex, 27.5, rx, 3.2) & sk, INK, 0)
+    for ex, rx, s in ((19, 4.4, -1), (31, 3.8, 1)):                                    # sockets with fire, slanted
+        p.put(p.ellipse_mask(ex, 27.6, rx, 3.6, s * 0.35) & sk, INK, 0)
+        p.put(p.ellipse_mask(ex, 27.6, rx + 1.2, 4.6, s * 0.35) & sk & (p.mat == BONE), BONE, 0.2)
         p.put(p.ellipse_mask(ex + 0.3, 27.8, rx * 0.45, 1.3) & sk, GLOW, 0.95)
         p.put(p.ellipse_mask(ex + 0.3, 27.8, rx * 0.8, 2.0) & sk & (p.mat != GLOW), GLOW, 0.35)
-    p.put(p.poly_mask([(24.3, 31.5), (26.8, 31.5), (26.2, 35.5), (24.9, 35.5)]) & sk, INK, 0)          # nose hole
+    p.put(p.poly_mask([(25.4, 31.0), (27.4, 35.6), (23.6, 35.6)]) & sk, INK, 0)          # nose hole
     shape(p, [(13.5, 30), (19, 31.5), (20.5, 34), (16, 34.5)], BONE, 0.35, under=(BONE,))             # under the cheekbone
     for k in range(7):                                                                   # teeth
         x = 20.6 + k * 1.35
         p.put(p.poly_mask([(x, 38.2), (x + 1.1, 38.2), (x + 1.0, 42.5), (x + 0.1, 42.5)]) & sk, BONE, 0.9 - 0.08 * k)
         p.put(p.poly_mask([(x + 1.1, 38.2), (x + 1.35, 38.2), (x + 1.35, 42.5), (x + 1.1, 42.5)]) & sk, INK, 0)
     p.put(p.poly_mask([(20, 42.5), (30.5, 42.5), (30, 44.6), (21, 44.6)]), INK, 0)
-    p.strand([(22, 10.5), (20.5, 14), (22.5, 17), (21, 20.5)], [0.6, 0.6, 0.5, 0.3], INK, 0, edge=0)  # crack
+    p.strand([(22, 10.5), (20.5, 14), (22.5, 17), (21, 20.5)], [0.6, 0.6, 0.5, 0.3], INK, 0, edge=0)  # cracks
+    p.strand([(31, 12), (32.5, 15), (31.5, 17.5)], [0.5, 0.5, 0.3], INK, 0, edge=0)
+    p.strand([(14.5, 23.5), (17, 22.8), (22, 23.2), (23.6, 24.6)], [0.8, 1.2, 1.0, 0.5], BONE, 0.2, edge=0, under=(BONE,))   # brow ridge shade
+    p.strand([(27.5, 24.4), (30.5, 23.2), (34, 23.4)], [0.8, 1.1, 0.6], BONE, 0.1, edge=0, under=(BONE,))
+    scale_texture(p, BONE, 0.2, 1.0, 60)
     # soul-fire wisps rising out of the hood
     for k in range(5):
         x0 = 12 + k * 6 + rnd.uniform(-1, 1)
@@ -596,7 +705,7 @@ def dragon(kind):
     else:
         ramps = {BG: [(0, 10), (0.5, 11)], SCALE: [(-9, 2), (0.3, 3), (0.55, 4), (0.85, 5)], BONE: [(-9, 6), (0.35, 7), (0.6, 8), (0.85, 9)],
                  INK: [(-9, 1)], GLOW: [(-9, 14), (0.45, 12), (0.68, 15), (0.9, 13)], CLOTH: [(-9, 6), (0.3, 7), (0.6, 8)]}
-    return finish(p, pal, ramps, None, None, hair_mats=(),
+    return finish(p, pal, ramps, None, None, hair_mats=(), turned=False,
                   inks=[((SCALE, BONE, CLOTH), (BG,), 1), ((BONE,), (SCALE,), 1), ((CLOTH,), (SCALE,), 1), ((SCALE,), (INK,), 1)])
 
 

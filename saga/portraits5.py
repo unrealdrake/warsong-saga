@@ -55,7 +55,7 @@ def eye34(p, ex, ey, w, h, s_far=False):
     al = [(ex - w / 2, ey + 0.3), (ex - w * 0.2, ey - h * 0.55), (ex + w * 0.25, ey - h * 0.6), (ex + w / 2, ey - 0.1),
           (ex + w * 0.2, ey + h * 0.5), (ex - w * 0.25, ey + h * 0.5)]
     m = shape(p, al, WHITE, 0.9)
-    p.put(m & (p.Y < ey + 0.25), WHITE, 0.5)
+    p.put(m & (p.Y < (ey + 0.25 if h > 3 else ey - 0.6)), WHITE, 0.5)
     ix = ex + (0.4 if s_far else 0.3)
     im = p.ellipse_mask(ix, ey + 0.1, w * 0.2 + 0.3, h * 0.62) & m & (p.Y < ey + h * 0.3)
     p.put(im, IRIS, np.clip(0.15 + (p.Y - ey + h * 0.6) / (h * 1.2), 0, 1))

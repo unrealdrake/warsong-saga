@@ -13,6 +13,7 @@ import random, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
 THEME = {17: 14, 35: 15}
+import cinder_art; THEME.update(cinder_art.THEME)        # S35: the Ash Peaks tileset (cinder_art) once approved
 SKY = [26, 27, 28, 30, 31, 32, 35, 36, 37]
 SKY_PLAIN = [28, 30, 36]            # no puffs
 LEDGE = [10, 11, 12, 15, 16, 17, 20, 21, 22, 29]
@@ -114,7 +115,7 @@ class Sky:
             row = []
             for x in range(W):
                 r = R[y][x]
-                if self.tile[y][x] is not None and r not in ('ledge', 'cliff', 'sky'): row.append(self.tile[y][x])
+                if self.tile[y][x] is not None and r not in ('ledge', 'cliff'): row.append(self.tile[y][x])
                 elif r == 'sky':
                     deepish = y / (H - 1) + 0.5 * (noise(x, y) - 0.5) > 0.5                 # the sky darkens towards the bottom, in soft patches
                     pool = [30, 36, 36, 31, 32] if deepish else [28, 28, 28, 26, 27, 35]
@@ -186,16 +187,23 @@ def sky35(rnd_seed=4):
     m.span_h(26, 8, 22, True); m.span_v(8, 9, 25, True)
     for y in range(6, 12):                                      # the crater: the hole in the ring is open sky
         for x in range(12, 21):
-            if ((x - 16) / 4.6) ** 2 + ((y - 8.5) / 2.6) ** 2 <= 1: m.put(x, y, 'sky')
+            if ((x - 16) / 4.6) ** 2 + ((y - 8.5) / 2.6) ** 2 <= 1: m.put(x, y, 'sky', 37 if 35 in cinder_art.THEME else None)
     m.trees(3, 54, 9, 62, 0.3); m.trees(23, 54, 29, 62, 0.3)      # dead trees
-    m.road([(16, 53), (16, 56), (13, 59)])
     m.hall(11, 56, 15, 60, door=(13, 56), ruin=0.45)             # the burned camp chapel
-    m.trees(3, 40, 10, 47, 0.3); m.road([(7, 48), (7, 45)])
+    m.trees(3, 40, 10, 47, 0.3)
     m.hall(19, 37, 25, 42, door=(21, 42), ruin=0.3); m.road([(11, 42), (18, 42)])
     m.hall(19, 24, 25, 29, door=(22, 29), ruin=0.5); m.pillars([(18, 24), (26, 24), (18, 29), (26, 29)])
-    m.pillars([(5, 22), (11, 22), (5, 27), (11, 27), (8, 24)]); m.road([(12, 26), (10, 26)])
+    m.pillars([(5, 22), (11, 22), (5, 27), (11, 27), (8, 24)])
     m.trees(4, 5, 8, 13, 0.4); m.trees(24, 4, 28, 13, 0.4)
     m.hall(5, 11, 8, 13, ruin=0.5); m.pillars([(14, 3), (18, 3), (10, 14), (22, 14)])
+    m.pillars([(25, 55), (28, 55), (26, 59), (20, 52)])           # the camp's ring of old obelisks
+    if 35 in cinder_art.THEME:                                  # the Ash Peaks: volcanic bombs and smouldering cracks in the ash
+        for y in range(m.H):
+            for x in range(m.W):
+                if m.role[y][x] == 'land' and m.tile[y][x] is None:
+                    r = m.rnd.random()
+                    if r < 0.05: m.put(x, y, 'land', 44)
+                    elif r < 0.09: m.put(x, y, 'land', 49)
     return m.finish()
 
 

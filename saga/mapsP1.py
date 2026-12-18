@@ -72,17 +72,9 @@ def design(n, R):
     if n == 8:      # the pursuit: the enemy runs for the dark wood in the north-west
         import pursuit
         return pursuit.design(R)
-    if n == 9:      # the delta of the Worth: three channels, islands and two fords
-        if os.environ.get('SAGA_DRAFT'):
-            import delta
-            return delta.design(R)
-        m = Sketch(R, 64, 32); m.fill('grass')
-        m.path('water', [(0, 8), (63, 10)], 4, seed=91)
-        m.path('water', [(0, 16), (63, 17)], 3, seed=92)
-        m.path('water', [(0, 23), (63, 24)], 3, seed=93)
-        m.fill('shallow', 12, 6, 13, 26); m.fill('shallow', 50, 7, 51, 26)
-        m.blob('trees', 30, 3, 4, seed=94); m.blob('trees', 32, 29, 4, seed=95)
-        return 3, m
+    if n == 9:      # the delta of the Worth in spring flood: three arms, islands, two fords (saga/delta.py)
+        import delta
+        return delta.design(R)
     if n == 10:     # Valk on its lake, two causeways
         m = Sketch(R, 32, 32); m.fill('water')
         m.stamp(9, 19, 4, 29, 19, at=(11, 6))

@@ -82,18 +82,9 @@ def design(n, R):
         m.path('bridge', [(12, 17), (15, 14)], 2, wobble=0)
         m.blob('shallow', 8, 7, 2, seed=254); m.blob('shallow', 23, 17, 1, seed=255)
         m.fill('grass', 13, 12, 16, 13)                                  # a rocky islet before the breach
-    elif n == 26:   # The Oathbreaker: farmland cut by a river, the Death Knight's camp on the northern rise
-        if os.environ.get('SAGA_DRAFT'):
-            import anzel
-            return anzel.design(R)
-        m.fill('grass')
-        m.blob('hills', 51, 9, 6, seed=261); m.blob('hills', 30, 6, 4, seed=262)
-        m.blob('trees', 8, 6, 5, seed=263); m.blob('trees', 60, 26, 4, seed=264); m.blob('trees', 40, 27, 3, seed=265)
-        m.blob('peak', 3, 28, 3, seed=266)
-        m.path('water', [(0, 19), (20, 20), (40, 18), (63, 21)], 3, seed=267)
-        m.path('road', [(20, 31), (20, 10), (40, 6), (63, 6)], 2, seed=268)
-        m.fill('bridge', 19, 17, 21, 22)
-        m.fill('shallow', 44, 16, 46, 22)
+    elif n == 26:   # The Oathbreaker: the gate of Anzel opens from inside (saga/anzel.py)
+        import anzel
+        return anzel.design(R)
     elif n == 27:   # Ashes of Anzel: the burned town square, the survivors hold the east ridge
         m.fill('grass')
         m.blob('hills', 29, 6, 3, seed=274); m.blob('trees', 3, 3, 3, seed=275); m.blob('trees', 4, 28, 3, seed=276)

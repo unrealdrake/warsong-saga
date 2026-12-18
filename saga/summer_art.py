@@ -6,8 +6,7 @@ palisade 19, ploughed field 47, green wheat 48.  Used by the summer maps of the 
 import autumn_art as A
 
 TID, SRC = 28, 3
-import os
-THEME = {9: TID, 26: TID} if os.environ.get('SAGA_DRAFT') else {}
+THEME = {9: TID, 26: TID}
 TENT, HAY, BANNER, PALISADE, FURROW, WHEAT = A.TENT, A.HAY, A.BANNER, A.PALISADE, A.FURROW, A.WHEAT
 PROPS, BAN = A.PROPS, A.BAN
 PXSRC = dict(A.PXSRC)

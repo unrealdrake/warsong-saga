@@ -142,7 +142,10 @@ def design(n, R):
     if n == 18:     # Seneferia, the sand-swallowed capital: see saga/seneferia.py (passport there)
         import seneferia
         return seneferia.design(R)
-    if n == 19:     # the labyrinth under the ruins
+    if n == 19:     # the catacombs under Seneferia: see saga/crypt.py (passport there)
+        if os.environ.get('SAGA_DRAFT'):         # draft until the user approves it
+            import crypt
+            return crypt.design(R)
         m = Sketch(R, 32, 32); m.fill('void')
         for x0, y0, x1, y1 in ((1, 1, 10, 9), (14, 1, 30, 7), (1, 13, 8, 30), (12, 11, 22, 21), (24, 11, 30, 30), (10, 24, 22, 30)):
             m.fill('floor', x0, y0, x1, y1)

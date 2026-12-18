@@ -25,7 +25,7 @@ PAL = [(0, 0, 0), (252, 252, 252), (216, 216, 216), (180, 180, 180), (144, 144, 
 K, WHITE, BONE, BARK, BARKS, STONE, STONED, CHAR, MOSS, MOSSD, MOSSK, LEAF, LEAFD, TAN, POOL, WISP = range(16)
 CAIRN, BANNER, STONE1, STUMP, LOGW, LOGE, WAY, MENHIR, GIANT, STONE2 = 25, 26, 27, 28, 30, 31, 32, 35, 36, 37
 PROPS = (CAIRN, BANNER, STONE1, STUMP, LOGW, LOGE, WAY, MENHIR, GIANT, STONE2)
-PXSRC = {p: 13 for p in PROPS}
+PXSRC = {**{p: 13 for p in PROPS}, 38: 13, 39: 13}            # 38 39: bones and armour, drawn new on the moss
 
 FOREST = {6: BARK, 7: STONED, 1: MOSS, 2: MOSSD, 4: MOSSK, 9: MOSS, 13: CHAR, 0: K, 14: K, 12: STONED, 5: BARKS, 15: BONE,
           3: LEAF, 8: BARKS, 10: POOL, 11: POOL}
@@ -173,6 +173,22 @@ def flags(m, N):
             elif x % q == 0 or y % q == 0: o = BARKS
             else: o = STONE if h(x // q, y // q, 104 + m) > .35 else STONED
             if vn(x, y, N, 4, 105) > .66 and o != BARKS: o = MOSS if o == STONE else MOSSD
+            out[y][x] = o
+    return out
+
+
+def wall(N):
+    """an old wall of the war: grey blocks in bond, a lit top course, moss and ivy-dead creepers"""
+    s = max(3, N // 4)
+    out = [[0] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            row = y // s
+            u = (x + (s if row % 2 else 0)) % (2 * s)
+            if y % s == s - 1 or u == 2 * s - 1: o = CHAR
+            elif y % s == 0: o = BARK
+            else: o = STONE if h((x + (s if row % 2 else 0)) // (2 * s), row, 106) > .35 else STONED
+            if vn(x, y, N, 4, 107) > .66 and o in (STONE, STONED, BARK): o = MOSS if o != STONED else MOSSD
             out[y][x] = o
     return out
 
@@ -378,6 +394,7 @@ def paint(m, t, px, N):
     if m == 14: return [[trail(x, y, N) for x in range(N)] for y in range(N)]
     if m in (38, 39): return bones(m, px, N)
     if m == 43: return flags(m, N)
+    if m == 19: return wall(N)
     if t in (8, 9, 10, 11): return stones(m, px, N)
     if t == 2 and m != 44: return ground(N, m)
     return stones(m, px, N)

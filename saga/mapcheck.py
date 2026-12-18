@@ -174,7 +174,7 @@ class MapCase:
         for y in range(self.H):
             for x in range(self.W):
                 t = self.T(x, y)
-                if t in (3, 11, 12, 0): continue
+                if t in (3, 11, 12, 0) or (self.grid[y][x] & 0x7F) in self.new: continue    # new slots are drawn props (statues, graves)
                 nb = [self.T(*p) for p in n4(x, y, self.W, self.H)]
                 if len(nb) == 4 and all(v != t for v in nb) and len(set(nb)) == 1: specks.append((x, y))
         self.stats['specks'] = len(specks)
@@ -237,7 +237,10 @@ class MapCase:
                 if T(x, y) != 3 or (self.grid[y][x] & 0x7F) in self.new: continue      # a grave drawn on a road slot is no road
                 nb = [T(*p) for p in n4(x, y, W, H)]
                 edge = x in (0, W - 1) or y in (0, H - 1)
-                if not edge and sum(v in (3, 11, 0, 12, 10) for v in nb) <= 1 and not any(v in WALLS | WET | {10} for v in nb):
+                to_prop = any((self.grid[q][p] & 0x7F) in self.new for p, q in n4(x, y, W, H))   # a grave, a cairn, a waystone: a destination
+                to_prop = to_prop or any(0 <= x + i < W and 0 <= y + j < H and T(x + i, y + j) in WALLS
+                                         for i in (-1, 1) for j in (-1, 1))       # it stops at a gate: walls stand on both sides of it
+                if not edge and not to_prop and sum(v in (3, 11, 0, 12, 10) for v in nb) <= 1 and not any(v in WALLS | WET | {10} for v in nb):
                     dead.append((x, y))
         self.stats['road_dead_ends'] = len(dead)
         if len(dead) > 2: self.w(f'{len(dead)} roads end in the open field: {dead[:6]} (a road leads somewhere)', dead)

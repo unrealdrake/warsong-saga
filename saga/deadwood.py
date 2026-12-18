@@ -17,7 +17,30 @@ from terrain_art import h
 
 UNITS = {(21, 13), (19, 15), (17, 17), (23, 15), (21, 17), (19, 19), (25, 17), (21, 15), (20, 14), (12, 5), (23, 5),
          (29, 13), (6, 18), (9, 25), (4, 8), (30, 30), (2, 30)}
-BAN = set(DA.PROPS) | {19, 23, 24, 33, 34, 38, 39, 40, 41, 43, 45, 46, 44}
+BAN = set(DA.PROPS) | {19, 23, 24, 33, 34, 38, 39, 44, 40, 41, 45, 46, 43}
+
+
+def ruin(m, x0, y0, x1, y1, gate=(), rubble=()):
+    """a roofless ruin: a ring of old mossy wall (tile 19), a flagged floor whose south row is overgrown (48: the
+    originals never set flags straight on a wall below), gate gaps overgrown too, fallen blocks outside"""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1) or y in (y0, y1)
+            m.fixed[(x, y)] = 19 if edge else 48 if y == y1 - 1 else 43; m.cls[y][x] = 'wall' if edge else 'floor'
+    for (x, y) in gate: m.fixed[(x, y)] = 48; m.cls[y][x] = 'grass'          # overgrown gates (48 joins walls, flags and moss)
+    for (x, y) in rubble: m.fixed[(x, y)] = 39; m.cls[y][x] = 'rubble'
+
+
+def trail4(m, pts):
+    """a trail one cell wide that stays 4-connected (a diagonal step goes round a corner, as a path is walked)"""
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        x, y = ax, ay
+        m.fill('road', x, y, x, y)
+        while (x, y) != (bx, by):
+            dx, dy = bx - x, by - y
+            if abs(dx) * (1 + .3 * ((x + y) % 2)) >= abs(dy): x += (dx > 0) - (dx < 0)
+            else: y += (dy > 0) - (dy < 0)
+            m.fill('road', x, y, x, y)
 
 
 def design(R0):
@@ -41,13 +64,13 @@ def design(R0):
     m.blob('grass', 27, 28, 3, seed=393); m.fill('grass', 0, 28, 3, 31)
     # trails out of the stone ring
     trail = []
-    for pts in ([(21, 16), (17, 10), (12, 6)], [(21, 16), (22, 9), (23, 7)], [(21, 16), (26, 14), (28, 13)],
-                [(21, 16), (13, 17), (7, 18)], [(21, 16), (15, 21), (10, 23)], [(21, 16), (25, 22), (28, 27)],
-                [(7, 18), (5, 13), (4, 10)], [(9, 27), (4, 29), (2, 30)]):
-        m.path('road', pts, 1, seed=len(trail))
+    for pts in ([(21, 16), (17, 10), (12, 6)], [(21, 16), (22, 9), (23, 7)], [(21, 16), (26, 14), (28, 13), (28, 11)],
+                [(21, 16), (13, 17), (7, 18), (5, 17)], [(21, 16), (15, 21), (9, 21)], [(21, 16), (25, 22), (27, 26)],
+                [(7, 18), (5, 13), (4, 10), (3, 8)], [(9, 27), (4, 29), (2, 30)]):
+        trail4(m, pts)
         trail.append(pts)
     # the dead stream and the pools
-    m.blob('water', 14, 28, 2, seed=395); m.blob('water', 29, 9, 2, seed=396); m.blob('water', 3, 2, 2, seed=397)
+    m.blob('shallow', 14, 28, 2, seed=395); m.blob('shallow', 29, 9, 2, seed=396); m.blob('shallow', 3, 2, 2, seed=397)
     # 1 the stone ring
     for (x, y) in ((16, 12), (26, 12), (15, 20), (27, 20)): fx(x, y, DA.MENHIR, 'peak')
     # 2 the battlefield: the cairn, banners, graves, bones
@@ -55,37 +78,25 @@ def design(R0):
     for (x, y) in ((14, 2), (8, 7)): fx(x, y, DA.BANNER, 'peak')
     for (x, y, t) in ((8, 2, DA.STONE1), (12, 2, DA.STONE2), (14, 7, DA.STONE1), (10, 7, DA.STONE2)): fx(x, y, t, 'peak')
     for (x, y, t) in ((9, 4, 38), (13, 4, 39), (11, 6, 38), (15, 5, 39), (8, 5, 39), (13, 7, 38)): fx(x, y, t, 'rubble')
-    # 3 the watchtower, ruined (fort blocks as the sky maps build them)
-    for x in range(20, 27):
-        for y in (2, 7):
-            fx(x, y, 40 if y == 2 else 41, 'fort')
-    for y in range(2, 8): fx(20, y, 45, 'fort'); fx(26, y, 46, 'fort')
-    for y in range(3, 7):
-        for x in range(21, 26): fx(x, y, 43, 'floor')
-    for c in ((23, 7), (22, 7)): fx(*c, 43, 'floor')                                     # the gate
-    fx(21, 7, 39, 'rubble'); fx(25, 3, 38, 'rubble')
+    # 3 the watchtower, ruined: its walls and floor drawn by the quilt (so the blocks join as in the originals)
+    ruin(m, 20, 2, 26, 7, gate=[(22, 7), (23, 7)], rubble=[(21, 8)])
     # 4 the black pool: dead stumps on its shore
     for (x, y) in ((26, 9), (31, 13)): fx(x, y, DA.STUMP, 'peak')
     # 5 the waystone by the ford, a fallen trunk
     fx(5, 16, DA.WAY, 'peak'); fx(3, 20, DA.LOGW, 'peak'); fx(4, 20, DA.LOGE, 'peak'); fx(3, 7, DA.STUMP, 'peak')
     # 6 the chapel: a roofless nave, the graveyard south of it
-    for x in range(6, 13):
-        fx(x, 22, 40, 'fort')
-    for y in range(22, 27): fx(6, y, 45, 'fort'); fx(12, y, 46, 'fort')
-    for x in (6, 7, 11, 12): fx(x, 27, 41, 'fort')
-    for y in range(23, 27):
-        for x in range(7, 12): fx(x, y, 43, 'floor')
-    for c in ((8, 27), (9, 27), (10, 27), (12, 24)): fx(*c, 43, 'floor')                # the doorway, a breach
-    fx(8, 22, 38, 'rubble')
+    ruin(m, 6, 22, 12, 27, gate=[(8, 27), (9, 27), (10, 27), (9, 22)], rubble=[(13, 23)])
     for (x, y, t) in ((6, 29, DA.STONE1), (8, 29, DA.STONE2), (11, 29, DA.STONE1), (13, 28, DA.STONE2), (5, 28, DA.STONE1)):
         fx(x, y, t, 'peak')
-    # 7 the hollow giants
-    for (x, y) in ((25, 29), (29, 25), (31, 28), (24, 26)): fx(x, y, DA.GIANT, 'peak')
+    # 7 the hollow giants round the Lich's crypt; 8 the old army's hut by the pool
+    for (x, y) in ((25, 29), (29, 24), (24, 26)): fx(x, y, DA.GIANT, 'peak')
+    ruin(m, 27, 27, 31, 31, gate=[(28, 27), (29, 27)])
+    ruin(m, 27, 15, 31, 19, gate=[(27, 17)])
     # fallen trunks across the wood
     for (x, y) in ((17, 23), (24, 10)): fx(x, y, DA.LOGW, 'peak'); fx(x + 1, y, DA.LOGE, 'peak')
-    for (x, y) in ((1, 25), (18, 3), (30, 18)): fx(x, y, DA.STUMP, 'peak')
+    for (x, y) in ((1, 25), (18, 3), (25, 19)): fx(x, y, DA.STUMP, 'peak')
     for c in list(m.fixed):
-        assert c not in UNITS or m.fixed[c] == 43, c
+        assert c not in UNITS or m.fixed[c] in (43, 48, 14), c
 
     def post(grid):
         T = lambda x, y: R0.terr[grid[y][x]]
@@ -94,7 +105,15 @@ def design(R0):
                 if (x, y) in m.fixed: continue
                 if grid[y][x] in BAN:
                     grid[y][x] = 14 if m.cls[y][x] == 'road' else 13
-                if m.cls[y][x] == 'grass' and T(x, y) in (1, 4):              # the clearings stay clear: a lone tree here and there
-                    grid[y][x] = 18 if h(x, y, 398) > .94 and (x, y) not in UNITS else 13
+                if m.cls[y][x] == 'grass' and T(x, y) in (1, 4): grid[y][x] = 13   # the clearings stay clear
+                if m.cls[y][x] == 'road' and T(x, y) != 3: grid[y][x] = 14                  # the trails are walked to the end
+                if m.cls[y][x] in ('grass', 'trees') and T(x, y) == 3: grid[y][x] = 13      # ... and stay one cell wide
+        for y in range(1, H - 1):                # no lone specks: a cell unlike all four (same) neighbours takes their tile
+            for x in range(1, W - 1):
+                if (x, y) in m.fixed or (x, y) in UNITS: continue
+                nb = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+                ks = {T(*q) for q in nb}
+                if len(ks) == 1 and T(x, y) not in ks and not any(q in m.fixed for q in nb) and T(x, y) not in (3, 0):
+                    grid[y][x] = next(grid[q[1]][q[0]] for q in nb)
     m.post = post
     return 3, m

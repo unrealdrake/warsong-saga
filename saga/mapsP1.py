@@ -52,6 +52,9 @@ def design(n, R):
         m.path('road', [(0, 16), (31, 18)], 2, seed=44)
         return 3, m
     if n == 5:      # the ridge pass: Lance holds the high ground at the end of a valley
+        if os.environ.get('SAGA_DRAFT'):         # see saga/vanguard.py; draft until the user approves it
+            import vanguard
+            return vanguard.design(R)
         m = Sketch(R, 32, 32); m.fill('grass')
         m.blob('peak', 6, 10, 7, seed=55); m.blob('peak', 26, 10, 7, seed=56)
         m.blob('peak', 3, 27, 4, seed=57); m.blob('peak', 29, 27, 4, seed=58)

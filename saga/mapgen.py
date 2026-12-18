@@ -185,8 +185,8 @@ def render(rom, tileset, grid, path, units=(), theme=None):
         art = terrain_art.themed(rom, {**terrain_art.THEMES, **terrain_art.DRAFTS}[theme][0], tileset)
         g = art[(0, 16)] + art[(1, 16)]
     pal = gfx.palette(0x23DF4)
-    import mappal, snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art, crypt_art
-    for art in (snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art, crypt_art): mappal.PALETTES.setdefault(art.TID, art.PAL)
+    import mappal, snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art, crypt_art, autumn_art
+    for art in (snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art, crypt_art, autumn_art): mappal.PALETTES.setdefault(art.TID, art.PAL)
     if theme in mappal.PALETTES: pal = [tuple(c) for c in mappal.PALETTES[theme]]   # tilesets with their own palette
     tiles = {}
     H, W = len(grid), len(grid[0])

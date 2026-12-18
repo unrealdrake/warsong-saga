@@ -474,7 +474,7 @@ S(n=20, music=(7, 12), cfg=2, money=2000, maxdep=8,
   deploy=[(27, 57), (30, 57), (33, 57), (36, 57), (28, 60), (31, 60), (34, 60), (37, 60)],
   enemies=[(GANELON, WIGHT, 8, 32, 12, 7, WRAITH), (63, LARMOR, 6, 8, 36, 7, GHOUL), (63, LARMOR, 6, 56, 36, 7, GHOUL),
            (63, LARMOR, 7, 24, 32, 7, SKEL), (63, LARMOR, 7, 40, 32, 7, SKEL), (63, LARMOR, 5, 30, 46, 7, SKEL),
-           (63, LARMOR, 5, 34, 24, 7, SKEL)],
+           (63, LARMOR, 5, 32, 24, 7, SKEL)],
   reinf={'chaos': [(CHAOS, 60, 9, 32, 6, 8, ELEM)]},
   events=[
     (('turn', 1), [('script', 0x38F72)]),

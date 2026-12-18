@@ -15,7 +15,7 @@ SIZE = {21: (1, 32, 32), 22: (3, 32, 64), 23: (2, 64, 32), 24: (3, 32, 32), 25: 
 
 # scenario -> new tileset painted by terrain_art (the layout and terrain rules stay those of SIZE's tileset)
 THEME = {24: 11, 27: 10, 35: 10}
-HANDMADE = ({19} if os.environ.get('SAGA_DRAFT') else set()) | {37, 40}      # maps drawn tile by tile (crypt.py, melody.py, spire.py), not quilted: mapcheck skips the seam test
+HANDMADE = ({12, 19, 20, 33} if os.environ.get('SAGA_DRAFT') else set()) | {37, 40}      # maps drawn tile by tile (crypt.py, melody.py, spire.py), not quilted: mapcheck skips the seam test
 
 
 def rooms(m, rects):
@@ -147,6 +147,9 @@ def design(n, R):
         for i, (x, y) in enumerate(((12, 30), (24, 31), (6, 49), (27, 50), (14, 16))):
             m.blob('rubble', x, y, 1, seed=320 + i)
     elif n == 33:   # Baldarov: four halls of a fortress, the throne room in the north-east
+        if os.environ.get('SAGA_DRAFT'):         # the Twin Towers of S12, ruined - saga/towers.py; draft
+            import towers
+            return towers.design(R, ruined=True)
         m.fill('void')
         rooms(m, [(1, 1, 10, 9), (18, 1, 30, 11), (1, 17, 11, 30), (19, 19, 30, 30),
                   (10, 4, 18, 6), (5, 9, 7, 17), (23, 11, 25, 19), (11, 23, 19, 25)])

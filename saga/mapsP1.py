@@ -103,6 +103,9 @@ def design(n, R):
         m.path('road', [(32, 63), (32, 50)], 2, wobble=0)
         return 1, m
     if n == 12:     # the Twin Towers: two halls joined by a bridge-corridor
+        if os.environ.get('SAGA_DRAFT'):         # see saga/towers.py; draft until the user approves it
+            import towers
+            return towers.design(R)
         m = Sketch(R, 32, 32); m.fill('void')
         m.fill('floor', 2, 2, 13, 29); m.fill('floor', 18, 2, 29, 29); m.fill('floor', 13, 14, 18, 17)
         m.fill('wall', 7, 8, 8, 22); m.fill('wall', 23, 8, 24, 22)
@@ -153,6 +156,9 @@ def design(n, R):
             m.fill('floor', x0, y0, x1, y1)
         return 7, m
     if n == 20:     # the heart of the shrine: the altar above, a great hall and two side chapels
+        if os.environ.get('SAGA_DRAFT'):         # see saga/confine.py; draft until the user approves it
+            import confine
+            return confine.design(R)
         m = Sketch(R, 64, 64); m.fill('void')
         m.stamp(19, 20, 0, 43, 20, at=(20, 0))
         m.fill('floor', 14, 21, 49, 44); m.fill('floor', 2, 30, 13, 50); m.fill('floor', 50, 30, 61, 50)

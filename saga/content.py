@@ -10,25 +10,28 @@ F = dict(type=0, hp=2, mp=4, at=6, df=8, mv=0x0A, cost=0x62, xp=0x66, cmd=0x70, 
 # ---- new classes: id -> (name, base class to clone, overrides, spells, vs-type bonuses {type: (at, df)}) ----
 NEW_CLASSES = {
     # tier 3 for heroes (class change at level 10 from the last tier)
-    91:  ('Sword Saint',   7,  dict(at=31, df=26, mp=8, cmd=5, cmd_at=5, cmd_df=3, lvexp=6), [4], {T_UNDEAD: (4, 2)}),   # B17: lvexp 3 -> 6
-    92:  ('High King',     8,  dict(at=34, df=31, mp=20, cmd=6, cmd_at=6, cmd_df=5), [10, 5, 1], {}),
-    93:  ('Rune Knight',   16, dict(at=34, df=28, mp=20, mv=8, cmd=5, cmd_at=4, cmd_df=4), [3, 4, 9], {}),
-    94:  ('Star Ranger',   9,  dict(at=43, df=30, mp=24, mv=9, cmd=5, cmd_at=2, cmd_df=2), [6, 10, 13], {}),
-    95:  ('Cavalier Lord', 13, dict(at=37, df=27, mp=8, mv=9, cmd=5, cmd_at=5, cmd_df=3), [4], {T_INF: (3, 0)}),
-    96:  ('Spellblade',    16, dict(at=34, df=27, mp=24, mv=8, cmd=5), [5, 7, 10], {}),
-    97:  ('Bastion',       19, dict(at=35, df=31, mv=6, cmd=5, cmd_at=3, cmd_df=5), [], {T_CAV: (2, 3)}),      # B5: was df 34, cmd_df 7, cav (2, 6)
-    98:  ('Tide Lord',     22, dict(at=35, df=27, mv=8, mp=8, cmd=5, cmd_at=4, cmd_df=3), [3], {}),
-    99:  ('Dragon Lord',   23, dict(at=38, df=28, mp=12, mv=10, cmd=5, cmd_at=4, cmd_df=3), [2, 3], {}),
-    100: ('Archsage',      27, dict(at=33, df=19, mp=48, cmd=6, cmd_at=4, cmd_df=2), [6, 7, 13], {}),
-    101: ('Hierophant',    28, dict(at=29, df=24, mp=32, cmd=6, cmd_at=3, cmd_df=6), [11, 12, 5], {T_UNDEAD: (6, 4)}),
-    102: ('Songkeeper',    31, dict(at=29, df=31, mp=48, cmd=6, cmd_at=4, cmd_df=8), [11, 12, 13], {T_UNDEAD: (6, 6)}),   # B6 df 34 -> 31; B1
-    103: ('Seraph',        32, dict(type=T_FLY, at=33, df=27, mp=32, mv=8, cmd=5, cmd_at=5, cmd_df=4), [5, 10, 11], {}),
+    # 2026-12-18 balance pass (docs/balance.md): the last tier is clearly stronger than the one before it,
+    # about +5 AT / +5 DF over the best class that changes into it, more MP for the new spells (gear.NEW_SPELLS 23..27)
+    91:  ('Sword Saint',   7,  dict(at=34, df=29, mp=16, cmd=5, cmd_at=5, cmd_df=3, lvexp=6), [4], {T_UNDEAD: (4, 2)}),   # B17: lvexp 3 -> 6
+    92:  ('High King',     8,  dict(at=37, df=34, mp=28, cmd=6, cmd_at=6, cmd_df=5), [10, 5, 1], {}),
+    93:  ('Rune Knight',   16, dict(at=37, df=32, mp=24, mv=8, cmd=5, cmd_at=4, cmd_df=4), [3, 4, 9], {}),
+    94:  ('Star Ranger',   9,  dict(at=46, df=33, mp=30, mv=9, cmd=5, cmd_at=2, cmd_df=2), [6, 10, 13], {}),
+    95:  ('Cavalier Lord', 13, dict(at=40, df=30, mp=8, mv=9, cmd=5, cmd_at=5, cmd_df=3), [4], {T_INF: (3, 0)}),
+    96:  ('Spellblade',    16, dict(at=37, df=30, mp=28, mv=8, cmd=5), [5, 7, 10], {}),
+    97:  ('Bastion',       19, dict(at=37, df=34, mv=6, cmd=5, cmd_at=3, cmd_df=5), [], {T_CAV: (2, 3)}),      # B5: was df 34, cmd_df 7, cav (2, 6); 2026-12-18 df 34 again
+    98:  ('Tide Lord',     22, dict(at=38, df=30, mv=8, mp=12, cmd=5, cmd_at=4, cmd_df=3), [3], {}),
+    99:  ('Dragon Lord',   23, dict(at=41, df=31, mp=20, mv=10, cmd=5, cmd_at=4, cmd_df=3), [2, 3], {}),
+    100: ('Archsage',      27, dict(at=35, df=23, mp=56, cmd=6, cmd_at=4, cmd_df=2), [6, 7, 13], {}),
+    101: ('Hierophant',    28, dict(at=34, df=28, mp=40, cmd=6, cmd_at=3, cmd_df=6), [11, 12, 5], {T_UNDEAD: (6, 4)}),
+    102: ('Songkeeper',    31, dict(at=31, df=35, mp=56, cmd=6, cmd_at=4, cmd_df=8), [11, 12, 13], {T_UNDEAD: (6, 6)}),   # B6 df 34 -> 31; B1; 2026-12-18 31/35
+    103: ('Seraph',        32, dict(type=T_FLY, at=35, df=34, mp=40, mv=8, cmd=5, cmd_at=5, cmd_df=4), [5, 10, 11], {}),
     # enemies of Part II
-    104: ('Revenant',      60, dict(type=T_UNDEAD, at=40, df=38, mp=32, mv=6, cmd=6, cmd_at=7, cmd_df=7, xp=60), [5, 6, 13], {}),
+    # enemies: the bosses grow (2026-12-18); the rank and file get the veterancy of Part II (saga/veteran.py)
+    104: ('Revenant',      60, dict(type=T_UNDEAD, at=42, df=40, mp=36, mv=6, cmd=6, cmd_at=7, cmd_df=7, xp=60), [5, 6, 13], {}),
     105: ('Death Knight',  10, dict(type=T_UNDEAD, at=36, df=30, mp=8, mv=7, cmd=4, cmd_at=5, cmd_df=5, xp=18), [4], {}),
-    106: ('Lich',          54, dict(type=T_UNDEAD, at=31, df=32, mp=16, mv=5, cmd=4, cmd_at=4, cmd_df=6, xp=22), [3, 7, 12], {}),
-    107: ('Herald',        52, dict(at=34, df=27, mp=24, mv=7, cmd=5, cmd_at=5, cmd_df=5, xp=40), [13, 12, 2], {}),
-    108: ('Ash Wyrm',      59, dict(at=38, df=36, mp=8, mv=6, xp=30), [6, 2], {}),
+    106: ('Lich',          54, dict(type=T_UNDEAD, at=33, df=33, mp=16, mv=5, cmd=4, cmd_at=4, cmd_df=6, xp=22), [3, 7, 12], {}),
+    107: ('Herald',        52, dict(at=36, df=29, mp=24, mv=7, cmd=5, cmd_at=5, cmd_df=5, xp=40), [13, 12, 2], {}),
+    108: ('Ash Wyrm',      59, dict(at=40, df=37, mp=8, mv=6, xp=30), [6, 2], {}),
     109: ('Valkyrie',      23, dict(at=33, df=26, mp=16, mv=9, cmd=5, cmd_at=5, cmd_df=5, gender=1, xp=20), [9, 4], {}),
     110: ('Warlord',       37, dict(at=34, df=30, mp=0, cmd=5, cmd_at=6, cmd_df=4, xp=20), [], {}),
     111: ('Dark Bishop',   46, dict(at=29, df=26, mp=32, cmd=5, cmd_at=3, cmd_df=6, xp=22), [10, 13, 5], {}),
@@ -38,12 +41,12 @@ NEW_CLASSES = {
     114: ('Bonebow',   67, dict(type=T_ARCH, at=25, df=17, cost=15, xp=3), [], {T_FLY: (4, 0)}),
     115: ('Reaver',   76, dict(type=T_CAV, at=30, df=21, cost=20, xp=4), [], {}),
     116: ('Wraith',        88, dict(type=T_UNDEAD, at=28, df=18, mv=8, cost=20, xp=4), [], {}),
-    117: ('Pikeman',       65, dict(at=22, df=19, cost=60, xp=3), [], {T_CAV: (8, 6)}),
-    118: ('Paladin',   66, dict(at=26, df=19, cost=90, xp=4), [], {T_UNDEAD: (6, 4), T_CAV: (3, 2)}),     # B1/B8: vs Reaver
-    119: ('Arbalest',   67, dict(at=24, df=15, cost=70, xp=4), [], {T_FLY: (6, 2)}),
-    120: ('Templar',       79, dict(at=25, df=22, cost=80, xp=4), [], {T_UNDEAD: (6, 6), T_CAV: (3, 2)}),   # B8: vs Reaver
-    121: ('Serpent',   87, dict(at=28, df=17, cost=40, xp=4), [], {}),
-    122: ('Drake',         70, dict(at=29, df=18, mv=8, cost=100, xp=5), [], {}),
+    117: ('Pikeman',       65, dict(at=24, df=21, cost=60, xp=3), [], {T_CAV: (8, 6)}),
+    118: ('Paladin',   66, dict(at=29, df=22, cost=90, xp=4), [], {T_UNDEAD: (6, 4), T_CAV: (3, 2)}),     # B1/B8: vs Reaver
+    119: ('Arbalest',   67, dict(at=27, df=17, cost=70, xp=4), [], {T_FLY: (6, 2)}),
+    120: ('Templar',       79, dict(at=27, df=25, cost=80, xp=4), [], {T_UNDEAD: (6, 6), T_CAV: (3, 2)}),   # B8: vs Reaver
+    121: ('Serpent',   87, dict(at=29, df=18, cost=40, xp=4), [], {}),
+    122: ('Drake',         70, dict(at=31, df=20, mv=8, cost=100, xp=5), [], {}),
     123: ('Moon Lord',     49, dict(at=36, df=27, mv=8, cmd=5, cmd_at=6, cmd_df=4, xp=24), [], {T_INF: (3, 0)}),
     124: ('Chimera',       82, dict(at=30, df=20, mv=8, xp=5), [], {}),
 }
@@ -58,10 +61,14 @@ OLD_CLASS_TWEAKS = {
 # Classes 63 and 64 are empty in the original and lie in the commander range (< 65), so a copy of a boss class
 # there needs no change to the engine's 'class >= 65 is a mercenary' checks.  id -> (base, overrides)
 CLONE_CLASSES = {
-    63: (60, dict(at=45, df=42, mp=40, mv=8, cmd=6, cmd_at=8, cmd_df=8, xp=80)),   # Chaos (S40): two Earthquakes
+    63: (60, dict(at=47, df=44, mp=48, mv=8, cmd=6, cmd_at=8, cmd_df=8, xp=80)),   # Chaos (S40): two Starfalls (gear.CLASS_SPELLS)
 }
 
-TIER3_AURA, AURA_CAP = 2, 10     # tier-3 troop bonus step over the previous class, and its ceiling
+TIER3_AURA, AURA_CAP = 3, 11     # tier-3 troop bonus step over the previous class, and its ceiling (2026-12-18: 2, 10)
+# 2026-12-18 balance pass: XP per level (class field lvexp, x8) of the classes before the last tier is at most
+# LVEXP_T3, of the last tier LVEXP_T4, so that every hero reaches the last tier around S27..S32 (docs/balance.md)
+LVEXP_T3 = (5, [7, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 27, 28, 31, 32])
+LVEXP_T4 = 5
 
 MERC_FIRST = 113
 N_MERC_LAST = 124
@@ -142,7 +149,10 @@ DK_BALDAROV = (26, 33)
 # 2026-12-17 (user: passive healing for the five strongest bosses and their troops, every turn, no action spent):
 # (scenario, character of the boss commander); the boss and every living unit of his group regain BOSS_HEAL HP
 # (of 10) at the start of every new turn while the boss lives
-BOSS_REGEN = [(33, 1),      # Baldarov, Death Knight of the Pale King
+BOSS_REGEN = [(31, 2),      # 2026-12-18: the Herald in Sulras
+              (33, 1),      # Baldarov, Death Knight of the Pale King
+              (35, 46),     # 2026-12-18: the Ash Wyrm
+              (36, 60),     # 2026-12-18: the Lich of the labyrinth
               (37, 2),      # Calais as the Herald
               (38, 23),     # the Pale King (Baltia)
               (39, 45),     # the Grave Knight, Lance's father
@@ -198,6 +208,7 @@ def apply(b):
         for k, v in ov.items(): setw(rec, F[k], v)
         import gear
         spells = gear.CLASS_SPELLS.get(cid, spells)
+        assert len(spells) <= 3, cid      # the list needs a -1 end mark inside the 4 slots
         sp = (spells + [-1, -1, -1, -1])[:4]
         if not spells: sp = [-1, 0, 0, -1]
         for k in range(4): setw(rec, 0x68 + 2 * k, sp[k])
@@ -213,6 +224,9 @@ def apply(b):
         assert cid not in NEW_CLASSES and not names[cid].strip(b' \xff'), cid     # a free slot of the original
         rec = bytearray(r.orig[0x2C542 + 128 * base: 0x2C542 + 128 * base + 128])
         for k, v in ov.items(): setw(rec, F[k], v)
+        if cid in gear.CLASS_SPELLS:
+            sp = (gear.CLASS_SPELLS[cid] + [-1] * 4)[:4]
+            for k in range(4): setw(rec, 0x68 + 2 * k, sp[k])
         cls[cid], names[cid], sprite[cid] = rec, names[base], sprite[base]
     # new sprites drawn for every new class (saga/sprites.py)
     import pixelart
@@ -237,6 +251,11 @@ def apply(b):
         if not moved: break
     else:
         raise AssertionError('class change graph has a cycle')
+    # 2026-12-18: faster levels before / in the last tier
+    for c in LVEXP_T3[1]:
+        setw(cls[c], F['lvexp'], min(LVEXP_T3[0], struct.unpack('>h', cls[c][F['lvexp']:F['lvexp'] + 2])[0]))
+    for c in range(91, 104):
+        setw(cls[c], F['lvexp'], LVEXP_T4)
     # tier 3 (level-10 change into 91..103): the troop bonuses grow by at least TIER3_AURA over the previous class
     for p, ch in edges:
         if 91 <= ch <= 103:

@@ -474,11 +474,13 @@ cl_nx:  addq.w  #1,d2
         bra.w   a_lp
 a_16:   cmpi.w  #16,d0              ; set a living enemy commander's HP (boss phases)
         bne.w   a_done
+        move.l  d5,-(sp)            ; d5 holds the dialog to show at the end (2026-12-18: a lone sethp clobbered it)
         move.w  (a0)+,d1
         move.w  (a0)+,d5
         bsr.w   findchar
-        beq.w   a_lp
+        beq.w   a16_x
         move.b  d5,3(a3)
+a16_x:  move.l  (sp)+,d5
         bra.w   a_lp
 a_done: cmpi.w  #3,d4
         bne.w   a_dl

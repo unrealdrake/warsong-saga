@@ -858,3 +858,32 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
         (G, "Let's go home."),
     ]), ('setclass', LANCE, DRAGONLORD), ('win',)]),
   ])
+
+# ---- 2026-12-18 balance pass (docs/balance.md): the bosses of Part II grow scenario by scenario ----
+# (scenario, character) -> HP at the start of the battle (above 10: the 'sethp' event; the map and battle panels
+# show it, the attack budget stays 10, see content.boss_max_hp).  An existing 'sethp' of the boss is raised,
+# otherwise a turn-1 event is added.
+BOSS_HP = {
+    (24, VORN): 12, (25, LEVIATHAN): 14, (26, BALDAROV): 12, (28, GRAVEK): 14, (30, CRANE): 14,
+    (31, CALAIS): 16, (33, BALDAROV): 18, (34, HADRIAN): 16, (35, ASHWYRM): 20, (36, LICH): 20,
+    (37, CALAIS): 24, (38, PALE): 22, (39, GRAVEK): 18, (40, PALE): 26, (40, CHAOS): 34,
+}
+
+
+def _boss_hp():
+    for spec in SCEN:
+        n = spec['n']
+        want = {c: hp for (k, c), hp in BOSS_HP.items() if k == n}
+        if not want: continue
+        seen = set()
+        for _, acts in spec['events']:
+            for i, a in enumerate(acts):
+                if a[0] == 'sethp' and a[1] in want:
+                    acts[i] = ('sethp', a[1], want[a[1]]); seen.add(a[1])
+        start = [(c, hp) for c, hp in want.items() if c not in seen]
+        assert all(any(u[0] == c for u in spec['enemies']) for c, _ in start), n     # on the field from turn 1
+        if start:
+            spec['events'].append((('turn', 1), [('sethp', c, hp) for c, hp in start]))
+
+
+_boss_hp()

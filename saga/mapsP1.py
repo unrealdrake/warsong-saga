@@ -77,6 +77,9 @@ def design(n, R):
         m.path('road', [(0, 18), (31, 13), (63, 20)], 2, seed=76)
         return 3, m
     if n == 8:      # the pursuit: the enemy runs for the dark wood in the north-west
+        if os.environ.get('SAGA_DRAFT'):         # see saga/pursuit.py; draft until the user approves it
+            import pursuit
+            return pursuit.design(R)
         m = Sketch(R, 32, 32); m.fill('grass')
         m.blob('trees', 4, 4, 7, seed=81)
         m.path('water', [(31, 6), (18, 12), (14, 31)], 2, seed=82)

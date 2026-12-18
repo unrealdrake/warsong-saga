@@ -51,6 +51,9 @@ def design(n, R):
         m.fill('floor', 5, 28, 8, 29); m.fill('floor', 23, 28, 26, 29)     # the two south gates (reinforcements)
         m.fill('bridge', 6, 30, 7, 31); m.fill('bridge', 24, 30, 25, 31)
     elif n == 22:   # Riders in the Rain: a long valley north, a river with one bridge and a ford
+        if os.environ.get('SAGA_DRAFT'):         # see saga/rain.py; draft until the user approves it
+            import rain
+            return rain.design(R)
         m.fill('grass')
         m.blob('peak', 2, 30, 6, seed=221); m.blob('peak', 29, 26, 6, seed=222); m.blob('peak', 3, 52, 5, seed=223)
         m.blob('peak', 29, 54, 6, seed=224); m.blob('hills', 24, 40, 4, seed=225); m.blob('hills', 6, 42, 3, seed=226)

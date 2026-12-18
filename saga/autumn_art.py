@@ -145,6 +145,7 @@ def paint(m, t, px, N):
             elif t in (5, 9): o = ROCK.get(c, BASE.get(c, 13))
             elif t in (6, 7): o = WATER.get(c, BASE.get(c, 10))
             elif t == 3: o = {2: 8, 12: 7, 4: 9}.get(c, BASE.get(c, 8))
+            elif t in (8, 10, 12, 13): o = {10: 12, 11: 13, 8: 13}.get(c, BASE.get(c, 13))   # stone works: grey, not blue
             else: o = BASE.get(c, 13)
             out[y][x] = o
     return out

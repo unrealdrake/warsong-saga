@@ -22,7 +22,7 @@ Passport:
 import copy
 from mapgen import Sketch
 import summer_art as A
-from vanguard import trail4, river9, stream
+from vanguard import trail4, river9, stream, scrub
 from pursuit import cottage
 
 UNITS = {(22, 28), (26, 28), (30, 28), (34, 28), (38, 28), (42, 28), (46, 28), (12, 12), (50, 12), (12, 20), (50, 20),
@@ -91,9 +91,9 @@ def design(R0):
     for x in range(45, 54):
         if x not in (49,): fx(x, 11, A.PALISADE, 'wall')
     for y in range(11, 15): fx(45, y, A.PALISADE, 'wall') if y != 13 else None
-    fx(47, 13, A.TENT, 'plain'); fx(52, 13, A.TENT, 'plain'); fx(50, 14, A.BANNER, 'rubble')
+    fx(47, 12, A.TENT, 'plain'); fx(52, 12, A.TENT, 'plain'); fx(50, 14, A.BANNER, 'rubble')
     # the reed beds of the west (trees on the shore) and the river-guard camp in the north-east
-    m.blob('trees', 15, 14, 1, seed=923); m.blob('trees', 1, 13, 1, seed=924); m.blob('trees', 1, 19, 1, seed=925)
+    m.blob('trees', 1, 13, 1, seed=924); m.blob('trees', 1, 19, 1, seed=925)
     for x in range(53, 64):
         if x not in (58, 59): fx(x, 6, A.PALISADE, 'wall')
     for y in range(0, 6): fx(53, y, A.PALISADE, 'wall') if y not in (4, 5) else None
@@ -132,5 +132,6 @@ def design(R0):
                 if grid[y][x] in A.BAN: grid[y][x] = 14 if m.cls[y][x] == 'road' else 13
                 if m.cls[y][x] == 'road' and T(x, y) not in (3, 11, 6): grid[y][x] = 14
                 if m.cls[y][x] in ('grass', 'plain') and T(x, y) == 3: grid[y][x] = 13
+        scrub(grid, m, R0.terr, wet)
     m.post = post
     return 3, m

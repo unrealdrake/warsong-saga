@@ -156,3 +156,14 @@ def stream(m, pts, width=1, seed=0, c='water', wobble=1):
             if prev is not None: lo, hi = min(lo, prev[1]), max(hi, prev[0])
             m.fill(c, x, lo, x, hi)
             prev = (y, y + width - 1)
+
+
+def scrub(grid, m, terr, wet=()):
+    """a handmade outdoor map's last check: every built piece (fort, wall, rubble) the design did not place by hand
+    is a quilt leftover - grass, or road where a road runs; so is a scrap of hill or rock where none was drawn"""
+    for y in range(len(grid)):
+        for x in range(len(grid[0])):
+            if (x, y) in m.fixed or (x, y) in wet: continue
+            k = terr[grid[y][x]]
+            if (k in (8, 9, 10, 13) and m.cls[y][x] != 'rubble') or (k in (4, 5) and m.cls[y][x] not in ('hills', 'peak')):
+                grid[y][x] = 14 if m.cls[y][x] == 'road' else 13

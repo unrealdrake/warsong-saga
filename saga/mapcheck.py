@@ -225,8 +225,11 @@ class MapCase:
         def between(a, b):
             xs, ys = sorted((a[0], b[0])), sorted((a[1], b[1]))
             return [self.T(x, y) for x in range(xs[0], xs[1] + 1) for y in range(ys[0], ys[1] + 1) if (x, y) not in (a, b)]
+        comp = {}
+        for i, cc in enumerate(components(self.W, self.H, lambda x, y: self.T(x, y) in (3, 11))):
+            for p in cc: comp[p] = i
         gaps = [(a, b) for i, a in enumerate(ends) for b in ends[i + 1:]
-                if 1 < abs(a[0] - b[0]) + abs(a[1] - b[1]) <= 3 and not set(between(a, b)) & (WET | WALLS | {11, 5})]
+                if 1 < abs(a[0] - b[0]) + abs(a[1] - b[1]) <= 3 and comp.get(a) != comp.get(b) and not set(between(a, b)) & (WET | WALLS | {11, 5})]
         if gaps: self.w(f'{len(gaps)} roads broken by a short gap (two ends 2-3 cells apart): {gaps[:6]}',
                         [p for g in gaps for p in g])
 

@@ -614,11 +614,47 @@ def need_rules(R):
     return R._need
 
 
+def _clump(grid, x, y, ok, limit=3):
+    """the cells of the 4-connected clump of `ok` around (x, y), at most `limit` of them"""
+    H, W = len(grid), len(grid[0])
+    seen, todo = {(x, y)}, [(x, y)]
+    while todo and len(seen) < limit:
+        i, j = todo.pop()
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (i + di, j + dj)
+            if 0 <= q[0] < W and 0 <= q[1] < H and q not in seen and ok(grid[q[1]][q[0]] & 0x7F):
+                seen.add(q); todo.append(q)
+    return seen
+
+
+def lone_relief(R):
+    """hill and rock tiles that stand as a clump of one or two in some original map (a lone hillock); any other
+    relief tile in so small a clump is a scrap of an edge"""
+    if hasattr(R, '_lone'): return R._lone
+    terr = R.terr
+    rel = lambda t: _fam(terr, t) == 4
+    R._lone = set()
+    for mi in R.maps.values():
+        g = [[v & 0x7F for v in mi.g[y * mi.W:(y + 1) * mi.W]] for y in range(mi.H)]
+        for y in range(mi.H):
+            for x in range(mi.W):
+                if rel(g[y][x]):
+                    c = _clump(g, x, y, rel)
+                    edge = any(i in (0, mi.W - 1) or j in (0, mi.H - 1) for i, j in c)
+                    built = any(0 <= i + di < mi.W and 0 <= j + dj < mi.H and _fam(terr, g[j + dj][i + di]) == 8
+                                for i, j in c for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    if len(c) <= 2 and not edge and not built: R._lone |= {g[j][i] for i, j in c}
+    return R._lone
+
+
 def _broken(R, grid, x, y, new):
     terr, need = R.terr, need_rules(R)
     H, W = len(grid), len(grid[0])
     t = grid[y][x] & 0x7F
     if t in new or terr[t] in _WILD or terr[t] in (1, 2): return False      # grass and trees stand alone
+    if _fam(terr, t) == 4 and t not in lone_relief(R):
+        c = _clump(grid, x, y, lambda u: u not in new and _fam(terr, u) == 4)
+        if len(c) <= 2 and not any(i in (0, W - 1) or j in (0, H - 1) for i, j in c): return True
 
     def has(d):
         dx, dy = _D[d]; q = (x + dx, y + dy)

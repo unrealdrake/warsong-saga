@@ -20,7 +20,7 @@ Passport:
 import copy
 from mapgen import Sketch
 import summer_art as A
-from vanguard import trail4, river9, stream
+from vanguard import trail4, river9, stream, scrub
 from pursuit import cottage
 
 UNITS = {(15, 23), (18, 25), (21, 27), (24, 28), (28, 29), (32, 30), (51, 7), (22, 24), (18, 28), (51, 13), (43, 7),
@@ -69,7 +69,8 @@ def design(R0):
                         (0, 2, 45), (1, 2, 43), (2, 2, 43), (3, 2, 43), (4, 2, 43), (5, 2, 45),
                         (0, 3, 41), (1, 3, 46), (2, 3, 43), (3, 3, 46), (4, 3, 46), (5, 3, 41)):
         fx(57 + dx, 1 + dy, t, 'floor' if t == 43 else 'fort')
-    for (x, y) in ((40, 0), (45, 0), (39, 7), (44, 7), (57, 7)): cottage(fx, x, y)
+    for (x, y) in ((40, 0), (45, 0), (44, 7), (57, 7)): cottage(fx, x, y)
+    fx(40, 8, A.HAY, 'plain'); fx(41, 9, A.HAY, 'plain')
     fx(44, 9, A.HAY, 'plain'); fx(62, 9, A.HAY, 'plain')
     # 4 the camp on the rise: palisade, tents, the black standard
     for x in range(21, 32):
@@ -114,5 +115,6 @@ def design(R0):
                 if grid[y][x] in A.BAN: grid[y][x] = 14 if m.cls[y][x] == 'road' else 13
                 if m.cls[y][x] == 'road' and T(x, y) not in (3, 11, 6): grid[y][x] = 14
                 if m.cls[y][x] in ('grass', 'plain') and T(x, y) == 3: grid[y][x] = 13
+        scrub(grid, m, R0.terr, wet)
     m.post = post
     return 3, m

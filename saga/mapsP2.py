@@ -14,7 +14,7 @@ SIZE = {21: (1, 32, 32), 22: (3, 32, 64), 23: (2, 64, 32), 24: (3, 32, 32), 25: 
         39: (3, 32, 32), 40: (7, 64, 64)}
 
 # scenario -> new tileset painted by terrain_art (the layout and terrain rules stay those of SIZE's tileset)
-THEME = {24: 11, 27: 10, 35: 10, 39: 11}
+THEME = {24: 11, 27: 10, 35: 10}
 HANDMADE = {37, 40}          # maps drawn tile by tile (melody.py, spire.py), not quilted: mapcheck skips the seam test
 
 
@@ -191,8 +191,8 @@ def design(n, R):
         m.fill('floor', 24, 16, 25, 18)                                          # the breach the dragon came through
         m.blob('rubble', 28, 17, 2, seed=386)
     elif n == 39:   # The Dead Wood: a clearing in a dead forest, black pools, paths out in every direction
-        import deadwood, deadwood_art
-        if 39 in deadwood_art.THEME: return deadwood.design(R)    # the dead wood world: a draft until approved
+        import deadwood
+        return deadwood.design(R)
         m.fill('trees')
         m.blob('grass', 21, 16, 6, seed=391)
         m.blob('water', 8, 12, 2, seed=392); m.blob('shallow', 26, 26, 2, seed=393); m.blob('water', 14, 28, 2, seed=394)

@@ -14,11 +14,11 @@ Slots the map never needs (the mountains, t5: impassable) are drawn new, over th
   25 the cairn of Lance's father: stones heaped round a sword     26 a fallen war banner of the old army
   27 37 mossy headstones     28 a great dead stump     30 31 a fallen trunk, 2 cells E-W     32 an old waystone
   35 a menhir     36 a hollow giant tree"""
-import math, os
+import math
 from terrain_art import h, vn, dead_tree, LUM
 
 TID, SRC = 25, 3
-THEME = {39: TID} if os.environ.get('SAGA_DRAFT') else {}    # a draft until the user approves it
+THEME = {39: TID}
 PAL = [(0, 0, 0), (252, 252, 252), (216, 216, 216), (180, 180, 180), (144, 144, 144), (108, 108, 108), (72, 72, 72),
        (36, 36, 36), (108, 108, 72), (72, 72, 36), (36, 72, 36), (108, 72, 72), (72, 36, 36), (144, 108, 72),
        (36, 72, 72), (144, 216, 180)]

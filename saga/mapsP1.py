@@ -52,15 +52,8 @@ def design(n, R):
         m.path('road', [(0, 16), (31, 18)], 2, seed=44)
         return 3, m
     if n == 5:      # the ridge pass: Lance holds the high ground at the end of a valley
-        if os.environ.get('SAGA_DRAFT'):         # see saga/vanguard.py; draft until the user approves it
-            import vanguard
-            return vanguard.design(R)
-        m = Sketch(R, 32, 32); m.fill('grass')
-        m.blob('peak', 6, 10, 7, seed=55); m.blob('peak', 26, 10, 7, seed=56)
-        m.blob('peak', 3, 27, 4, seed=57); m.blob('peak', 29, 27, 4, seed=58)
-        m.path('road', [(16, 31), (16, 0)], 2, seed=59)
-        m.blob('trees', 12, 22, 4, seed=60); m.blob('trees', 22, 20, 3, seed=61)
-        return 3, m
+        import vanguard
+        return vanguard.design(R)
     if n == 6:      # the siege of Baltia from the river side
         m = Sketch(R, 32, 32); m.fill('grass')
         m.stamp(0, 5, 0, 25, 13, at=(5, 3))
@@ -77,15 +70,8 @@ def design(n, R):
         m.path('road', [(0, 18), (31, 13), (63, 20)], 2, seed=76)
         return 3, m
     if n == 8:      # the pursuit: the enemy runs for the dark wood in the north-west
-        if os.environ.get('SAGA_DRAFT'):         # see saga/pursuit.py; draft until the user approves it
-            import pursuit
-            return pursuit.design(R)
-        m = Sketch(R, 32, 32); m.fill('grass')
-        m.blob('trees', 4, 4, 7, seed=81)
-        m.path('water', [(31, 6), (18, 12), (14, 31)], 2, seed=82)
-        m.fill('shallow', 15, 19, 18, 20)
-        m.blob('peak', 26, 26, 4, seed=83); m.blob('trees', 22, 18, 3, seed=84)
-        return 3, m
+        import pursuit
+        return pursuit.design(R)
     if n == 9:      # the delta of the Worth: three channels, islands and two fords
         m = Sketch(R, 64, 32); m.fill('grass')
         m.path('water', [(0, 8), (63, 10)], 4, seed=91)
@@ -109,13 +95,8 @@ def design(n, R):
         m.path('road', [(32, 63), (32, 50)], 2, wobble=0)
         return 1, m
     if n == 12:     # the Twin Towers: two halls joined by a bridge-corridor
-        if os.environ.get('SAGA_DRAFT'):         # see saga/towers.py; draft until the user approves it
-            import towers
-            return towers.design(R)
-        m = Sketch(R, 32, 32); m.fill('void')
-        m.fill('floor', 2, 2, 13, 29); m.fill('floor', 18, 2, 29, 29); m.fill('floor', 13, 14, 18, 17)
-        m.fill('wall', 7, 8, 8, 22); m.fill('wall', 23, 8, 24, 22)
-        return 7, m
+        import towers
+        return towers.design(R)
     if n == 13:     # the city of stone: ruins and rubble, the mirror square in the north
         m = Sketch(R, 32, 64); m.fill('grass')
         m.stamp(12, 0, 0, 31, 12, at=(0, 12))
@@ -152,24 +133,11 @@ def design(n, R):
         import seneferia
         return seneferia.design(R)
     if n == 19:     # the catacombs under Seneferia: see saga/crypt.py (passport there)
-        if os.environ.get('SAGA_DRAFT'):         # draft until the user approves it
-            import crypt
-            return crypt.design(R)
-        m = Sketch(R, 32, 32); m.fill('void')
-        for x0, y0, x1, y1 in ((1, 1, 10, 9), (14, 1, 30, 7), (1, 13, 8, 30), (12, 11, 22, 21), (24, 11, 30, 30), (10, 24, 22, 30)):
-            m.fill('floor', x0, y0, x1, y1)
-        for x0, y0, x1, y1 in ((10, 4, 14, 5), (4, 9, 5, 13), (8, 16, 12, 17), (22, 15, 24, 16), (17, 21, 18, 24), (27, 7, 28, 11)):
-            m.fill('floor', x0, y0, x1, y1)
-        return 7, m
+        import crypt
+        return crypt.design(R)
     if n == 20:     # the heart of the shrine: the altar above, a great hall and two side chapels
-        if os.environ.get('SAGA_DRAFT'):         # see saga/confine.py; draft until the user approves it
-            import confine
-            return confine.design(R)
-        m = Sketch(R, 64, 64); m.fill('void')
-        m.stamp(19, 20, 0, 43, 20, at=(20, 0))
-        m.fill('floor', 14, 21, 49, 44); m.fill('floor', 2, 30, 13, 50); m.fill('floor', 50, 30, 61, 50)
-        m.fill('floor', 26, 45, 37, 62); m.fill('wall', 20, 30, 22, 36); m.fill('wall', 41, 30, 43, 36)
-        return 7, m
+        import confine
+        return confine.design(R)
     raise ValueError(n)
 
 

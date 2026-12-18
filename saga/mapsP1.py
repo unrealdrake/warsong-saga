@@ -73,6 +73,9 @@ def design(n, R):
         import pursuit
         return pursuit.design(R)
     if n == 9:      # the delta of the Worth: three channels, islands and two fords
+        if os.environ.get('SAGA_DRAFT'):
+            import delta
+            return delta.design(R)
         m = Sketch(R, 64, 32); m.fill('grass')
         m.path('water', [(0, 8), (63, 10)], 4, seed=91)
         m.path('water', [(0, 16), (63, 17)], 3, seed=92)
@@ -155,4 +158,9 @@ def build(rom, n, seed=0):
         repair(rom, ts, grid, fixed=frozenset(sk.fixed), **({'groups': ()} if n == 7 else {}))
         bridges(R, sk, grid)                     # repair may swap a bridge piece for the other direction
     if getattr(sk, 'post', None): sk.post(grid)  # a design's own last word on the tiles (S16: lava only where drawn)
+    if not os.environ.get('SAGA_NOMEND'):       # broken pieces: no half rock, wall stub or lone shore (2026-12-18)
+        from mapgen import mend
+        from mapcheck import new_slots
+        import mapsP2
+        mend(R, grid, fixed=frozenset(sk.fixed), new=new_slots(n), soft=() if n in mapsP2.HANDMADE else frozenset(sk.fixed))
     return ts, grid, seams(R, grid)

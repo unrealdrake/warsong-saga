@@ -83,6 +83,9 @@ def design(n, R):
         m.blob('shallow', 8, 7, 2, seed=254); m.blob('shallow', 23, 17, 1, seed=255)
         m.fill('grass', 13, 12, 16, 13)                                  # a rocky islet before the breach
     elif n == 26:   # The Oathbreaker: farmland cut by a river, the Death Knight's camp on the northern rise
+        if os.environ.get('SAGA_DRAFT'):
+            import anzel
+            return anzel.design(R)
         m.fill('grass')
         m.blob('hills', 51, 9, 6, seed=261); m.blob('hills', 30, 6, 4, seed=262)
         m.blob('trees', 8, 6, 5, seed=263); m.blob('trees', 60, 26, 4, seed=264); m.blob('trees', 40, 27, 3, seed=265)
@@ -210,4 +213,9 @@ def build(rom, n, seed=0):
     bridges(R, sk, grid)
     if not os.environ.get('SAGA_NOREPAIR'): repair(rom, ts, grid, fixed=frozenset(sk.fixed)); bridges(R, sk, grid)
     if getattr(sk, 'post', None): sk.post(grid)  # a design's own last word on the tiles
+    if not os.environ.get('SAGA_NOMEND'):       # broken pieces: no half rock, wall stub or lone shore (2026-12-18)
+        from mapgen import mend
+        from mapcheck import new_slots
+        import mapsP2
+        mend(R, grid, fixed=frozenset(sk.fixed), new=new_slots(n), soft=() if n in mapsP2.HANDMADE else frozenset(sk.fixed))
     return ts, grid, seams(R, grid)

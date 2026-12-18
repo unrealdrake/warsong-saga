@@ -75,8 +75,8 @@ def layout(ruined=False):
     m.put(NICHE_W, (19, 3)); m.put(NICHE_E, (30, 3), (30, 6))
     if ruined: _ruin(m)
     # the towers are round-shouldered: their corners are chamfered
-    for (cx, cy, sx, sy) in ((1, 1, 1, 1), (12, 1, -1, 1), (1, 30, 1, -1), (12, 30, -1, -1),
-                             (19, 1, 1, 1), (30, 1, -1, 1), (19, 30, 1, -1), (30, 30, -1, -1)):
+    # (the bottom corners stay square: chamfered from below, the corner pieces read as broken wall stubs)
+    for (cx, cy, sx, sy) in ((1, 1, 1, 1), (12, 1, -1, 1), (19, 1, 1, 1), (30, 1, -1, 1)):
         for (dx, dy) in ((0, 0), (1, 0), (0, 1)):
             x, y = cx + sx * dx, cy + sy * dy
             m.g[y][x] = 3; m.kind[y][x] = 'v'

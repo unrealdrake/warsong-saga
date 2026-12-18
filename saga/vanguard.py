@@ -108,3 +108,51 @@ def design(R0):
                 if m.cls[y][x] in ('grass', 'plain') and T(x, y) == 3: grid[y][x] = 13
     m.post = post
     return 3, m
+
+
+def river9(grid, wet, W, H, keep=(), deep=(), block=()):
+    """lay water by the original 9-patch of tileset 3 (0 1 2 / 5 6 7 / 3 8 9, 4 deep) on the cells of `wet` (a set
+    of (x, y)), thickened so that every stretch is at least two cells across; `keep` cells (bridges) count as water
+    but keep their tile, `deep` cells inside the water become 4.  Returns the final water set."""
+    wet = set(wet) | set(keep)
+    for (x, y) in sorted(wet):                     # a stream stepping diagonally: join the step
+        for dx in (-1, 1):
+            if (x + dx, y + 1) in wet and (x + dx, y) not in wet and (x, y + 1) not in wet:
+                q = (x + dx, y) if (x + dx, y) not in block else (x, y + 1)
+                if q not in block: wet.add(q)
+    changed = True
+    while changed:
+        changed = False
+        for (x, y) in sorted(wet):
+            for (dx, dy) in ((0, 1), (1, 0)):
+                a, b = (x - dx, y - dy), (x + dx, y + dy)
+                if a not in wet and b not in wet:
+                    ok = lambda q: 0 <= q[0] < W and 0 <= q[1] < H and q not in block
+                    q = b if ok(b) else a if ok(a) else None
+                    if q: wet.add(q); changed = True
+    land = lambda x, y: 0 <= x < W and 0 <= y < H and (x, y) not in wet
+    for (x, y) in wet:
+        if (x, y) in keep: continue
+        n, s, w, e = land(x, y - 1), land(x, y + 1), land(x - 1, y), land(x + 1, y)
+        row = 0 if n else 2 if s else 1
+        col = 0 if w else 2 if e else 1
+        t = ((0, 1, 2), (5, 6, 7), (3, 8, 9))[row][col]
+        if t == 6 and (x, y) in deep: t = 4
+        grid[y][x] = t
+    return wet
+
+
+def stream(m, pts, width=1, seed=0, c='water', wobble=1):
+    """a meandering west-east stream along the polyline pts: every column gets `width` cells, a random walk of at
+    most `wobble` around the line, and the cells in between when it steps, so it never breaks"""
+    import random
+    rnd = random.Random(seed)
+    off, prev = 0, None
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        for x in range(ax, bx + 1):
+            if x % 3 == 0: off = max(-wobble, min(wobble, off + rnd.choice((-1, 0, 1))))
+            y = int(round(ay + (by - ay) * (x - ax) / max(1, bx - ax))) + off
+            lo, hi = y, y + width - 1
+            if prev is not None: lo, hi = min(lo, prev[1]), max(hi, prev[0])
+            m.fill(c, x, lo, x, hi)
+            prev = (y, y + width - 1)

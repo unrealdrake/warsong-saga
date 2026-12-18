@@ -57,6 +57,7 @@ def apply(b):
     rng = bytes(it[7] & 0xFF for it in ITEMS) + bytes(6)
     spb = bytes(it[8] & 0xFF for it in ITEMS) + bytes(6)
     a_names, a_at, a_df = r.add(bytes(names)), r.add(at), r.add(df)
+    b.A_ITEM_NAMES, b.N_ITEM_NAMES = a_names, len(names) // 16
     a_rad, a_lat, a_ldf = r.add(rad), r.add(lat), r.add(ldf)
     a_mph, a_rng, a_spb = r.add(mph), r.add(rng), r.add(spb)
     r.repoint([0x135F2], 0x2BDBA, a_names, 'item names')
@@ -167,6 +168,7 @@ SPB:    moveq   #0,d3
         if len(NEW_SPELLS[sid]) > 5: recd[12] = NEW_SPELLS[sid][5]
         ptrs.append(r.add(bytes(recd)))
     a_sn, a_mp = r.add(bytes(names)), r.add(bytes(mp))
+    b.A_SPELL_NAMES, b.N_SPELL_NAMES = a_sn, len(names) // 16
     a_sp = r.add(b''.join(p.to_bytes(4, 'big') for p in ptrs))
     r.repoint([0x10828], 0x2BE82, a_sn, 'spell names')
     mp_sites = [s for s in r.find_long_refs(0x2BF62, 0x200, 0x23000)]

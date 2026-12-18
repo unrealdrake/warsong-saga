@@ -254,6 +254,7 @@ def apply(b):
     a_cls = r.add(b''.join(cls))
     b.CLASS_ADDR = a_cls
     a_names = r.add(b''.join(names))
+    b.A_CLASS_NAMES, b.N_CLASS_NAMES = a_names, len(names)
     a_spr = r.add(b''.join(struct.pack('>H', s) for s in sprite))
     a_chg = r.add(b''.join(change))
     a_hire = r.add(b''.join(hire))

@@ -81,6 +81,9 @@ def design(n, R):
         m.path('road', [(1, 31), (8, 22), (18, 17), (24, 14), (31, 2)], 2, seed=250)
         m.fill('grass', 0, 20, 9, 31)                                # the deploy meadow stays open
     elif n == 25:   # The Drowned Fortress: a flooded keep in a lake, one causeway from the south-west shore
+        if os.environ.get('SAGA_DRAFT'):
+            import drowned
+            return drowned.design(R)
         m.fill('water')
         m.fill('grass', 0, 18, 31, 31); m.fill('grass', 0, 15, 12, 31)
         m.blob('trees', 3, 28, 3, seed=251); m.blob('trees', 27, 29, 3, seed=252); m.blob('hills', 22, 26, 2, seed=253)

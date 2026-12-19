@@ -36,6 +36,9 @@ def design(n, R):
         m.blob('trees', 24, 40, 4, seed=27); m.blob('trees', 4, 58, 4, seed=28); m.blob('trees', 26, 10, 4, seed=29)
         return 3, m
     if n == 3:      # night in Sulras: canals split the town, the church square in the middle
+        if os.environ.get('SAGA_DRAFT'):
+            import night
+            return night.design(R)
         m = Sketch(R, 64, 32); m.fill('grass')
         m.stamp(2, 8, 18, 36, 31, at=(18, 10))                 # the palace/church block
         m.stamp(2, 40, 2, 62, 12, at=(2, 0))

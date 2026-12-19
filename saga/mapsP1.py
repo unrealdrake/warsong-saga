@@ -88,6 +88,9 @@ def design(n, R):
         m.blob('trees', 2, 4, 3, seed=101); m.blob('trees', 26, 29, 3, seed=102)
         return 1, m
     if n == 11:     # Dalsis: the fortress-city behind a moat, siege camps all around
+        if os.environ.get('SAGA_DRAFT'):
+            import dalsis
+            return dalsis.design(R)
         m = Sketch(R, 64, 64); m.fill('grass')
         m.stamp(10, 8, 14, 55, 51, at=(8, 10))
         m.blob('trees', 4, 58, 5, seed=111); m.blob('trees', 58, 58, 5, seed=112)

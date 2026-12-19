@@ -94,11 +94,15 @@ c_chardead:
         andi.b  #6,d0
         beq.w   c_false
         bra.w   c_true
-c_alldead:                          ; optional p1: earliest turn
+c_alldead:                          ; p1: earliest turn, p2: exclusive upper limit (zero = unlimited)
         move.w  $ffffaeb2.w,d0
         cmp.w   4(a0),d0
         blt.w   c_false
-        moveq   #8,d2
+        tst.w   6(a0)
+        beq.w   ad_scan
+        cmp.w   6(a0),d0
+        bge.w   c_false
+ad_scan: moveq  #8,d2
         moveq   #0,d3               ; seen any
 ad_lp:  bsr.w   grpptr
         beq.w   ad_nx

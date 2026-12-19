@@ -7,7 +7,7 @@ EPILOGUES = [
     (1, "My king... it is done.", "He laid his sword on Alfador's tomb and spent his last years guarding it, at peace at last."),
     (6, "The south gate held.", "He went home to Sulras as captain of the guard, and never lost a gate again."),
     (8, "Alfador, rest now.", "He wrote down the true story of the pact, so that no king would ever sell tomorrow again."),
-    (5, "The tide brought us home.", "He raised Valk from the lake and became admiral of the joint fleet of Baltia and Dalsis."),
+    (5, "The tide brought us home.", "He raised Valk. The first rescue boat he launched bore his brother's name."),
     (4, "Just a scratch... again.", "She left to wander the world, a sword for those who cannot defend themselves."),
     (3, "I can still sing...", "She married Garett and became Queen of Baltia. Her songs never sealed anything again."),
     (9, None, "Vesna buried him in the Dead Wood beside his father. Each spring she brings two cups of wine."),

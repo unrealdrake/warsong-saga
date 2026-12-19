@@ -38,17 +38,9 @@ def design(n, R):
     if n == 3:      # night in Sulras: the church, the canals, the Duke's palace, Malvese's guildhall (saga/night.py)
         import night
         return night.design(R)
-    if n == 4:      # the drowned wood: forest, swamps and three clearings
-        if os.environ.get('SAGA_DRAFT'):
-            import bog
-            return bog.design(R)
-        m = Sketch(R, 32, 32); m.fill('trees')
-        for i, (x, y, r) in enumerate(((8, 8, 3), (22, 6, 4), (12, 22, 4), (26, 24, 3), (17, 14, 2))):
-            m.blob('shallow' if i % 2 else 'water', x, y, r, seed=40 + i)
-        for i, (x, y, r) in enumerate(((20, 15, 4), (5, 27, 3), (27, 13, 3))):
-            m.blob('grass', x, y, r, seed=50 + i)
-        m.path('road', [(0, 16), (31, 18)], 2, seed=44)
-        return 3, m
+    if n == 4:      # the drowned south of the Dead Wood: the chapel island, black pools, log causeways (saga/bog.py)
+        import bog
+        return bog.design(R)
     if n == 5:      # the ridge pass: Lance holds the high ground at the end of a valley
         import vanguard
         return vanguard.design(R)

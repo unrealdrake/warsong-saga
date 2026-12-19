@@ -129,6 +129,7 @@ def design(n, R):
         m.blob('peak', 60, 28, 3, seed=294); m.blob('hills', 26, 4, 3, seed=295)
         m.path('road', [(33, 31), (33, 19)], 2, wobble=0); m.path('road', [(33, 11), (45, 5), (63, 4)], 2, seed=296)
     elif n == 30:   # The Abbey of Ashes: cloister, chapel and garden; the heroes come up the eastern lane
+        if os.environ.get('SAGA_DRAFT'): import abbey; return abbey.design(R)
         m.fill('grass')
         m.blob('trees', 27, 4, 4, seed=301); m.blob('trees', 26, 30, 3, seed=302)
         m.fill('fort', 2, 4, 21, 28)

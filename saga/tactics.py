@@ -176,7 +176,7 @@ def nb4(lab, cx, cy):
 
 
 def apply(b):
-    SYM.update({f'EHP{k}': v for k, v in b.EHP.items()}, EHPV=b.EHPV)   # 2026-12-17: scaled HP of bosses
+    SYM.update({f'EHP{k}': v for k, v in b.EHP.items()}, EHPV=b.EHPV, EHR0=b.EHR0)   # 2026-12-17: scaled HP of bosses; EHR0 = raw scaling (nothing-to-do rules)
     r = b.rom
     import os
     a_tab = tables(b)
@@ -1545,7 +1545,7 @@ STAYQ:  movem.l d0-d7/a0-a2,-(sp)
         bne.w   sy_x
         btst    #4,2(a0)
         bne.w   sy_x
-        jsr     @EHP0
+        jsr     @EHR0                   ; 2026-12-19: raw HP/max, see AIEND
         cmpi.w  #10,@EHPV
         bcc.w   sy_x
         bsr.w   HCMD
@@ -2836,7 +2836,7 @@ AIEND:  jsr     $1af7c.l
         beq.w   ae_x
         btst    #4,2(a0)                ; 2026-12-09 (2): soldiers too (an AI soldier at 1 HP just stood there)
         bne.w   ae_x                    ; confused
-        jsr     @EHP0
+        jsr     @EHR0                   ; 2026-12-19: raw HP/max (a boss at 8/18 standing idle treats; EHP0 calls him healthy)
         cmpi.w  #10,@EHPV
         bcc.w   ae_x
         bsr.w   HCMD

@@ -58,7 +58,12 @@ def apply(b):
         n = ru_font.encode(new.replace("'", '`')).encode('latin1')
         if len(n) > len(o):
             raise ValueError(f'ui string {new!r} longer than {old!r}')
-        r.put(a, n + b' ' * (len(o) - len(n)))
+        if old.endswith('\r') and len(n) < len(o):
+            # multi-line box: end the record right after the text, trailing spaces would be drawn on a row below
+            # and wipe the frame (the gap in the bottom border of the New game box)
+            r.put(a, n + b'\xff' + b' ' * (len(o) - len(n) - 1))
+        else:
+            r.put(a, n + b' ' * (len(o) - len(n)))
 
 
 CREDITS = {'STAFF': 'СОЗДАТЕЛИ', 'PRODUCER': 'ПРОДЮСЕР', 'ASSISTANT PRODUCER': 'АССИСТЕНТ ПРОДЮСЕРА',

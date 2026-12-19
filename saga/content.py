@@ -162,6 +162,7 @@ BOSS_HEAL = 2
 BOSS_HURT = 3            # bosses above 10 HP: scaled HP 1..3 = badly hurt (rest, retreat); 4+ = fight as if full
 EHPV = 0xFF7FE0          # scratch RAM (free, $FF6400-$FF7FFF): a commander's HP scaled to 0..10 of his maximum
 EHP_PTR = 0xFF7FE4       # the record EHP is reading
+EHP_RAW = 0xFF7FE8       # nonzero for one EHP call: scaled HP without the 'bosses fight as if full' clamp (EHR0)
 
 
 def sethp_list():
@@ -474,6 +475,9 @@ bs_end: movem.l (sp)+,d0-d5/a0-a3
                             for n, c, hp in sethp_list()) + b'\xff\xff')
     a4 = r.alloc(0x180)
     ehp_entries = ''.join(f"EHP{k}:  move.l  a{k},{EHP_PTR:#x}.l\n        bra.w   EHPC\n".replace('0x', '$') for k in range(5))
+    # EHR0: the same scaling without the 'boss counts as full above a third' rule: for "he has nothing to do" decisions
+    # (a boss at 8/18 who stands idle must treat himself, not pretend to be healthy)
+    ehp_entries += f"EHR0:  move.w  #1,${EHP_RAW:x}.l\n        move.l  a0,${EHP_PTR:x}.l\n        bra.w   EHPC\n"
     code4, L4 = assemble(f'''
 {ehp_entries}
 ; HP of the record at (EHP_PTR) scaled to 0..10 of its maximum -> EHPV, flags = cmp(EHPV, 10)
@@ -487,10 +491,13 @@ EHPC:   movem.l d0-d1/a0,-(sp)
         mulu.w  #10,d0
         divu.w  d1,d0
         andi.l  #$ffff,d0
+        tst.w   ${EHP_RAW:x}.l
+        bne.w   eh_w
         cmpi.w  #{BOSS_HURT},d0          ; 2026-12-17 (user: "make them aggressive"): a boss above 10 HP counts as
         bls.w   eh_w                     ; hurt only at a third of his HP or less; above that he fights as if full
         moveq   #10,d0
 eh_w:   move.w  d0,${EHPV:x}.l
+        clr.w   ${EHP_RAW:x}.l
         movem.l (sp)+,d0-d1/a0
         cmpi.w  #10,${EHPV:x}.l
         rts
@@ -546,6 +553,7 @@ hc_full:movem.l (sp)+,d1/a0
     assert len(code4) <= 0x180, len(code4)
     r.put(a4, code4)
     b.EHP = {k: L4[f'EHP{k}'] for k in range(5)}
+    b.EHR0 = L4['EHR0']
     b.EHPV = EHPV
     r.patch(0x1A15E, bytes.fromhex('4eb9') + L4['EHP3'].to_bytes(4, 'big'), bytes.fromhex('0c2b000a0003'),
             'AI rest decision: HP scaled to the commander\'s own maximum')

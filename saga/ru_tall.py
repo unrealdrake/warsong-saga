@@ -23,6 +23,8 @@ RECORDS = [
     (0x310b4, ['Slow', 'Normal', 'Fast'], ['Тихо', 'Норма', 'Быстро']),
     (0x310f6, ['On', 'Off'], ['Да', 'Нет']),
     (0x3151a, ['Soldier', 'Item', 'Start'], ['Солдат', 'Вещи', 'Старт']),
+    (0x30fce, ['End of Phase', 'Full Size Map', 'Winning Condition', 'Semi-automatic', 'Game Speed', 'B G M', 'Interruption'],
+     ['Конец хода', 'Вся карта', 'Условие победы', 'Полуавтомат', 'Скорость игры', 'Музыка', 'Сохранить']),
 ]
 
 
@@ -56,7 +58,7 @@ def glyph_rows(ch):
     if ch in TAILS:
         tail = [rows[-1]] * 2
         rows = rows[:-1]
-    h = 10 if cap else 7
+    h = 10 if cap or ch == 'б' else 7       # б has an ascender
     n = len(rows)
     body = [rows[min(n - 1, i * n // h)] for i in range(h)]
     top = 12 - h if not tail else 12 - h        # baseline row 11 -> body occupies rows 12-h .. 11

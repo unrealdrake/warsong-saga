@@ -187,6 +187,7 @@ def design(n, R):
         import melody
         return melody.design(R)
     elif n == 38:   # Father and Son: the ruined throne court of Baltia, the dragon behind the east wall
+        if os.environ.get('SAGA_DRAFT'): import fatherson; return fatherson.design(R)
         m.fill('grass')
         m.blob('trees', 3, 3, 3, seed=381); m.blob('trees', 28, 3, 3, seed=382); m.blob('hills', 29, 28, 3, seed=383)
         m.path('road', [(14, 0), (14, 9)], 2, wobble=0)

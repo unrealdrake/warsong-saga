@@ -158,6 +158,7 @@ def design(n, R):
         import towers
         return towers.design(R, ruined=True)
     elif n == 34:   # The Dalsis Gambit: the citadel in its moat, four bridges, armies in every quarter
+        if os.environ.get('SAGA_DRAFT'): import gambit; return gambit.design(R)
         m.fill('grass')
         m.blob('trees', 6, 6, 6, seed=341); m.blob('trees', 58, 58, 6, seed=342); m.blob('hills', 57, 6, 5, seed=343)
         m.blob('hills', 6, 57, 5, seed=344); m.blob('trees', 52, 30, 3, seed=345); m.blob('trees', 10, 32, 3, seed=346)

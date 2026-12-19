@@ -1,8 +1,8 @@
 """S7 The Lion of Anzel - the town under siege (2026-12-19 draft, summer tileset 28 over tileset 3, 64x32).
 
 Story: Momus and Kord besiege Anzel from two camps; the town wall is breached, the east gate forced, and Bayard holds
-the citadel alone (31,10).  Garett's army comes up the south-east road; on turn 4 Lance rides in from the north-west
-over the brook.  Defeat Momus in his camp in the west.  (The same Anzel as S26, years before; the brook here is the
+the citadel alone (31,10).  Garett's army comes up the south road; on turn 8 Lance rides in from the north-west
+over the brook.  Defeat Momus as he advances from the west.  (The same Anzel as S26, years before; the brook here is the
 millstream north of the town.)
 
 Passport:
@@ -15,8 +15,8 @@ Passport:
   4 Kord's camp (E)         - the second camp across the east road, Kord (58,15)
   5 the brook (N)           - the millstream from the north edge east along the town; the serpent (30,3) in it;
                                 the mill, the plank bridge of the north-west road (Lance (2,2))
-  6 the south fields        - wheat and ploughland, orchards, the south gate road with the knight (31,20);
-                                the heroes' road from the south-east (48..57, 28..30); hills in the south-west"""
+  6 the south fields        - wheat and ploughland, orchards, the south gate road, the knight guarding the eastern road (48,20);
+                                the heroes' road from the south (28..35, 19..25); hills in the south-west"""
 import copy
 import random
 from mapgen import Sketch
@@ -25,7 +25,7 @@ from vanguard import river9, stream, scrub, massif, settle
 from pursuit import cottage
 
 W, H = 64, 32
-UNITS = {(48, 28), (51, 28), (54, 28), (57, 28), (50, 30), (55, 30), (31, 10), (6, 14), (20, 9), (42, 9), (31, 20),
+UNITS = {(30, 19), (33, 19), (28, 22), (35, 22), (30, 25), (33, 25), (31, 10), (6, 14), (20, 9), (42, 9), (48, 20),
          (30, 3), (58, 15), (2, 2), (4, 4)}
 
 

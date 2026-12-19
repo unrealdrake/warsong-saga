@@ -48,4 +48,6 @@ T = {
 'Healing 2': 'Лечение 2', 'Healing 3': 'Лечение 3', 'Sleep': 'Сон', 'Confusion': 'Смятение',
 'Stone Gaze': 'Взгл. камня', 'Meteor': 'Метеор', 'Frost Nova': 'Ледян.нова', 'Holy Light': 'Свят. свет',
 'Requiem': 'Реквием', 'Chain Bolt': 'Цепн. молния', 'Doom': 'Рок',
+'Inferno': 'Инферно', 'Starfall': 'Звездопад', 'Sanctuary': 'Святилище', 'Judgment': 'Возмездие',
+'Blade Storm': 'Буря клинков',
 }

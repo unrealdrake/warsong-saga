@@ -434,7 +434,7 @@ KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flam
 # bolts, Doom -> darkness), unless the class has its own look in CLASS_KIND
 SPELL_KIND = {4: 'bolt', 5: 'bolt', 21: 'bolt', 22: 'dark', 2: 'fire', 8: 'fire', 17: 'fire', 3: 'ice', 18: 'ice',
               9: 'holy', 10: 'holy', 11: 'holy', 19: 'holy', 1: 'arcane', 6: 'earth', 7: 'wind', 12: 'dark', 13: 'dark',
-              20: 'dark', 16: 'dark'}
+              20: 'dark', 16: 'dark', 23: 'fire', 24: 'fire', 25: 'holy', 26: 'holy', 27: 'wind'}
 CLASS_KIND = {104: 'dark', 111: 'dark', 112: 'dark', 106: 'ice', 105: 'dark', 108: 'fire',   # Revenant, Dark Bishop, Grave Lord, Lich, Death Knight, Ash Wyrm
               92: 'bolt', 94: 'flame'}   # 94 Star Ranger: a pillar of fire from the sky   # 2026-12-10 High King: the huge lightning from the sky (user's wish), not the holy pillar of his first spell
 

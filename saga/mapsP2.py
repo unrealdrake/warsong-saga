@@ -70,6 +70,9 @@ def design(n, R):
                             (40, 16, 'n'), (46, 16, 'n'), (26, 20, 'n'), (35, 20, 'n'), (52, 6, 'w'), (52, 15, 'w')):
             house(m, x0, y0, x0 + 4, y0 + 4 if y0 < 10 else y0 + 4, d)
     elif n == 24:   # Fog of Allenst: a misty moor between two ridges, Vorn on a knoll by the tarn
+        if os.environ.get('SAGA_DRAFT'):
+            import moor
+            return moor.design(R)
         m.fill('grass')
         m.blob('peak', 6, 4, 5, seed=241); m.blob('peak', 16, 12, 4, seed=242); m.blob('peak', 22, 22, 3, seed=243)
         m.blob('hills', 29, 20, 2, seed=244); m.blob('hills', 12, 22, 2, seed=245)

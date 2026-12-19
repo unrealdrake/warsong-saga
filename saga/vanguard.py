@@ -226,3 +226,12 @@ def prune(R, grid, keep=(), rounds=8):
         bad = [(x, y) for (x, y) in orphan_cells(R, grid) if (x, y) not in keep and _fam(R.terr, grid[y][x]) == 4]
         if not bad: return
         for (x, y) in bad: grid[y][x] = 13
+
+
+def mound(fx, x0, y0, w, h):
+    """a round hill drawn by hand (the hill 9-patch of the outdoor tileset: 10 11 12 / 15 16 17 / 20 21 22), w, h >= 2:
+    barrows, knolls, the mound under a building"""
+    for j in range(h):
+        row = (10, 11, 12) if j == 0 else (20, 21, 22) if j == h - 1 else (15, 16, 17)
+        for i in range(w):
+            fx(x0 + i, y0 + j, row[0] if i == 0 else row[2] if i == w - 1 else row[1], 'hills')

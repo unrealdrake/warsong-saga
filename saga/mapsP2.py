@@ -120,6 +120,7 @@ def design(n, R):
         m.fill('bridge', 11, 10, 13, 13)
         m.fill('grass', 0, 17, 8, 31)                                    # the allied camp
     elif n == 29:   # River of Souls: a broad dark river, fords at both ends and an old bridge under the Lich
+        if os.environ.get('SAGA_DRAFT'): import souls; return souls.design(R)
         m.fill('grass')
         m.fill('deep', 0, 13, 63, 17); m.path('water', [(0, 12), (63, 12)], 1, wobble=0); m.path('water', [(0, 18), (63, 18)], 1, wobble=0)
         m.fill('shallow', 9, 12, 12, 18); m.fill('shallow', 50, 12, 53, 18)

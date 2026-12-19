@@ -108,6 +108,9 @@ def design(n, R):
         ruin(m, 18, 19, 28, 27, [(18, 22, 18, 24), (22, 19, 24, 19), (28, 25, 28, 25)])   # the burned town hall
         m.fill('fort', 21, 22, 21, 24); m.fill('fort', 25, 22, 25, 24)
     elif n == 28:   # The Mercenary's Price: a ruined hill fort in the north-east above a wooded vale
+        if os.environ.get('SAGA_DRAFT'):
+            import hillfort
+            return hillfort.design(R)
         m.fill('grass')
         m.blob('hills', 23, 5, 7, seed=281); m.blob('peak', 3, 3, 4, seed=282); m.blob('peak', 31, 25, 3, seed=283)
         m.blob('trees', 12, 18, 4, seed=284); m.blob('trees', 26, 21, 3, seed=285)

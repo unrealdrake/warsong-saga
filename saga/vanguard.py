@@ -235,3 +235,12 @@ def mound(fx, x0, y0, w, h):
         row = (10, 11, 12) if j == 0 else (20, 21, 22) if j == h - 1 else (15, 16, 17)
         for i in range(w):
             fx(x0 + i, y0 + j, row[0] if i == 0 else row[2] if i == w - 1 else row[1], 'hills')
+
+
+def unit_cells(n):
+    """every cell a unit of scenario n stands on (deploy, allies, enemies, reinforcements)"""
+    import story1c, story2
+    sc = [k for k in (story1c.P1 if n <= 20 else story2.SCEN) if k['n'] == n][0]
+    pts = set(map(tuple, sc.get('deploy', []))) | {(a[3], a[4]) for a in sc.get('allies', []) + sc.get('enemies', [])}
+    for v in sc.get('reinf', {}).values(): pts |= {(a[3], a[4]) for a in v}
+    return pts

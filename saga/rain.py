@@ -43,6 +43,8 @@ def design(R0):
     m.blob('trees', 3, 14, 2, seed=2228); m.blob('trees', 28, 43, 3, seed=2229); m.blob('trees', 3, 40, 2, seed=2230)
     # 2 the river, the bridge, the ford, the mill
     m.path('water', [(0, 19), (8, 17), (15, 19), (22, 18), (31, 20)], 3, seed=2231)
+    for x in range(0, 12):                      # no lone water bump at the house door north of the river
+        if m.cls[16][x] == 'water': m.cls[16][x] = 'plain'
     m.fill('shallow', 24, 16, 25, 22)
     cottage(fx, 5, 13)                                               # the mill on the north bank
     fx(6, 16, 43, 'floor')
@@ -80,6 +82,7 @@ def design(R0):
                       (8, 51, 41), (9, 51, 43), (10, 51, 41)):
         fx(x, y, t, 'floor' if t == 43 else 'fort')
     fx(9, 49, 38, 'rubble'); fx(11, 51, 38, 'rubble')
+    if (14, 40) not in m.fixed: m.cls[40][14] = 'road'          # join the diagonal step of the lane
     for c in list(m.fixed):
         assert c not in UNITS, c
     for (x, y) in UNITS:

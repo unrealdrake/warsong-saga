@@ -102,4 +102,7 @@ def build(rom, n, seed=0):
         from mapcheck import new_slots
         import mapsP2
         mend(R, grid, fixed=frozenset(sk.fixed), new=new_slots(n), soft=() if n in mapsP2.HANDMADE else frozenset(sk.fixed))
+        if n in (5, 22, 35):                     # relief pieces mend left cut off: redrawn by a local search (2026-12-19)
+            from vanguard import settle, unit_cells
+            settle(R, grid, keep=set(sk.fixed) | unit_cells(n))
     return ts, grid, seams(R, grid)

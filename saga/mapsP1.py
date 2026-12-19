@@ -36,6 +36,9 @@ def design(n, R):
         m.blob('trees', 24, 40, 4, seed=27); m.blob('trees', 4, 58, 4, seed=28); m.blob('trees', 26, 10, 4, seed=29)
         return 3, m
     if n == 3:      # night in Sulras: canals split the town, the church square in the middle
+        if os.environ.get('SAGA_DRAFT'):
+            import night
+            return night.design(R)
         m = Sketch(R, 64, 32); m.fill('grass')
         m.stamp(2, 8, 18, 36, 31, at=(18, 10))                 # the palace/church block
         m.stamp(2, 40, 2, 62, 12, at=(2, 0))
@@ -52,12 +55,8 @@ def design(n, R):
         m.path('road', [(0, 16), (31, 18)], 2, seed=44)
         return 3, m
     if n == 5:      # the ridge pass: Lance holds the high ground at the end of a valley
-        m = Sketch(R, 32, 32); m.fill('grass')
-        m.blob('peak', 6, 10, 7, seed=55); m.blob('peak', 26, 10, 7, seed=56)
-        m.blob('peak', 3, 27, 4, seed=57); m.blob('peak', 29, 27, 4, seed=58)
-        m.path('road', [(16, 31), (16, 0)], 2, seed=59)
-        m.blob('trees', 12, 22, 4, seed=60); m.blob('trees', 22, 20, 3, seed=61)
-        return 3, m
+        import vanguard
+        return vanguard.design(R)
     if n == 6:      # the siege of Baltia from the river side
         m = Sketch(R, 32, 32); m.fill('grass')
         m.stamp(0, 5, 0, 25, 13, at=(5, 3))
@@ -74,20 +73,11 @@ def design(n, R):
         m.path('road', [(0, 18), (31, 13), (63, 20)], 2, seed=76)
         return 3, m
     if n == 8:      # the pursuit: the enemy runs for the dark wood in the north-west
-        m = Sketch(R, 32, 32); m.fill('grass')
-        m.blob('trees', 4, 4, 7, seed=81)
-        m.path('water', [(31, 6), (18, 12), (14, 31)], 2, seed=82)
-        m.fill('shallow', 15, 19, 18, 20)
-        m.blob('peak', 26, 26, 4, seed=83); m.blob('trees', 22, 18, 3, seed=84)
-        return 3, m
-    if n == 9:      # the delta of the Worth: three channels, islands and two fords
-        m = Sketch(R, 64, 32); m.fill('grass')
-        m.path('water', [(0, 8), (63, 10)], 4, seed=91)
-        m.path('water', [(0, 16), (63, 17)], 3, seed=92)
-        m.path('water', [(0, 23), (63, 24)], 3, seed=93)
-        m.fill('shallow', 12, 6, 13, 26); m.fill('shallow', 50, 7, 51, 26)
-        m.blob('trees', 30, 3, 4, seed=94); m.blob('trees', 32, 29, 4, seed=95)
-        return 3, m
+        import pursuit
+        return pursuit.design(R)
+    if n == 9:      # the delta of the Worth in spring flood: three arms, islands, two fords (saga/delta.py)
+        import delta
+        return delta.design(R)
     if n == 10:     # Valk on its lake, two causeways
         m = Sketch(R, 32, 32); m.fill('water')
         m.stamp(9, 19, 4, 29, 19, at=(11, 6))
@@ -103,10 +93,8 @@ def design(n, R):
         m.path('road', [(32, 63), (32, 50)], 2, wobble=0)
         return 1, m
     if n == 12:     # the Twin Towers: two halls joined by a bridge-corridor
-        m = Sketch(R, 32, 32); m.fill('void')
-        m.fill('floor', 2, 2, 13, 29); m.fill('floor', 18, 2, 29, 29); m.fill('floor', 13, 14, 18, 17)
-        m.fill('wall', 7, 8, 8, 22); m.fill('wall', 23, 8, 24, 22)
-        return 7, m
+        import towers
+        return towers.design(R)
     if n == 13:     # the city of stone: ruins and rubble, the mirror square in the north
         m = Sketch(R, 32, 64); m.fill('grass')
         m.stamp(12, 0, 0, 31, 12, at=(0, 12))
@@ -142,19 +130,12 @@ def design(n, R):
     if n == 18:     # Seneferia, the sand-swallowed capital: see saga/seneferia.py (passport there)
         import seneferia
         return seneferia.design(R)
-    if n == 19:     # the labyrinth under the ruins
-        m = Sketch(R, 32, 32); m.fill('void')
-        for x0, y0, x1, y1 in ((1, 1, 10, 9), (14, 1, 30, 7), (1, 13, 8, 30), (12, 11, 22, 21), (24, 11, 30, 30), (10, 24, 22, 30)):
-            m.fill('floor', x0, y0, x1, y1)
-        for x0, y0, x1, y1 in ((10, 4, 14, 5), (4, 9, 5, 13), (8, 16, 12, 17), (22, 15, 24, 16), (17, 21, 18, 24), (27, 7, 28, 11)):
-            m.fill('floor', x0, y0, x1, y1)
-        return 7, m
+    if n == 19:     # the catacombs under Seneferia: see saga/crypt.py (passport there)
+        import crypt
+        return crypt.design(R)
     if n == 20:     # the heart of the shrine: the altar above, a great hall and two side chapels
-        m = Sketch(R, 64, 64); m.fill('void')
-        m.stamp(19, 20, 0, 43, 20, at=(20, 0))
-        m.fill('floor', 14, 21, 49, 44); m.fill('floor', 2, 30, 13, 50); m.fill('floor', 50, 30, 61, 50)
-        m.fill('floor', 26, 45, 37, 62); m.fill('wall', 20, 30, 22, 36); m.fill('wall', 41, 30, 43, 36)
-        return 7, m
+        import confine
+        return confine.design(R)
     raise ValueError(n)
 
 
@@ -172,4 +153,9 @@ def build(rom, n, seed=0):
         repair(rom, ts, grid, fixed=frozenset(sk.fixed), **({'groups': ()} if n == 7 else {}))
         bridges(R, sk, grid)                     # repair may swap a bridge piece for the other direction
     if getattr(sk, 'post', None): sk.post(grid)  # a design's own last word on the tiles (S16: lava only where drawn)
+    if not os.environ.get('SAGA_NOMEND'):       # broken pieces: no half rock, wall stub or lone shore (2026-12-18)
+        from mapgen import mend
+        from mapcheck import new_slots
+        import mapsP2
+        mend(R, grid, fixed=frozenset(sk.fixed), new=new_slots(n), soft=() if n in mapsP2.HANDMADE else frozenset(sk.fixed))
     return ts, grid, seams(R, grid)

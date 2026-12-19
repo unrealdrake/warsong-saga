@@ -15,7 +15,7 @@ SIZE = {21: (1, 32, 32), 22: (3, 32, 64), 23: (2, 64, 32), 24: (3, 32, 32), 25: 
 
 # scenario -> new tileset painted by terrain_art (the layout and terrain rules stay those of SIZE's tileset)
 THEME = {24: 11, 27: 10, 35: 10}
-HANDMADE = {37, 40}          # maps drawn tile by tile (melody.py, spire.py), not quilted: mapcheck skips the seam test
+HANDMADE = {12, 19, 20, 33, 37, 40}      # maps drawn tile by tile (towers.py, crypt.py, confine.py, melody.py, spire.py), not quilted: mapcheck skips the seam test
 
 
 def rooms(m, rects):
@@ -51,14 +51,8 @@ def design(n, R):
         m.fill('floor', 5, 28, 8, 29); m.fill('floor', 23, 28, 26, 29)     # the two south gates (reinforcements)
         m.fill('bridge', 6, 30, 7, 31); m.fill('bridge', 24, 30, 25, 31)
     elif n == 22:   # Riders in the Rain: a long valley north, a river with one bridge and a ford
-        m.fill('grass')
-        m.blob('peak', 2, 30, 6, seed=221); m.blob('peak', 29, 26, 6, seed=222); m.blob('peak', 3, 52, 5, seed=223)
-        m.blob('peak', 29, 54, 6, seed=224); m.blob('hills', 24, 40, 4, seed=225); m.blob('hills', 6, 42, 3, seed=226)
-        m.blob('trees', 22, 6, 4, seed=227); m.blob('trees', 5, 12, 3, seed=228); m.blob('trees', 24, 18, 3, seed=229)
-        m.path('water', [(0, 19), (10, 17), (20, 20), (31, 18)], 3, seed=230)
-        m.path('road', [(16, 63), (14, 46), (17, 32), (13, 20), (15, 0)], 2, seed=231)
-        m.fill('bridge', 12, 16, 14, 21)
-        m.fill('shallow', 25, 16, 27, 21)
+        import rain
+        return rain.design(R)
     elif n == 23:   # The Princess of Dalsis: a walled market town between two woods
         m.fill('grass')
         m.blob('trees', 3, 3, 5, seed=231); m.blob('trees', 60, 4, 5, seed=232); m.blob('trees', 2, 29, 4, seed=233)
@@ -88,15 +82,9 @@ def design(n, R):
         m.path('bridge', [(12, 17), (15, 14)], 2, wobble=0)
         m.blob('shallow', 8, 7, 2, seed=254); m.blob('shallow', 23, 17, 1, seed=255)
         m.fill('grass', 13, 12, 16, 13)                                  # a rocky islet before the breach
-    elif n == 26:   # The Oathbreaker: farmland cut by a river, the Death Knight's camp on the northern rise
-        m.fill('grass')
-        m.blob('hills', 51, 9, 6, seed=261); m.blob('hills', 30, 6, 4, seed=262)
-        m.blob('trees', 8, 6, 5, seed=263); m.blob('trees', 60, 26, 4, seed=264); m.blob('trees', 40, 27, 3, seed=265)
-        m.blob('peak', 3, 28, 3, seed=266)
-        m.path('water', [(0, 19), (20, 20), (40, 18), (63, 21)], 3, seed=267)
-        m.path('road', [(20, 31), (20, 10), (40, 6), (63, 6)], 2, seed=268)
-        m.fill('bridge', 19, 17, 21, 22)
-        m.fill('shallow', 44, 16, 46, 22)
+    elif n == 26:   # The Oathbreaker: the gate of Anzel opens from inside (saga/anzel.py)
+        import anzel
+        return anzel.design(R)
     elif n == 27:   # Ashes of Anzel: the burned town square, the survivors hold the east ridge
         m.fill('grass')
         m.blob('hills', 29, 6, 3, seed=274); m.blob('trees', 3, 3, 3, seed=275); m.blob('trees', 4, 28, 3, seed=276)
@@ -147,10 +135,8 @@ def design(n, R):
         for i, (x, y) in enumerate(((12, 30), (24, 31), (6, 49), (27, 50), (14, 16))):
             m.blob('rubble', x, y, 1, seed=320 + i)
     elif n == 33:   # Baldarov: four halls of a fortress, the throne room in the north-east
-        m.fill('void')
-        rooms(m, [(1, 1, 10, 9), (18, 1, 30, 11), (1, 17, 11, 30), (19, 19, 30, 30),
-                  (10, 4, 18, 6), (5, 9, 7, 17), (23, 11, 25, 19), (11, 23, 19, 25)])
-        m.fill('wall', 22, 4, 22, 8); m.fill('wall', 27, 4, 27, 8)          # throne-room pillars
+        import towers
+        return towers.design(R, ruined=True)
     elif n == 34:   # The Dalsis Gambit: the citadel in its moat, four bridges, armies in every quarter
         m.fill('grass')
         m.blob('trees', 6, 6, 6, seed=341); m.blob('trees', 58, 58, 6, seed=342); m.blob('hills', 57, 6, 5, seed=343)
@@ -218,4 +204,9 @@ def build(rom, n, seed=0):
     bridges(R, sk, grid)
     if not os.environ.get('SAGA_NOREPAIR'): repair(rom, ts, grid, fixed=frozenset(sk.fixed)); bridges(R, sk, grid)
     if getattr(sk, 'post', None): sk.post(grid)  # a design's own last word on the tiles
+    if not os.environ.get('SAGA_NOMEND'):       # broken pieces: no half rock, wall stub or lone shore (2026-12-18)
+        from mapgen import mend
+        from mapcheck import new_slots
+        import mapsP2
+        mend(R, grid, fixed=frozenset(sk.fixed), new=new_slots(n), soft=() if n in mapsP2.HANDMADE else frozenset(sk.fixed))
     return ts, grid, seams(R, grid)

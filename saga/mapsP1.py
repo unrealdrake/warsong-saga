@@ -112,6 +112,9 @@ def design(n, R):
         m.path('road', [(16, 63), (16, 0)], 2, seed=136)
         return 2, m
     if n == 14:     # a village in a forest clearing, wolves all around
+        if os.environ.get('SAGA_DRAFT'):
+            import wolves
+            return wolves.design(R)
         m = Sketch(R, 64, 32); m.fill('trees')
         m.blob('grass', 32, 16, 13, seed=141)
         m.stamp(13, 26, 4, 48, 18, at=(21, 9))

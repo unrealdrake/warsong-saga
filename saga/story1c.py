@@ -496,3 +496,8 @@ S(n=20, music=(7, 12), cfg=2, money=2000, maxdep=8,
     (('dead', GANELON), [('reinf', 'chaos'), ('sound', 0x2A), ('music', 0x10), ('script', 0x390FC)]),   # p5 A6/A9: Chaos
     (('dead', CHAOS), [('script', 0x3933E), ('win',)]),
   ])
+
+import os as _os
+if True:      # the redrawn maps' unit moves (saga/draftmoves.py, 2026-12-19)
+    import draftmoves
+    draftmoves.apply(P1)

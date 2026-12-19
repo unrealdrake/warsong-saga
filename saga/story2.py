@@ -901,3 +901,8 @@ def _boss_hp():
 
 
 _boss_hp()
+
+import os as _os
+if True:      # the redrawn maps' unit moves (saga/draftmoves.py, 2026-12-19)
+    import draftmoves
+    draftmoves.apply(SCEN)

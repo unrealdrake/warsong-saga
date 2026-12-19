@@ -167,3 +167,80 @@ def scrub(grid, m, terr, wet=()):
             k = terr[grid[y][x]]
             if (k in (8, 9, 10, 13) and m.cls[y][x] != 'rubble') or (k in (4, 5) and m.cls[y][x] not in ('hills', 'peak')):
                 grid[y][x] = 14 if m.cls[y][x] == 'road' else 13
+
+
+def massif(m, blobs, seed=0, ring=1):
+    """mountains with clean outlines: the peak cells are the union of round blobs (x, y, r), smoothed so that no
+    cell sticks out alone (a lone rock tile has no picture), and a ring of hills `ring` cells wide round them.
+    Returns the set of peak cells."""
+    import random
+    rnd = random.Random(seed)
+    W, H = m.W, m.H
+    pk = set()
+    for (cx, cy, r) in blobs:
+        for y in range(max(0, cy - r - 1), min(H, cy + r + 2)):
+            for x in range(max(0, cx - r - 1), min(W, cx + r + 2)):
+                if ((x - cx) ** 2 + (y - cy) ** 2) ** .5 <= r + 0.4 * (rnd.random() - 0.5): pk.add((x, y))
+    n8 = lambda p, S: sum((p[0] + dx, p[1] + dy) in S for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy)
+    for _ in range(3):                                   # smooth: drop thin bits, fill notches
+        pk = {p for p in pk if n8(p, pk) >= 4 or (n8(p, pk) >= 3 and (p[0] in (0, W - 1) or p[1] in (0, H - 1)))}
+        pk |= {(x, y) for y in range(H) for x in range(W) if (x, y) not in pk and n8((x, y), pk) >= 6}
+    hl = set(pk)
+    for _ in range(ring):
+        hl |= {(x + dx, y + dy) for (x, y) in hl for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+               if 0 <= x + dx < W and 0 <= y + dy < H}
+    for (x, y) in hl:
+        if (x, y) not in m.fixed: m.cls[y][x] = 'peak' if (x, y) in pk else 'hills'
+    return pk
+
+
+def settle(R, grid, keep=(), rounds=6, pool=None):
+    """the last word on relief: every hill or rock piece still cut off from its picture is swapped for the tile
+    (another hill/rock piece, or meadow, or trees) that leaves the fewest broken pieces round it - a local search,
+    so a mountain keeps its body and only its ragged edges are redrawn"""
+    from mapgen import _broken, _fam
+    H, W = len(grid), len(grid[0])
+    if pool is None:
+        pool = [t for t in R.tiles if _fam(R.terr, t) == 4] + [13, 18]
+    near = lambda x, y: [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                         if 0 <= x + dx < W and 0 <= y + dy < H]
+    cost = lambda x, y: sum(_broken(R, grid, i, j, ()) for (i, j) in near(x, y))
+    for _ in range(rounds):
+        bad = [(x, y) for y in range(H) for x in range(W) if (x, y) not in keep and _broken(R, grid, x, y, ())
+               and _fam(R.terr, grid[y][x]) == 4]
+        if not bad: return
+        for (x, y) in bad:
+            best, bc = grid[y][x], cost(x, y)
+            for t in pool:
+                grid[y][x] = t
+                c = cost(x, y) + (0.5 if _fam(R.terr, t) != 4 else 0)
+                if c < bc: best, bc = t, c
+            grid[y][x] = best
+
+
+def prune(R, grid, keep=(), rounds=8):
+    """the last word on relief: a hill or rock piece still cut off from its picture becomes meadow (repeated, since
+    taking one away can leave its neighbour alone)"""
+    from mapgen import orphan_cells, _fam
+    for _ in range(rounds):
+        bad = [(x, y) for (x, y) in orphan_cells(R, grid) if (x, y) not in keep and _fam(R.terr, grid[y][x]) == 4]
+        if not bad: return
+        for (x, y) in bad: grid[y][x] = 13
+
+
+def mound(fx, x0, y0, w, h):
+    """a round hill drawn by hand (the hill 9-patch of the outdoor tileset: 10 11 12 / 15 16 17 / 20 21 22), w, h >= 2:
+    barrows, knolls, the mound under a building"""
+    for j in range(h):
+        row = (10, 11, 12) if j == 0 else (20, 21, 22) if j == h - 1 else (15, 16, 17)
+        for i in range(w):
+            fx(x0 + i, y0 + j, row[0] if i == 0 else row[2] if i == w - 1 else row[1], 'hills')
+
+
+def unit_cells(n):
+    """every cell a unit of scenario n stands on (deploy, allies, enemies, reinforcements)"""
+    import story1c, story2
+    sc = [k for k in (story1c.P1 if n <= 20 else story2.SCEN) if k['n'] == n][0]
+    pts = set(map(tuple, sc.get('deploy', []))) | {(a[3], a[4]) for a in sc.get('allies', []) + sc.get('enemies', [])}
+    for v in sc.get('reinf', {}).values(): pts |= {(a[3], a[4]) for a in v}
+    return pts

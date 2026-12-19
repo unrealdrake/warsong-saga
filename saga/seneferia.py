@@ -76,6 +76,8 @@ def design(R):
     m.path('road', [(2, 15), (8, 15), (8, 21)], 1, wobble=0) if False else m.path('road', [(2, 15), (9, 15)], 1, wobble=0)
     # --- the oasis: spring pond, palms; a path from the plaza
     m.blob('water', 27, 21, 2, seed=188)
+    for y in range(18, 26):                     # keep a bank between the pond and the east wall (no lone water by it)
+        if m.cls[y][29] == 'water': m.cls[y][29] = 'grass'
     for i, (x, y, r) in enumerate(((24, 20, 1), (29, 24, 1), (25, 18, 1))): m.blob('trees', x, y, r, seed=190 + i)
     m.path('road', [(21, 22), (23, 22)], 1, wobble=0)
     # --- a fallen colonnade north of the temple (the old processional way), palms in its shade

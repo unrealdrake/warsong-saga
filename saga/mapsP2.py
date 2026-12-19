@@ -39,6 +39,9 @@ def design(n, R):
     ts, W, H = SIZE[n]
     m = Sketch(R, W, H)
     if n == 21:     # The Coronation: a moated palace; the heroes come over the north bridge, the Herald on the dais
+        if os.environ.get('SAGA_DRAFT'):
+            import coronation
+            return coronation.design(R)
         m.fill('grass')
         m.blob('trees', 3, 3, 3, seed=211); m.blob('trees', 28, 4, 3, seed=212); m.blob('hills', 29, 20, 3, seed=213)
         m.path('road', [(14, 0), (14, 8)], 2, wobble=0)

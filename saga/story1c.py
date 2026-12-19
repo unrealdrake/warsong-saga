@@ -22,9 +22,9 @@ def S(**kw):
 S(n=1, music=(7, 10), cfg=1, money=1000, maxdep=2, fixed=(HERALD,),     # B14
   obj=('Garett reaches south road', '', 'Garett falls'),
   deploy=[(19, 4), (21, 4)],
-  allies=[(ALFADOR, KING, 2, 19, 2, 4, 65), (CALAIS, WARLOCK, 4, 12, 9, 4, GUARD), (SABRA, 3, 4, 27, 9, 4, 65),
+  allies=[(ALFADOR, KING, 2, 19, 2, 4, 65), (CALAIS, WARLOCK, 4, 12, 9, 4, GUARD), (SABRA, 3, 4, 26, 9, 4, 65),
           (TIBERON, CROCK, 5, 19, 13, 4, MERMAN)],
-  enemies=[(GERYON, WARLORD, 4, 19, 27, 6, PIKE), (C[0], KNIGHT, 3, 4, 8, 5, HORSE), (C[1], FIGHTER, 3, 28, 11, 6, SOLD),
+  enemies=[(GERYON, WARLORD, 4, 19, 27, 6, PIKE), (C[0], KNIGHT, 3, 4, 8, 5, HORSE), (C[1], FIGHTER, 3, 30, 11, 6, SOLD),
            (C[2], FIGHTER, 3, 6, 26, 5, DELF)],
   reinf={'breach': [(C[3], KNIGHT, 3, 1, 2, 5, HORSE), (C[4], KNIGHT, 3, 30, 15, 5, HORSE)],
          'mask': [(HERALD, HERALDC, 4, 30, 3, 0, DELF)]},

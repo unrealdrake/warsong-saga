@@ -17,6 +17,9 @@ def rules(rom, ts):
 def design(n, R):
     """returns a Sketch for scenario n (1..20)"""
     if n == 1:      # Baltia burns: the castle in the north-east, the escape across the southern river
+        if os.environ.get('SAGA_DRAFT'):
+            import baltia
+            return baltia.design(R)
         m = Sketch(R, 32, 32); m.fill('grass')
         m.stamp(0, 5, 0, 25, 13, at=(10, 0))
         m.path('water', [(0, 22), (10, 20), (20, 24), (31, 21)], 3, seed=11)

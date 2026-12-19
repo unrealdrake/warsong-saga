@@ -484,6 +484,6 @@ S(n=20, music=(7, 12), cfg=2, money=2000, maxdep=8,
   ])
 
 import os as _os
-if _os.environ.get('SAGA_DRAFT'):      # the map drafts' unit moves (saga/draftmoves.py)
+if True:      # the redrawn maps' unit moves (saga/draftmoves.py, 2026-12-19)
     import draftmoves
     draftmoves.apply(P1)

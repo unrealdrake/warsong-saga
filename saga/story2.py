@@ -860,6 +860,6 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
   ])
 
 import os as _os
-if _os.environ.get('SAGA_DRAFT'):      # the map drafts' unit moves (saga/draftmoves.py)
+if True:      # the redrawn maps' unit moves (saga/draftmoves.py, 2026-12-19)
     import draftmoves
     draftmoves.apply(SCEN)

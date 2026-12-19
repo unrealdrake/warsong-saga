@@ -17,30 +17,11 @@ def rules(rom, ts):
 def design(n, R):
     """returns a Sketch for scenario n (1..20)"""
     if n == 1:      # Baltia burns: the castle in the north-east, the escape across the southern river
-        if os.environ.get('SAGA_DRAFT'):
-            import baltia
-            return baltia.design(R)
-        m = Sketch(R, 32, 32); m.fill('grass')
-        m.stamp(0, 5, 0, 25, 13, at=(10, 0))
-        m.path('water', [(0, 22), (10, 20), (20, 24), (31, 21)], 3, seed=11)
-        m.path('road', [(19, 14), (19, 31)], 2, wobble=0)
-        m.blob('trees', 4, 8, 5, seed=12); m.blob('trees', 4, 28, 4, seed=13); m.blob('trees', 28, 29, 3, seed=14)
-        m.fill('shallow', 4, 21, 6, 23)                        # a ford in the west
-        m.fill('bridge', 18, 21, 19, 26)                       # the road crosses on a bridge (was a road drawn into the water)
-        return 1, m
+        import baltia
+        return baltia.design(R)
     if n == 2:      # mountain road to Sulras: two passes, a burned bridge, the city gate in the north
-        if os.environ.get('SAGA_DRAFT'):
-            import winter
-            return winter.design(R)
-        m = Sketch(R, 32, 64); m.fill('grass')
-        m.stamp(1, 4, 0, 28, 3, at=(4, 0))
-        m.blob('peak', 6, 20, 6, seed=21); m.blob('peak', 26, 24, 6, seed=22); m.blob('peak', 10, 46, 7, seed=23)
-        m.blob('peak', 27, 52, 5, seed=24)
-        m.path('water', [(0, 32), (12, 34), (20, 31), (31, 34)], 3, seed=25)
-        m.fill('shallow', 15, 31, 17, 35)
-        m.path('road', [(16, 63), (18, 50), (16, 36), (16, 28), (14, 12), (16, 4)], 2, seed=26)
-        m.blob('trees', 24, 40, 4, seed=27); m.blob('trees', 4, 58, 4, seed=28); m.blob('trees', 26, 10, 4, seed=29)
-        return 3, m
+        import winter
+        return winter.design(R)
     if n == 3:      # night in Sulras: the church, the canals, the Duke's palace, Malvese's guildhall (saga/night.py)
         import night
         return night.design(R)
@@ -51,26 +32,11 @@ def design(n, R):
         import vanguard
         return vanguard.design(R)
     if n == 6:      # the siege of Baltia from the river side
-        if os.environ.get('SAGA_DRAFT'):
-            import rebuilt
-            return rebuilt.design(R)
-        m = Sketch(R, 32, 32); m.fill('grass')
-        m.stamp(0, 5, 0, 25, 13, at=(5, 3))
-        m.path('water', [(0, 20), (31, 19)], 3, seed=62)
-        m.fill('bridge', 18, 18, 19, 22)                        # bridge across the river
-        m.blob('trees', 28, 6, 4, seed=63); m.blob('trees', 4, 28, 4, seed=64); m.blob('trees', 27, 28, 4, seed=65)
-        return 1, m
+        import rebuilt
+        return rebuilt.design(R)
     if n == 7:      # Anzel in the plain, a river behind it, hills in the south
-        if os.environ.get('SAGA_DRAFT'):
-            import siege
-            return siege.design(R)
-        m = Sketch(R, 64, 32); m.fill('grass')
-        m.stamp(6, 46, 2, 57, 11, at=(26, 6))
-        m.path('water', [(0, 2), (30, 3), (63, 1)], 2, seed=71)
-        m.blob('peak', 8, 24, 6, seed=72); m.blob('peak', 54, 25, 6, seed=73)
-        m.blob('trees', 14, 10, 5, seed=74); m.blob('trees', 48, 14, 5, seed=75)
-        m.path('road', [(0, 18), (31, 13), (63, 20)], 2, seed=76)
-        return 3, m
+        import siege
+        return siege.design(R)
     if n == 8:      # the pursuit: the enemy runs for the dark wood in the north-west
         import pursuit
         return pursuit.design(R)
@@ -78,59 +44,23 @@ def design(n, R):
         import delta
         return delta.design(R)
     if n == 10:     # Valk on its lake, two causeways
-        if os.environ.get('SAGA_DRAFT'):
-            import valk
-            return valk.design(R)
-        m = Sketch(R, 32, 32); m.fill('water')
-        m.stamp(9, 19, 4, 29, 19, at=(11, 6))
-        m.fill('grass', 0, 26, 31, 31); m.fill('grass', 0, 0, 5, 31)
-        m.path('road', [(5, 14), (11, 14)], 2, wobble=0); m.path('road', [(16, 22), (16, 26)], 2, wobble=0)
-        m.blob('trees', 2, 4, 3, seed=101); m.blob('trees', 26, 29, 3, seed=102)
-        return 1, m
+        import valk
+        return valk.design(R)
     if n == 11:     # Dalsis: the fortress-city behind a moat, siege camps all around
-        if os.environ.get('SAGA_DRAFT'):
-            import dalsis
-            return dalsis.design(R)
-        m = Sketch(R, 64, 64); m.fill('grass')
-        m.stamp(10, 8, 14, 55, 51, at=(8, 10))
-        m.blob('trees', 4, 58, 5, seed=111); m.blob('trees', 58, 58, 5, seed=112)
-        m.blob('peak', 60, 4, 4, seed=113); m.blob('peak', 3, 4, 4, seed=114)
-        m.path('road', [(32, 63), (32, 50)], 2, wobble=0)
-        return 1, m
+        import dalsis
+        return dalsis.design(R)
     if n == 12:     # the Twin Towers: two halls joined by a bridge-corridor
         import towers
         return towers.design(R)
     if n == 13:     # the city of stone: ruins and rubble, the mirror square in the north
-        if os.environ.get('SAGA_DRAFT'):
-            import stonecity
-            return stonecity.design(R)
-        m = Sketch(R, 32, 64); m.fill('grass')
-        m.stamp(12, 0, 0, 31, 12, at=(0, 12))
-        m.stamp(12, 0, 30, 31, 40, at=(0, 26))
-        for i, (x, y) in enumerate(((6, 44), (24, 48), (14, 56), (26, 6), (5, 4))):
-            m.blob('rubble', x, y, 3, seed=130 + i)
-        m.path('road', [(16, 63), (16, 0)], 2, seed=136)
-        return 2, m
+        import stonecity
+        return stonecity.design(R)
     if n == 14:     # a village in a forest clearing, wolves all around
-        if os.environ.get('SAGA_DRAFT'):
-            import wolves
-            return wolves.design(R)
-        m = Sketch(R, 64, 32); m.fill('trees')
-        m.blob('grass', 32, 16, 13, seed=141)
-        m.stamp(13, 26, 4, 48, 18, at=(21, 9))
-        m.path('road', [(0, 16), (63, 16)], 2, seed=142)
-        m.blob('water', 52, 26, 3, seed=143)
-        return 2, m
+        import wolves
+        return wolves.design(R)
     if n == 15:     # a harbour town; the dragon comes from the sea
-        if os.environ.get('SAGA_DRAFT'):
-            import urn
-            return urn.design(R)
-        m = Sketch(R, 32, 32); m.fill('grass')
-        m.fill('water', 22, 0, 31, 31); m.blob('water', 24, 16, 6, seed=151)
-        m.stamp(2, 8, 18, 22, 30, at=(1, 18))
-        m.blob('peak', 6, 4, 4, seed=152); m.blob('trees', 14, 8, 4, seed=153)
-        m.path('road', [(8, 17), (16, 2)], 2, seed=154)
-        return 2, m
+        import urn
+        return urn.design(R)
     if n == 16:     # the dragon's lair under Allenst: see saga/allenst.py (passport there)
         import allenst
         return allenst.design(R)

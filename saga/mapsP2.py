@@ -39,105 +39,35 @@ def design(n, R):
     ts, W, H = SIZE[n]
     m = Sketch(R, W, H)
     if n == 21:     # The Coronation: a moated palace; the heroes come over the north bridge, the Herald on the dais
-        if os.environ.get('SAGA_DRAFT'):
-            import coronation
-            return coronation.design(R)
-        m.fill('grass')
-        m.blob('trees', 3, 3, 3, seed=211); m.blob('trees', 28, 4, 3, seed=212); m.blob('hills', 29, 20, 3, seed=213)
-        m.path('road', [(14, 0), (14, 8)], 2, wobble=0)
-        m.fill('water', 1, 9, 30, 31)
-        m.fill('fort', 3, 10, 28, 29)
-        m.fill('floor', 5, 12, 26, 27)
-        m.fill('floor', 13, 10, 16, 11)                          # north gate
-        m.fill('bridge', 14, 9, 15, 9)
-        m.fill('fort', 11, 16, 11, 23); m.fill('fort', 18, 16, 18, 23)     # the nave before the dais
-        m.fill('floor', 5, 28, 8, 29); m.fill('floor', 23, 28, 26, 29)     # the two south gates (reinforcements)
-        m.fill('bridge', 6, 30, 7, 31); m.fill('bridge', 24, 30, 25, 31)
+        import coronation
+        return coronation.design(R)
     elif n == 22:   # Riders in the Rain: a long valley north, a river with one bridge and a ford
         import rain
         return rain.design(R)
     elif n == 23:   # The Princess of Dalsis: a walled market town between two woods
-        if os.environ.get('SAGA_DRAFT'):
-            import mirel
-            return mirel.design(R)
-        m.fill('grass')
-        m.blob('trees', 3, 3, 5, seed=231); m.blob('trees', 60, 4, 5, seed=232); m.blob('trees', 2, 29, 4, seed=233)
-        m.blob('trees', 61, 29, 4, seed=234); m.blob('hills', 50, 28, 3, seed=235)
-        m.path('water', [(0, 22), (5, 27), (8, 31)], 3, seed=236)              # a brook in the south-west corner
-        m.path('road', [(0, 12), (63, 12)], 2, wobble=0); m.path('road', [(32, 0), (32, 31)], 2, wobble=0)
-        m.fill('road', 26, 9, 38, 16)                             # market square
-        for (x0, y0, d) in ((16, 3, 's'), (22, 3, 's'), (40, 3, 's'), (46, 3, 's'), (16, 16, 'n'), (22, 16, 'n'),
-                            (40, 16, 'n'), (46, 16, 'n'), (26, 20, 'n'), (35, 20, 'n'), (52, 6, 'w'), (52, 15, 'w')):
-            house(m, x0, y0, x0 + 4, y0 + 4 if y0 < 10 else y0 + 4, d)
+        import mirel
+        return mirel.design(R)
     elif n == 24:   # Fog of Allenst: a misty moor between two ridges, Vorn on a knoll by the tarn
-        if os.environ.get('SAGA_DRAFT'):
-            import moor
-            return moor.design(R)
-        m.fill('grass')
-        m.blob('peak', 6, 4, 5, seed=241); m.blob('peak', 16, 12, 4, seed=242); m.blob('peak', 22, 22, 3, seed=243)
-        m.blob('hills', 29, 20, 2, seed=244); m.blob('hills', 12, 22, 2, seed=245)
-        m.blob('water', 28, 28, 3, seed=246)
-        m.blob('trees', 24, 8, 3, seed=247); m.blob('trees', 3, 16, 3, seed=248); m.blob('trees', 14, 29, 3, seed=249)
-        m.path('road', [(1, 31), (8, 22), (18, 17), (24, 14), (31, 2)], 2, seed=250)
-        m.fill('grass', 0, 20, 9, 31)                                # the deploy meadow stays open
+        import moor
+        return moor.design(R)
     elif n == 25:   # The Drowned Fortress: a flooded keep in a lake, one causeway from the south-west shore
-        if os.environ.get('SAGA_DRAFT'):
-            import drowned
-            return drowned.design(R)
-        m.fill('water')
-        m.fill('grass', 0, 18, 31, 31); m.fill('grass', 0, 15, 12, 31)
-        m.blob('trees', 3, 28, 3, seed=251); m.blob('trees', 27, 29, 3, seed=252); m.blob('hills', 22, 26, 2, seed=253)
-        m.fill('fort', 16, 2, 29, 15)
-        m.fill('floor', 18, 4, 27, 13)
-        m.fill('shallow', 20, 6, 25, 11); m.fill('deep', 22, 8, 23, 9)   # the drowned courtyard
-        m.fill('floor', 16, 13, 17, 14)                                  # breach in the south-west corner
-        m.path('bridge', [(12, 17), (15, 14)], 2, wobble=0)
-        m.blob('shallow', 8, 7, 2, seed=254); m.blob('shallow', 23, 17, 1, seed=255)
-        m.fill('grass', 13, 12, 16, 13)                                  # a rocky islet before the breach
+        import drowned
+        return drowned.design(R)
     elif n == 26:   # The Oathbreaker: the gate of Anzel opens from inside (saga/anzel.py)
         import anzel
         return anzel.design(R)
     elif n == 27:   # Ashes of Anzel: the burned town square, the survivors hold the east ridge
-        if os.environ.get('SAGA_DRAFT'):
-            import ashes
-            return ashes.design(R)
-        m.fill('grass')
-        m.blob('hills', 29, 6, 3, seed=274); m.blob('trees', 3, 3, 3, seed=275); m.blob('trees', 4, 28, 3, seed=276)
-        m.path('road', [(0, 17), (31, 17)], 2, wobble=1, seed=277); m.path('road', [(16, 0), (16, 31)], 2, wobble=1, seed=278)
-        ruin(m, 3, 3, 13, 12, [(13, 7, 13, 8), (7, 12, 8, 12), (3, 6, 3, 6)])
-        ruin(m, 18, 19, 28, 27, [(18, 22, 18, 24), (22, 19, 24, 19), (28, 25, 28, 25)])   # the burned town hall
-        m.fill('fort', 21, 22, 21, 24); m.fill('fort', 25, 22, 25, 24)
+        import ashes
+        return ashes.design(R)
     elif n == 28:   # The Mercenary's Price: a ruined hill fort in the north-east above a wooded vale
-        if os.environ.get('SAGA_DRAFT'):
-            import hillfort
-            return hillfort.design(R)
-        m.fill('grass')
-        m.blob('hills', 23, 5, 7, seed=281); m.blob('peak', 3, 3, 4, seed=282); m.blob('peak', 31, 25, 3, seed=283)
-        m.blob('trees', 12, 18, 4, seed=284); m.blob('trees', 26, 21, 3, seed=285)
-        m.fill('fort', 18, 0, 30, 1); m.fill('fort', 30, 0, 31, 8)        # the hill fort's broken walls
-        m.path('water', [(0, 9), (10, 12), (16, 22), (14, 31)], 2, seed=286)
-        m.path('road', [(2, 31), (9, 20), (13, 12), (24, 6), (31, 4)], 2, seed=287)
-        m.fill('bridge', 11, 10, 13, 13)
-        m.fill('grass', 0, 17, 8, 31)                                    # the allied camp
+        import hillfort
+        return hillfort.design(R)
     elif n == 29:   # River of Souls: a broad dark river, fords at both ends and an old bridge under the Lich
-        if os.environ.get('SAGA_DRAFT'): import souls; return souls.design(R)
-        m.fill('grass')
-        m.fill('deep', 0, 13, 63, 17); m.path('water', [(0, 12), (63, 12)], 1, wobble=0); m.path('water', [(0, 18), (63, 18)], 1, wobble=0)
-        m.fill('shallow', 9, 12, 12, 18); m.fill('shallow', 50, 12, 53, 18)
-        m.fill('bridge', 33, 12, 34, 18)
-        m.blob('trees', 6, 4, 4, seed=291); m.blob('trees', 20, 26, 3, seed=292); m.blob('hills', 52, 26, 4, seed=293)
-        m.blob('peak', 60, 28, 3, seed=294); m.blob('hills', 26, 4, 3, seed=295)
-        m.path('road', [(33, 31), (33, 19)], 2, wobble=0); m.path('road', [(33, 11), (45, 5), (63, 4)], 2, seed=296)
+        import souls
+        return souls.design(R)
     elif n == 30:   # The Abbey of Ashes: cloister, chapel and garden; the heroes come up the eastern lane
-        if os.environ.get('SAGA_DRAFT'): import abbey; return abbey.design(R)
-        m.fill('grass')
-        m.blob('trees', 27, 4, 4, seed=301); m.blob('trees', 26, 30, 3, seed=302)
-        m.fill('fort', 2, 4, 21, 28)
-        m.fill('floor', 4, 6, 19, 26)
-        m.fill('fort', 4, 12, 19, 12); m.fill('floor', 11, 12, 13, 12)   # the chapel (north) and its door
-        m.fill('grass', 8, 16, 15, 22)                                    # the cloister garden
-        m.fill('floor', 20, 15, 21, 18)                                   # east gate
-        m.path('road', [(31, 17), (22, 17)], 2, wobble=0)
+        import abbey
+        return abbey.design(R)
     elif n == 31:   # The Masked Herald: the harbour of Sulras - see saga/sulras.py (passport there)
         import sulras
         return sulras.design(R)
@@ -158,20 +88,8 @@ def design(n, R):
         import towers
         return towers.design(R, ruined=True)
     elif n == 34:   # The Dalsis Gambit: the citadel in its moat, four bridges, armies in every quarter
-        if os.environ.get('SAGA_DRAFT'): import gambit; return gambit.design(R)
-        m.fill('grass')
-        m.blob('trees', 6, 6, 6, seed=341); m.blob('trees', 58, 58, 6, seed=342); m.blob('hills', 57, 6, 5, seed=343)
-        m.blob('hills', 6, 57, 5, seed=344); m.blob('trees', 52, 30, 3, seed=345); m.blob('trees', 10, 32, 3, seed=346)
-        m.fill('water', 21, 21, 43, 43)
-        m.fill('fort', 23, 23, 41, 41)
-        m.fill('floor', 25, 25, 39, 39)
-        m.fill('fort', 29, 30, 35, 30)                                       # the inner keep's wall before Hadrian
-        for (x0, y0, x1, y1) in ((31, 21, 33, 24), (31, 40, 33, 43), (21, 31, 24, 33), (40, 31, 43, 33)):
-            m.fill('floor', x0, y0, x1, y1)
-        m.fill('bridge', 31, 21, 33, 22); m.fill('bridge', 31, 42, 33, 43); m.fill('bridge', 21, 31, 22, 33)
-        m.fill('bridge', 42, 31, 43, 33)
-        m.path('road', [(32, 0), (32, 20)], 2, wobble=0); m.path('road', [(32, 44), (32, 63)], 2, wobble=0)
-        m.path('road', [(0, 32), (20, 32)], 2, wobble=0); m.path('road', [(44, 32), (63, 32)], 2, wobble=0)
+        import gambit
+        return gambit.design(R)
     elif n == 35:   # Wings of Ash: an ash valley climbing to the wyrms' crater
         m.fill('grass')
         m.blob('peak', 3, 40, 6, seed=351); m.blob('peak', 28, 42, 6, seed=352); m.blob('peak', 8, 4, 5, seed=353)
@@ -187,17 +105,8 @@ def design(n, R):
         import melody
         return melody.design(R)
     elif n == 38:   # Father and Son: the ruined throne court of Baltia, the dragon behind the east wall
-        if os.environ.get('SAGA_DRAFT'): import fatherson; return fatherson.design(R)
-        m.fill('grass')
-        m.blob('trees', 3, 3, 3, seed=381); m.blob('trees', 28, 3, 3, seed=382); m.blob('hills', 29, 28, 3, seed=383)
-        m.path('road', [(14, 0), (14, 9)], 2, wobble=0)
-        m.fill('fort', 3, 9, 25, 27)
-        m.fill('floor', 5, 11, 23, 25)
-        m.fill('floor', 13, 9, 16, 10)                                          # north gate
-        m.fill('fort', 9, 18, 9, 23); m.fill('fort', 20, 18, 20, 23)
-        m.blob('rubble', 6, 24, 1, seed=384); m.blob('rubble', 22, 12, 1, seed=385)
-        m.fill('floor', 24, 16, 25, 18)                                          # the breach the dragon came through
-        m.blob('rubble', 28, 17, 2, seed=386)
+        import fatherson
+        return fatherson.design(R)
     elif n == 39:   # The Dead Wood: a clearing in a dead forest, black pools, paths out in every direction
         import deadwood
         return deadwood.design(R)

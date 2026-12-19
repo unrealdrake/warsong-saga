@@ -1,6 +1,5 @@
-"""Unit positions for the map drafts (2026-12-19): a draft map moves some units; the moves apply only with
-SAGA_DRAFT=1, so the maps in the ROM keep their own positions until the user approves a draft.  On embedding a
-draft, write its moves into story1c.py / story2.py and drop them here."""
+"""Unit moves for the maps redrawn on 2026-12-19 (approved and embedded the same day): story1c.P1 / story2.SCEN
+positions that stood on walls or water of the new maps are remapped here at import time."""
 MOVES = {
     1: {(27, 9): (26, 9), (28, 11): (30, 11)},
     6: {(9, 13): (7, 11), (19, 6): (12, 5), (9, 16): (12, 19), (25, 16): (26, 12), (14, 12): (9, 13),

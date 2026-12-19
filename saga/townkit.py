@@ -21,6 +21,7 @@ class Town:
         self.g = [[ground] * W for _ in range(H)]
         self.fixed, self.wet, self.bridges = set(), set(), {}
         self.rnd = random.Random(seed)
+        self.relief = {}                                # (x, y) -> 'hills' | 'peak': left to the quilt solver
 
     def put(self, x, y, t):
         if 0 <= x < self.W and 0 <= y < self.H:
@@ -80,6 +81,31 @@ class Town:
         river9(self.g, self.wet - set(self.bridges), self.W, self.H, keep=set(self.bridges), deep=deep,
                block=self.fixed - set(self.bridges))
         for (x, y), t in self.bridges.items(): self.g[y][x] = t
-        bad = [(x, y) for (x, y) in units if R.terr[self.g[y][x]] in (6, 7, 8, 9)]
+        bad = [(x, y) for (x, y) in units if R.terr[self.g[y][x]] in (6, 7, 8, 9) and (x, y) not in self.relief]
         assert not bad, bad
-        return sketch(R, self.g)
+        m = sketch(R, self.g)
+        self.relief = {p: c for p, c in self.relief.items() if p not in self.fixed and p not in self.wet}
+        if self.relief:
+            from vanguard import settle
+            for (x, y), c in self.relief.items():
+                m.fixed.pop((x, y), None); m.cls[y][x] = c
+            g, rel = self.g, self.relief
+
+            def post(grid):
+                for y in range(self.H):
+                    for x in range(self.W):
+                        if (x, y) not in rel: grid[y][x] = g[y][x]
+                        elif R.terr[grid[y][x]] not in (4, 5): grid[y][x] = GRASS
+                settle(R, grid, keep={(x, y) for y in range(self.H) for x in range(self.W) if (x, y) not in rel})
+            m.post = post
+        return m
+
+    def hills(self, cx, cy, r, ring=1, seed=0):
+        """a rocky knoll: rock in the middle, hills round it (cells left to the quilt, settled afterwards)"""
+        rnd = random.Random(seed)
+        for y in range(self.H):
+            for x in range(self.W):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** .5 + 0.4 * (rnd.random() - .5)
+                if (x, y) in self.fixed: continue
+                if d <= r: self.relief[(x, y)] = 'peak'
+                elif d <= r + ring: self.relief[(x, y)] = 'hills'

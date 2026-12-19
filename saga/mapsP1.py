@@ -122,6 +122,9 @@ def design(n, R):
         m.blob('water', 52, 26, 3, seed=143)
         return 2, m
     if n == 15:     # a harbour town; the dragon comes from the sea
+        if os.environ.get('SAGA_DRAFT'):
+            import urn
+            return urn.design(R)
         m = Sketch(R, 32, 32); m.fill('grass')
         m.fill('water', 22, 0, 31, 31); m.blob('water', 24, 16, 6, seed=151)
         m.stamp(2, 8, 18, 22, 30, at=(1, 18))

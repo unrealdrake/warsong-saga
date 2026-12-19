@@ -61,6 +61,9 @@ def design(n, R):
         m.blob('trees', 28, 6, 4, seed=63); m.blob('trees', 4, 28, 4, seed=64); m.blob('trees', 27, 28, 4, seed=65)
         return 1, m
     if n == 7:      # Anzel in the plain, a river behind it, hills in the south
+        if os.environ.get('SAGA_DRAFT'):
+            import siege
+            return siege.design(R)
         m = Sketch(R, 64, 32); m.fill('grass')
         m.stamp(6, 46, 2, 57, 11, at=(26, 6))
         m.path('water', [(0, 2), (30, 3), (63, 1)], 2, seed=71)

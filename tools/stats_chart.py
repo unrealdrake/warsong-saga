@@ -1,8 +1,14 @@
-import pickle, struct, sys, collections
-sys.path.insert(0, '/home/user/warsong-saga/saga')
+"""Stat sheets: out/stats/heroes.png (class tree, mercenaries), out/stats/enemies.png (enemies, bosses).
+
+    python tools/stats_dump.py && python tools/stats_chart.py
+"""
+import os, pickle, struct, sys, collections
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+os.chdir(ROOT)
+sys.path.insert(0, 'saga')
 from PIL import Image, ImageDraw, ImageFont
 import content, story2
-d = pickle.load(open('/tmp/claude-0/s/406490697609/scratchpad/dump.pkl', 'rb'))
+d = pickle.load(open('out/stats/dump.pkl', 'rb'))
 W = lambda rec, o: struct.unpack('>h', bytes(rec[o:o + 2]))[0]
 C, NM = d['cls'], d['names']
 MP, REC, CAT, SN = d['spells']
@@ -23,7 +29,7 @@ def st(c):
                 cdf=W(r, 0x7a), xp=W(r, 0x66), lv=W(r, 0x7c) * 8, cost=W(r, 0x62), sp=sp)
 
 # ---------------------------------------------------------------- 1. hero class tree
-orig = open('/home/user/warsong-saga/rom/Warsong (USA).gen', 'rb').read()
+orig = open('rom/Warsong (USA).gen', 'rb').read()
 ch = {c: [k for k in struct.unpack('>hh', orig[0x2C404 + 4 * c:0x2C408 + 4 * c]) if k > 0] for c in range(1, 34)}
 for c, v in content.CLASS_CHANGE.items(): ch[c] = [k for k in v if k > 0]
 nodes = set(ch) | {k for v in ch.values() for k in v}
@@ -98,7 +104,7 @@ for m in merc:
     s = st(m)
     row = ['%d %s' % (m, NM[m]), TYPE[s['t']], s['at'], s['df'], s['mv'], s['cost'], VS.get(m, '')]
     for v, x in zip(row, xs): g.text((x, y), str(v), font=f_r, fill=GOLD if m >= 117 and v == row[0] else FG)
-img.save('/home/user/warsong-saga/out/stats/heroes.png')
+img.save('out/stats/heroes.png')
 
 # ---------------------------------------------------------------- 2. enemies
 use = collections.defaultdict(lambda: [0, 0, set()])
@@ -149,5 +155,5 @@ for i, ((n, c), hp) in enumerate(items):
 y += RH * ((len(items) + 2) // 3) + 20
 g.text((30, y), 'Хаос S20 — класс 60: 35/35, MP 24 (Earthquake). Хаос S40 — класс 63: 47/44, MP 48 (2× Starfall), аура +8/+8, 34 HP.', font=f_r, fill=DIM)
 img2 = img2.crop((0, 0, 1500, y + 40))
-img2.save('/home/user/warsong-saga/out/stats/enemies.png')
+img2.save('out/stats/enemies.png')
 print(img.size, img2.size)

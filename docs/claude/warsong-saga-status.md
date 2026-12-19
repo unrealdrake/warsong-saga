@@ -318,3 +318,11 @@ State of Warsong Saga after the 2026-11-27/28 sessions. Engine pitfalls live in 
 - **2026-12-18 встроено (аппрув):** S9 (`saga/delta.py`, дельта Ворта в половодье) и S26 (`saga/anzel.py`, ворота Анзеля) на летней теме 28 (`summer_art.py`). 40/40 PASS, S9 проверена в эмуляторе.
 - **2026-12-19 встроено (аппрув):** S3 Night of Knives (`saga/night.py`) — Сульрас нарисован вручную из тайлов оригинала: церковь, площадь, дворец герцога, каналы и мосты, гильдия Малвезе, доки. В HANDMADE.
 - **2026-12-19 встроено (аппрув):** S4 Wood of Dead Souls (`saga/bog.py`) — затопленный юг Мёртвого леса (тема 25): остров с часовней, омуты, четыре гати, башня Глашатая.
+- **2026-12-19 черновики (ждут аппрува, включаются `SAGA_DRAFT=1`):** S1 `baltia.py`, S2 `winter.py`, S6 `rebuilt.py`,
+  S7 `siege.py`, S10 `valk.py`, S11 `dalsis.py`, S13 `stonecity.py`, S14 `wolves.py`, S15 `urn.py`, S21 `coronation.py`,
+  S23 `mirel.py`, S24 `moor.py`, S25 `drowned.py`, S27 `ashes.py`, S28 `hillfort.py`, S29 `souls.py`, S30 `abbey.py`,
+  S34 `gambit.py`, S38 `fatherson.py`. Общие наборы: `castlekit.py` (тайлсет 1), `townkit.py` (тайлсет 2),
+  `vanguard.massif/settle/mound`. Сдвиги юнитов черновиков — `saga/draftmoves.py` (при встраивании перенести в story).
+  Во всех 0 обрывков (orph). Сборка без `SAGA_DRAFT` байт-в-байт равна встроенной (915bbb9). `SAGA_DRAFT=1` test_all
+  40/40 PASS; S7 при TURNS=5 — окно повышения класса в фазе врага (тестовый игрок не жмёт кнопку), не зависание.
+  Пары до/после: `out/review/maps2/sNN_pair.png`.

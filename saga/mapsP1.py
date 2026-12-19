@@ -35,17 +35,9 @@ def design(n, R):
         m.path('road', [(16, 63), (18, 50), (16, 36), (16, 28), (14, 12), (16, 4)], 2, seed=26)
         m.blob('trees', 24, 40, 4, seed=27); m.blob('trees', 4, 58, 4, seed=28); m.blob('trees', 26, 10, 4, seed=29)
         return 3, m
-    if n == 3:      # night in Sulras: canals split the town, the church square in the middle
-        if os.environ.get('SAGA_DRAFT'):
-            import night
-            return night.design(R)
-        m = Sketch(R, 64, 32); m.fill('grass')
-        m.stamp(2, 8, 18, 36, 31, at=(18, 10))                 # the palace/church block
-        m.stamp(2, 40, 2, 62, 12, at=(2, 0))
-        m.stamp(2, 40, 22, 62, 30, at=(42, 22))
-        m.path('water', [(0, 8), (63, 8)], 2, seed=31, wobble=0)
-        m.path('road', [(0, 26), (63, 26)], 2, wobble=0); m.path('road', [(48, 0), (48, 31)], 2, wobble=0)
-        return 2, m
+    if n == 3:      # night in Sulras: the church, the canals, the Duke's palace, Malvese's guildhall (saga/night.py)
+        import night
+        return night.design(R)
     if n == 4:      # the drowned wood: forest, swamps and three clearings
         m = Sketch(R, 32, 32); m.fill('trees')
         for i, (x, y, r) in enumerate(((8, 8, 3), (22, 6, 4), (12, 22, 4), (26, 24, 3), (17, 14, 2))):

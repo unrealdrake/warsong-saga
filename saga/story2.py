@@ -858,3 +858,8 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
         (G, "Let's go home."),
     ]), ('setclass', LANCE, DRAGONLORD), ('win',)]),
   ])
+
+import os as _os
+if _os.environ.get('SAGA_DRAFT'):      # the map drafts' unit moves (saga/draftmoves.py)
+    import draftmoves
+    draftmoves.apply(SCEN)

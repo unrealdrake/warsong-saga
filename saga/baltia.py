@@ -26,25 +26,35 @@ UNITS = {(19, 2), (19, 4), (21, 4), (12, 9), (26, 9), (19, 13), (19, 27), (4, 8)
          (30, 15), (30, 3)}
 
 
+def stamp_keep(m, fx, R, ox, oy):
+    """the original castle of Baltia (map 0, x6..22 y0..13) at an offset; with oy > 0 its north curtain is closed
+    (beam with posts, as the south one).  Returns (wet cells, bridges) of its moat and the bridges' original cells."""
+    wet, bridges = set(), {}
+    mi = R.maps[0]
+    for y in range(0, 14):
+        for x in range(5, 26):
+            v = mi.g[y * mi.W + x] & 0x7F; X, Y = x + ox, y + oy
+            if v in (23, 24): bridges[(X, Y)] = v
+            elif R.terr[v] in (6, 7): wet.add((X, Y))
+            elif 6 <= x <= 22: fx(X, Y, v)
+    if oy > 0:
+        for x in range(6, 23): fx(x + ox, oy - 1, POST if (x - 6) % 4 == 0 or x == 22 else BEAM)
+    return wet, bridges
+
+
 def design(R0):
     R = R0
     m = Sketch(R, W, H); m.fill('grass')
     fx = lambda x, y, t: (m.fixed.__setitem__((x, y), t), m.cls[y].__setitem__(x, 'any'))
     wet, bridges = set(), {}
     # 1 the castle: the original keep (map 0, x6..22 y0..13), moved to x11..27
-    mi = R.maps[0]
-    for y in range(0, 14):
-        for x in range(5, 26):
-            v = mi.g[y * mi.W + x] & 0x7F; X = x + 5
-            if v in (23, 24): bridges[(X, y)] = v
-            elif R.terr[v] in (6, 7): wet.add((X, y))
-            elif 6 <= x <= 22: fx(X, y, v)
+    wet, bridges = stamp_keep(m, fx, R, 5, 0)
     for (x, y) in list(m.fixed):                                            # the castle burns
         if m.fixed[(x, y)] == YARD and (x, y) not in UNITS and (x * 7 + y * 13) % 9 in (0, 4):
             fx(x, y, RUB1 if (x + y) % 2 else RUB2)
     for (x, y) in ((13, 1), (14, 12), (25, 1), (26, 7), (24, 12)): fx(x, y, RUB2)
     fx(18, 13, POST); fx(19, 13, YARD); fx(20, 13, POST)
-    fx(21, 4, 29); fx(12, 9, YARD)                                           # room for the Prince's men and Calais                     # the new south gate
+    fx(21, 4, 29); fx(12, 9, YARD)                                           # room for the Prince's men and Calais
     for y in (14, 15): bridges[(19, y)] = BR_NS
     for x in range(11, 29):                                                  # the south moat
         for y in (14, 15): wet.add((x, y))

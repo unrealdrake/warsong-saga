@@ -51,6 +51,9 @@ def design(n, R):
         import vanguard
         return vanguard.design(R)
     if n == 6:      # the siege of Baltia from the river side
+        if os.environ.get('SAGA_DRAFT'):
+            import rebuilt
+            return rebuilt.design(R)
         m = Sketch(R, 32, 32); m.fill('grass')
         m.stamp(0, 5, 0, 25, 13, at=(5, 3))
         m.path('water', [(0, 20), (31, 19)], 3, seed=62)

@@ -4,7 +4,7 @@ Unit tuple: (char, class, level, x, y, mercs, merc_class[, ai])   ai: 0 attack, 
 Positions are snapped to the nearest tile the class can stand on.
 Speakers: G = Garett (group 0), H(c) = portrait of character c, E(k) = k-th enemy group of the scenario.
 Events: (condition, [actions])
-  conditions: ('turn', n) ('dead', char) ('alldead', [earliest_turn]) ('herodead', char) ('rect', x0, y0, x1, y1)
+  conditions: ('turn', n) ('dead', char) ('alldead', [first_turn, exclusive_end]) ('herodead', char) ('rect', x0, y0, x1, y1)
               ('charrect', char, x0, y0, x1, y1) ('left', n)
   actions:    ('say', [...lines]) ('reinf', name) ('win',) ('lose',) ('remove', char) ('item', n) ('setclass', char, cls) ('sethp', char, hp)
 """
@@ -51,7 +51,7 @@ def S(**kw):
 # ====================================================================== 21
 S(n=21, title='The Coronation', map=5, music=(15, 8), cfg=1, money=2000, maxdep=6, wave_lines=WAVES_HALL,
   roles={HERALD: ('defend', 6)},   # p4 AI-14: the Herald holds the hall
-  narr="One year of peace. Baltia was rebuilt, and on the first day of spring Garett was to be crowned. Of King Alfador there was still no word.",
+  narr="For a year the scouts searched the east. No trace of Alfador. On the morning of Garett's coronation the silent ring stirred.",
   obj=('Destroy all enemies', '', 'Garett, Mina or Calais'),
   deploy=[(13, 4), (15, 4), (14, 6), (12, 6), (16, 6), (14, 8)],
   enemies=[(HERALD, HERALDC, 4, 14, 20, 6, DELF), (HOLLOW, LARMOR, 3, 7, 15, 6, GHOUL), (HOLLOW, LARMOR, 3, 22, 15, 6, GHOUL),
@@ -82,13 +82,13 @@ S(n=21, title='The Coronation', map=5, music=(15, 8), cfg=1, money=2000, maxdep=
     ])]),
     (('alldead',), [('say', [
         (G, "Is everyone alive?"),
-        (H(CARLEON), "Barely. Look at the dead riders. They wear Baltian armor... from twenty years ago."),
+        (0x5B, "The dead wear our armor from twenty years ago!"),
         (H(CALAIS), "Soldiers who fell in the Seneferia war. Someone has called them back."),
-        (H(TIBERON), "A rider from the east! Dalsis is burning!"),
+        (0x5B, "A rider from the east! Dalsis is burning!"),
         (G, "Dalsis? Who would attack a fallen empire?"),
-        (H(TIBERON), "They say a pale king sits on Pythion's throne. And his army does not bleed."),
+        (0x5B, "A pale king sits on Pythion's throne. His army does not bleed."),
         (G, "A pale king... It's Father's body."),
-        (G, "Then the crown can wait. We ride east."),
+        (G, "I have the crown. The feast can wait. We ride east."),
     ]), ('win',)]),
   ])
 
@@ -111,11 +111,12 @@ S(n=22, title='Riders in the Rain', map=1, music=(6, 8), cfg=1, money=1600, maxd
         (G, "A woman leads the refugees... with Dalsis colors."),
         (H(LANCE), "She is Vesna, daughter of Pythion. And I am her shield, for now."),
         (G, "Lance?! You're alive!"),
-        (H(LANCE), "Seneferia could not kill me. It only made me late. Hello, Garett."),
+        (H(VESNA), "I found him under the shrine. I knew a way out. He went back twice to carry my people."),
+        (H(LANCE), "Three times. You were the last."),
         (E(0), "Princess. The Pale King requests your presence."),
         (E(0), "Alive is preferred. Not required."),
         (H(VESNA), "Hadrian! You swore to my father!"),
-        (E(0), "I died in the Twin Towers, princess. I swore to the crown."),
+        (E(0), "I fell defending the towers. The crown raised me, princess."),
         (E(0), "The crown that raised me has a new head."),
         (G, "Protect the princess! Bring her north to us!"),
     ])]),
@@ -126,7 +127,7 @@ S(n=22, title='Riders in the Rain', map=1, music=(6, 8), cfg=1, money=1600, maxd
     ])]),
     (('charrect', VESNA, 0, 0, 31, 12), [('say', [
         (H(VESNA), "We made it... You are Garett of Baltia?"),
-        (G, "I am. Your father died with my father's name on his lips. I'm sorry."),
+        (G, "I am. At the end he tried to warn me. I wish I'd listened."),
         (H(VESNA), "My father was a hard man, but not a cruel one. The Pale King is both."),
         (G, "Who is he?"),
         (H(VESNA), "He came from Seneferia with an army of the dead."),
@@ -142,7 +143,7 @@ S(n=22, title='Riders in the Rain', map=1, music=(6, 8), cfg=1, money=1600, maxd
 # ====================================================================== 23
 S(n=23, title='The Princess of Dalsis', map=13, music=(9, 12), cfg=2, money=1600, maxdep=6,
   roles={VESNA: ('follow', 5)},   # p4 AI-4 (wide: the east road is in bow range of Vorn's men)
-  narr="Vesna asked for shelter in the border town of Mirel. That night, the Herald sent his knives after her.",
+  narr="Vesna sought shelter in Mirel. That night the Herald sent a familiar face to the gates.",
   obj=('Destroy all enemies', '', 'Heroes or Vesna fall'),
   deploy=[(20, 13), (24, 15), (33, 10), (41, 13), (39, 21), (45, 19)],
   allies=[(VESNA, VALK, 6, 31, 15, 4, RSOLD), (SOLDIER, FIGHTER, 2, 23, 22, 6, 72)],
@@ -151,18 +152,17 @@ S(n=23, title='The Princess of Dalsis', map=13, music=(9, 12), cfg=2, money=1600
   reinf={'wolves': [(MON[3], 123, 6, 5, 23, 6, 124), (MON[4], 123, 6, 55, 21, 6, 124)]},
   events=[
     (('turn', 1), [('say', [
-        (E(0), "Did you miss me, little prince? Malvese never stays dead for long."),
-        (E(0), "The Herald pays too well!"),
-        (G, "Malvese! I saw you die in Sulras!"),
-        (E(0), "You saw me fall. Learn the difference."),
+        (E(0), "Remember me, little prince? Look at the scar."),
+        (G, "Malvese! We left you dying in Sulras."),
+        (E(0), "Your monks stitched me up. One of them wears a white mask."),
         (H(VESNA), "My father kept records of a masked figure at court. It came and went like smoke."),
         (H(CALAIS), "...Smoke can be cleared. Let us not waste time on talk."),
         (G, "Defend the town! Nobody touches the princess!"),
     ])]),
     (('turn', 4), [('betray', SOLDIER), ('sound', 0x2A), ('say', [
-        (H(SOLDIER), "Sorry, Princess. The Herald pays better than Dalsis ever did."),
+        (H(SOLDIER), "He showed me my boys, Princess. He can bring them home."),
         (H(VESNA), "Traitor! You swore an oath to my father!"),
-        (H(MINA), "He was smiling at her all morning..."),
+        (H(MINA), "Those are shadows! They don't know your name!"),
         (G, "Close ranks around Vesna!"),
     ])]),
     (('turn', 3), [('say', [
@@ -205,7 +205,7 @@ S(n=24, title='Fog of Allenst', map=14, music=(7, 10), cfg=2, money=1800, maxdep
         (E(0), "Welcome back to Allenst, slayer. My master needs a mount worthy of him."),
         (E(1), "GRRRRAAAAA..."),
         (H(MINA), "It's moving! The bone dragon!"),
-        (G, "Stop Vorn before he finishes the ritual!"),
+        (G, "The dragon is awake! Stop Vorn before he raises the whole valley!"),
     ])]),
     (('turn', 4), [('reinf', 'fog'), ('sound', 0x39), ('say', [
         (H(SABRA), "More riders in the fog, behind us!"),
@@ -218,13 +218,14 @@ S(n=24, title='Fog of Allenst', map=14, music=(7, 10), cfg=2, money=1800, maxdep
     (('turn', 6), [('revive',), ('sound', 0x24), ('say', [(E(0), "Again! Rise again!")])]),
     (('dead', VORN), [('say', [
         (E(0), "The Pale King... will raise me... again..."),
-        (G, "Not if we reach him first."),
+        (G, "The graves are still. We stopped the army."),
+        (H(MINA), "The skull! It's pulling every bone after it, up into the clouds!"),
         (H(CALAIS), "Look, Vorn carried a letter. A seal of white wax... a mask."),
         (G, "From the Herald? What does it say?"),
-        (H(CALAIS), "...Only 'the lake fortress'. It is burned at the edges. Nothing more."),
+        (H(CALAIS), "The lake fortress of Valk. The rest is burnt."),
         (H(TIBERON), "Valk? My tide-guard has held it since we took it from Dalsis!"),
-        (H(MINA), "Calais, your hands are shaking."),
-        (H(CALAIS), "The fog. It is cold here."),
+        (H(MINA), "Why save us the trouble of finding it?"),
+        (H(CALAIS), "Because someone wants us there. I'll go first."),
         (G, "Then Valk is our next road."),
     ]), ('win',)]),
   ])
@@ -249,12 +250,12 @@ S(n=25, title='The Drowned Fortress', map=9, music=(7, 8), cfg=2, money=1800, ma
     ])]),
     (('turn', 4), [('reinf', 'tide'), ('sound', 0x39), ('say', [(H(TIBERON), "More krakens from the deep!")])]),
     (('dead', LEVIATHAN), [('say', [
-        (H(TIBERON), "It's sinking... the lake is calming."),
-        (G, "Tiberon, the leviathan had a chain around its neck. A Baltian royal chain."),
+        (H(TIBERON), "His signal pole... Twelve cuts. My brother got twelve boats out."),
+        (G, "A royal chain around its neck. Who put it there?"),
         (H(TIBERON), "My king's chain... The Pale King put it there?"),
-        (H(BAYARD), "A runner from Anzel! My lieutenant holds the walls. He begs for you by name."),
+        (0x5B, "A runner from Anzel begs for help. They still hold the walls."),
         (G, "Who commands the attackers?"),
-        (H(BAYARD), "The runner would not say. He only wept."),
+        (0x5B, "He could only weep, sire."),
     ]), ('win',)]),
   ])
 
@@ -296,8 +297,8 @@ S(n=26, title='The Oathbreaker', map=6, music=(6, 8), cfg=2, money=1800, maxdep=
         (E(0), "There is no home for a dead man."),
         (E(0), "Ask your court mage why my wound never healed... Ask Calais."),
         (G, "Calais?"),
-        (H(CALAIS), "Delirium. The dead say many things."),
-        (G, "...We will talk later, Calais."),
+        (H(CALAIS), "I know that wound. Give me a moment."),
+        (G, "Return my seal first. Until I know the truth, all orders go through me."),
         (H(BAYARD), "He's fleeing east. Do we pursue?"),
         (G, "...No. Hold Anzel. Tomorrow we follow."),
     ]), ('win',)]),
@@ -315,8 +316,14 @@ S(n=27, title='Ashes of Anzel', map=7, music=(7, 12), cfg=2, money=2000, maxdep=
     (('turn', 1), [('say', [
         (G, "They're everywhere. Fall back to the hills, in order!"),
         (E(0), "Run, little king. The dead are patient."),
-        (H(CARLEON), "We need twelve hours to get the refugees over the ridge!"),
+        (0x5B, "We need twelve hours to get the refugees over the ridge!"),
         (G, "Then we give them twelve hours."),
+        (H(CALAIS), "Hold this boy, Garett. Here, over the wound."),
+        (G, "Frost... Just like the arrow."),
+        (H(CALAIS), "My spell stops the blood until a healer comes."),
+        (G, "And if no healer comes?"),
+        (H(CALAIS), "The wound stays open. Listen. He's breathing again."),
+        (G, "Get him a healer. Calais... stay with him."),
     ])]),
     (('turn', 5), [('reinf', 'wave2'), ('sound', 0x39), ('say', [
         (H(SABRA), "They're flanking from the west too!"),
@@ -329,7 +336,7 @@ S(n=27, title='Ashes of Anzel', map=7, music=(7, 12), cfg=2, money=2000, maxdep=
     ])]),
     (('dead', HADRIAN), [('say', [(H(HADRIAN), "My master will mend me. He mends everything.")])]),
     (('turn', 12), [('say', [
-        (H(CARLEON), "The refugees are over the ridge!"),
+        (0x5B, "The last cart is over the ridge!"),
         (G, "Everyone, disengage! Now!"),
         (H(THORNE), "Riders on the ridge... mercenaries? They're charging the undead!"),
         (H(MOMUS), "Ha! Fresh meat that doesn't bite back! Lads, earn your pay!"),
@@ -365,7 +372,7 @@ S(n=28, title="The Mercenary's Price", map=4, music=(7, 8), cfg=1, money=1200, m
         (HS(MOMUS), "Kestrel, you snake! We rode together for ten years!"),
         (H(KESTREL), "And I was paid for every one of them. Nothing personal."),
         (HS(MOMUS), "Then this is nothing personal either. Lads, kill him!"),
-        (G, "So that is the mercenary's price..."),
+        (HS(MOMUS), "Pay his wife for the whole month. She kept her word."),
     ])]),
     (('turn', 3), [('say', [
         (H(MINA), "Garett... last night I dreamed of the song. A woman singing it in a white abbey."),
@@ -374,7 +381,7 @@ S(n=28, title="The Mercenary's Price", map=4, music=(7, 8), cfg=1, money=1200, m
     ])]),
     (('dead', GRAVEK), [('say', [
         (HS(MOMUS), "That's the pass. Beyond is the river of souls."),
-        (H(CARLEON), "And beyond the river, the White Abbey of Saint Ilse. The monks can heal our wounded."),
+        (0x5B, "Beyond the river is the White Abbey. The monks can tend our wounded."),
         (H(MINA), "An abbey... white walls...?"),
         (G, "We'll see. To the river!"),
     ]), ('win',)]),
@@ -395,25 +402,20 @@ S(n=29, title='River of Souls', map=8, music=(6, 10), cfg=2, money=2000, maxdep=
         (E(0), "Who crosses the river of souls? Pay the toll, living ones. Pay with breath."),
         (G, "A lich guards the ford. Cross fast, don't fight in the water!"),
         (H(CALAIS), "Garett, let me lead the vanguard. My spells can part the mist."),
-        (G, "Go, Calais. Be careful."),
+        (G, "I'll walk beside you. Take my hand."),
     ])]),
     (('turn', 4), [('say', [
-        (E(0), "Calais... old friend... the Herald sends his regards..."),
-        (H(MINA), "Did the lich just... speak to Calais?"),
-        (G, "Calais? Is that true?"),
-        (H(CALAIS), "I fought liches before you were born. They all call me friend before they die."),
-        (H(CALAIS), "Liches lie. Strike it down!"),
+        (E(0), "Let go. It's easier to cross alone."),
+        (H(CALAIS), "Eyes ahead, Garett. Just like your first lesson."),
     ])]),
     (('herodead', CALAIS), [('say', [(H(CALAIS), "Not... like this... not before... the song..."),
                                      (G, "CALAIS!")]), ('lose',)]),
     (('charrect', GARETT, 40, 0, 63, 8), [('say', [
-        (G, "We're across!"),
-        (H(MINA), "Garett... where is Calais?"),
-        (H(SABRA), "She was at the front... and then the mist swallowed her."),
-        (G, "Calais! CALAIS!"),
-        (H(CARLEON), "There's only her staff on the bank. And a white mask beside it."),
-        (G, "A mask... the Herald took her?"),
-        (H(BAYARD), "Or the Herald dropped it."),
+        (G, "We're across. Calais? Your hand is so cold..."),
+        (H(MINA), "I heard her calling from the far bank."),
+        (G, "Impossible. I was holding..."),
+        (H(MINA), "An empty glove. And her staff is drifting away."),
+        (G, "CALAIS!"),
         (HS(MOMUS), "The abbey's no place for a sellsword. I'll take my lads home and dig some graves."),
         (GS(MOMUS), "Thank you, Momus. Your pardon is written."),
     ]), ('remove', CALAIS), ('win',)]),
@@ -445,29 +447,23 @@ S(n=30, title='The Abbey of Ashes', map=17, music=(7, 8), cfg=2, money=2000, max
         (H(OSWIN), "Forgive me, King. The Abbot promised that none of us would ever die."),
         (G, "Brother Oswin?! You led us through the gate!"),
         (E(0), "Of course he did. Every lamb comes home to its shepherd."),
-        (HS(SERAPHINE), "Oswin, no! She promised me the same, twelve years ago!"),
+        (HS(SERAPHINE), "Oswin! They made me that promise twelve years ago!"),
     ])]),
     (('herodead', MINA), [('say', [(H(MINA), "Mother... I'm sorry...")]), ('lose',)]),
     (('dead', SERAPHINE), [('say', [(H(SERAPHINE), "Mina... live...")]), ('lose',)]),
     (('dead', CRANE), [('say', [
-        (E(0), "You think the Herald is a monster? She is a scholar."),
-        (E(0), "She wants to save the world... by owning it."),
-        (G, "Who is she?!"),
-        (E(0), "Someone you trusted for twenty years... Gaaah."),
-        (H(SERAPHINE), "Mina. My little Mina. You've grown."),
-        (H(MINA), "Mother... why did they say you died?"),
-        (H(SERAPHINE), "The court mage of Baltia took me."),
-        (H(SERAPHINE), "The same woman who wrote Alfador's pact with Chaos."),
-        (H(SERAPHINE), "She left me here twelve years ago. She said Mina had to grow into her voice before the song would answer."),
-        (G, "The court mage... Calais."),
-        (H(CARLEON), "Twenty years at our table... I taught her to ride."),
-        (H(SERAPHINE), "She is the Herald."),
-        (H(SERAPHINE), "She wants the Lirien song to bind Chaos into herself, and become a god."),
-        (H(MINA), "Why me? You know the song too, Mother."),
-        (H(SERAPHINE), "I never sang her the true verse. My voice is broken now; yours is the only one that can carry it."),
-        (H(MINA), "Then the mask on the riverbank..."),
-        (G, "...was her goodbye."),
-        (H(SERAPHINE), "Mina, take my harp. Lirien's harp. It remembers every verse of the song."),
+        (E(0), "Twelve years... and she never gave us the last verse..."),
+        (H(MINA), "Mother... who brought you here?"),
+        (H(SERAPHINE), "The Herald. The one who wrote the pact for Alfador."),
+        (G, "Tell me the name."),
+        (H(SERAPHINE), "Who taught you your letters, child?"),
+        (G, "No."),
+        (H(SERAPHINE), "Who held you the night your mother died?"),
+        (G, "Calais... She was my family."),
+        (H(SERAPHINE), "I heard her through the mask. Eyes ahead, she said. The same words she used with you."),
+        (H(SERAPHINE), "She needed a grown voice to bind Chaos to her will. They broke mine trying to make me sing."),
+        (H(MINA), "You sang to me in my sleep. I heard you."),
+        (H(SERAPHINE), "The harp carried what little I had left. Take it. I'll teach you the last verse now."),
     ]), ('item', 1 << 2), ('win',)]),
   ])
 
@@ -485,21 +481,24 @@ S(n=31, title='The Masked Herald', map=2, music=(7, 12), cfg=3, money=2200, maxd
     (('turn', 1), [('say', [
         (E(0), "Hello, Garett. No mask today. You deserve to see the face of your teacher."),
         (G, "Calais... why?"),
-        (E(0), "Your father bargained with Chaos and lost. I will not lose."),
-        (E(0), "I will hold it, master it, and end every war forever."),
-        (H(MINA), "By chaining the whole world to you!"),
-        (E(0), "Chains are a kind of peace, child. Your song will forge them."),
-        (H(CARLEON), "You burned the records... you shot Baldarov... it was always you."),
-        (E(0), "Who do you think drew the breach on the plans, Garett? I did. Twenty years ago."),
-        (E(0), "Baldarov was meant to die. Chaos kept him. Annoying."),
+        (E(0), "I held you when you cried. I wanted your children to grow up without swords."),
+        (G, "So you gave the enemy our plans?"),
+        (E(0), "I marked the breach. I traced Mina with that list. I led you to the blade."),
+        (G, "And the arrow?"),
+        (E(0), "Mine. Baldarov saw me give the order. I froze his blood to kill him. Vorn came for the body."),
+        (E(0), "You opened the seal for me. But your father held on. For a year he has fought us both."),
+        (H(MINA), "Now you need the verse Mother taught me."),
+        (E(0), "I kept you alive for it. Even when the beasts heard your song and broke loose."),
+        (E(0), "One song and every sword will fall. No king will ever send a child to war again."),
+        (G, "And who will ever be free to say no to you?"),
         (H(CARLEON), "My city... my people... You will pay for every house, Calais."),
         (H(THORNE), "The south gate is mine. I'll take it back first."),
         (G, "Calais! I'm taking back Sulras!"),
     ])]),
     (('dead', MALVESE), [('say', [(E(1), "The Herald... never pays... the dead...")])]),
     (('dead', CALAIS), [('say', [
-        (E(0), "Impressive. But I am never where you strike."),
-        (H(MINA), "Garett! She's grabbing me! Garett!"),
+        (E(0), "Hear the people choking? Step outside the ward, Mina, and I'll let them breathe."),
+        (H(MINA), "Let them go first. There... Now take me."),
         (G, "MINA!"),
         (E(0), "The song comes with me."),
         (E(0), "Come to the City of Stone if you want her back. Alone, if you like."),
@@ -510,7 +509,7 @@ S(n=31, title='The Masked Herald', map=2, music=(7, 12), cfg=3, money=2200, maxd
 
 # ====================================================================== 32
 S(n=32, title='Into the City of Stone', map=12, music=(6, 8), cfg=2, money=2200, maxdep=7, wave_lines=WAVES_CITY,
-  narr="Three days east of Sulras, the cursed city still slept in stone. Somewhere at its heart, Mina was singing against her will.",
+  narr="Beyond the square they had saved, the eastern streets still slept in stone. Mina's voice drifted from a locked tower.",
   obj=('Mina reaches south square', '', 'Garett or Mina falls'),
   deploy=[(12, 43), (18, 43), (15, 46), (12, 49), (13, 52), (16, 53), (20, 52)],
   allies=[(MINA, SONGK, 1, 16, 8, 4, TEMPLAR), (SERAPHINE, SERAPH, 7, 18, 47, 4, TEMPLAR)],
@@ -533,8 +532,9 @@ S(n=32, title='Into the City of Stone', map=12, music=(6, 8), cfg=2, money=2200,
         (G, "Mina!"),
         (H(MINA), "You came for me. Of course you did, you stubborn king."),
         (GS(MINA), "I'd tear down every city of stone for you, Mina."),
-        (H(SERAPHINE), "The chain on her voice is broken."),
-        (H(MINA), "Garett, I saw the Herald's plan."),
+        (H(MINA), "I broke the chain after the first notes. Listen... the empty street is singing them back."),
+        (G, "She kept the echo."),
+        (H(MINA), "I saw through her eyes before I broke free."),
         (H(MINA), "The Pale King keeps someone in the Twin Towers of Dalsis."),
         (H(MINA), "Someone in armor, who prays every night."),
         (G, "Baldarov..."),
@@ -570,8 +570,10 @@ S(n=33, title='Baldarov', map=11, music=(7, 10), cfg=2, money=2200, maxdep=6, wa
     (('dead', HADRIAN), [('say', [(H(HADRIAN), "My master will mend me. He mends everything.")])]),
     (('dead', BALDAROV), [('say', [
         (E(0), "...Well struck. Just like your father, the day he beat me at fourteen."),
-        (G, "Come back, Baldarov. Father's soul is still in there. Help me free him!"),
-        (E(0), "Still in there...? Then my oath is not broken. It is only... postponed."),
+        (G, "Listen to the ring, Baldarov."),
+        (H(ALFADOR), "Baldarov... Guard my son..."),
+        (E(0), "...with my life. My king! You're still in there."),
+        (E(0), "I swore to guard you, Garett. I nearly killed you for that same oath."),
         (E(0), "My sword is yours, King Garett. Until the true Alfador can take it back."),
         (H(MINA), "Welcome home."),
         (G, "Welcome back, old friend. Father would be proud."),
@@ -581,7 +583,7 @@ S(n=33, title='Baldarov', map=11, music=(7, 10), cfg=2, money=2200, maxdep=6, wa
 
 # ====================================================================== 34
 S(n=34, title='The Dalsis Gambit', map=10, music=(4, 8), cfg=2, money=2400, maxdep=7,
-  narr="Vesna had a plan: take back Dalsis, the Pale King's stronghold, while his army marched west. A gamble. A good one.",
+  narr="With the towers in her hands, Vesna could open the city gates while the Pale King's army was away.",
   obj=('Defeat Hadrian', '', 'Heroes or Vesna fall'),
   deploy=[(17, 19), (18, 46), (14, 23), (47, 45), (42, 18), (51, 43), (47, 22)],
   allies=[(VESNA, VALK, 9, 15, 44, 8, PIKE)],
@@ -592,7 +594,8 @@ S(n=34, title='The Dalsis Gambit', map=10, music=(4, 8), cfg=2, money=2400, maxd
   events=[
     (('turn', 1), [('say', [
         (H(VESNA), "My father's city. The dead walk its streets in his soldiers' armor."),
-        (G, "We take it back together."),
+        (H(VESNA), "Open the east gate to the refugees. Even those in Baltian blue. I'll answer to the council."),
+        (G, "My men will hold it with yours."),
         (E(0), "Princess. You came home. How touching. I'll seat you beside your father's bones."),
         (H(VESNA), "Hadrian, you were his oldest friend!"),
         (E(0), "And now I am immortal. Friendship is for the brief."),
@@ -607,7 +610,8 @@ S(n=34, title='The Dalsis Gambit', map=10, music=(4, 8), cfg=2, money=2400, maxd
         (H(LANCE), "Princess. Dalsis is yours again."),
         (H(VESNA), "Ours, Lance. Dalsis and Baltia. No more wars between us."),
         (H(VESNA), "Father's throne. Empty. I thought I would feel something."),
-        (H(LANCE), "You will. When the bells ring again."),
+        (H(LANCE), "Save me a seat there. Somewhere near the kitchen."),
+        (H(VESNA), "Beside me, Lance. Or nowhere."),
         (H(BALDAROV), "My King. Scouts report the Pale King's army turned back."),
         (H(BALDAROV), "He is flying to Seneferia, on the bone dragon."),
         (G, "And Calais?"),
@@ -635,11 +639,11 @@ S(n=35, title='Wings of Ash', map=16, music=(15, 12), cfg=2, money=2400, maxdep=
     (('turn', 5), [('reinf', 'flock'), ('sound', 0x39), ('say', [(H(LANCE), "Another flock from the summit!")])]),
     (('alldead',), [('say', [
         (H(LANCE), "Garett. When this is over... the duel. I mean it this time."),
-        (G, "So do I. Winner buys the wine."),
+        (G, "Loser buys the wine. Bring your purse."),
+        (H(LANCE), "Two cups. Vesna promised me a seat at her table."),
         (H(MINA), "Boys."),
-        (HS(SERAPHINE), "The shrine is below. Mina, the old song has a last verse. It costs a life to sing it."),
-        (H(MINA), "...I know, mother. I have always known."),
-        (H(MINA), "Mother, if I sing it... will it hurt?"),
+        (H(MINA), "Mother always stopped here. One note short. Now I know why."),
+        (H(MINA), "If I finish it... will it hurt?"),
         (HS(SERAPHINE), "Only those who stay behind."),
         (G, "Mina?"),
         (H(MINA), "Nothing. Let's go."),
@@ -671,7 +675,9 @@ S(n=36, title='Labyrinth of Echoes', map=15, music=(5, 12), cfg=2, money=2600, m
         (H(MINA), "It's so hard not to sing... the song wants out."),
     ])]),
     (('dead', LICH), [('say', [
-        (HS(SERAPHINE), "The echoes are fading..."),
+        (H(MINA), "The echo is fading. Garett, hum one note into the ring."),
+        (G, "I can hear my voice in your harp!"),
+        (H(MINA), "Only while I let you in. One touch and both voices stop."),
         (G, "Mina. The last verse. What does it cost?"),
         (H(MINA), "...The singer's life. It can be sung once in a lifetime, and it takes that lifetime."),
         (G, "Then nobody sings it."),
@@ -705,15 +711,18 @@ S(n=37, title='The Last Melody', map=18, music=(7, 8), cfg=2, money=2800, maxdep
         (H(MINA), "It's not obeying her! Something inside it is fighting!"),
     ])]),
     (('dead', CALAIS), [('say', [
-        (E(0), "No... the power... it chose... Alfador's body... over me..."),
-        (G, "Calais..."),
-        (E(0), "I taught you letters... when you were six... I meant to save... the world..."),
-        (E(0), "Listen... Alfador's soul is still inside the Pale King..."),
+        (H(MINA), "That's my voice from the city! She's singing over it. One touch..."),
+        (E(0), "The echo! What have you done?"),
+        (H(MINA), "Take my voice. Finish the verse yourself. You'll die, but Chaos will be bound."),
+        (E(0), "And when I'm gone, who will stop the next war?"),
+        (G, "We will have to learn."),
+        (E(0), "Eyes ahead, Garett... just once more. Don't watch me die."),
+        (E(0), "The pact is under the throne. Chaos saw it in your father's mind. Alfador..."),
         (E(0), "...he fought me... every night... for a year..."),
         (E(0), "He holds Chaos... like a man holding a fire... in his bare hands... help him..."),
         (G, "Rest, teacher."),
         (H(BALDAROV), "She shot the arrow that killed me. I still can't hate her."),
-        (H(MINA), "The Pale King is coming. To Baltia. He means to take the throne... and you."),
+        (H(MINA), "The Pale King is flying to Baltia. If he burns that page we'll never know the last line."),
     ]), ('win',)]),
   ])
 
@@ -736,8 +745,8 @@ S(n=38, title='Father and Son', map=0, music=(6, 10), cfg=1, money=3000, maxdep=
         (H(BALDAROV), "My King... Alfador... if you are in there... fight it!"),
         (E(0), "Baldarov. My loyal dog. You broke your leash."),
         (H(BALDAROV), "No, my king. I am finally keeping it."),
-        (H(TIBERON), "And the royal chain on the Leviathan? Your work too?"),
-        (E(0), "My chain on the beast of Tide? A leash. I keep all my dogs on leashes."),
+        (E(0), "I chained the beast of Tide. I can chain every soul here. Bring me the pact!"),
+        (H(TIBERON), "Twelve boats slipped your chain, monster."),
     ])]),
     (('turn', 5), [('revive',), ('sound', 0x24), ('say', [(E(0), "Baltia's dead serve their king. Stand up, all of you."),
                                           (H(BALDAROV), "Those are Baltian soldiers... our own dead!"),
@@ -749,8 +758,9 @@ S(n=38, title='Father and Son', map=0, music=(6, 10), cfg=1, money=3000, maxdep=
         (H(BALDAROV), "I heard him. My king is still in there."),
     ])]),
     (('dead', PALE), [('say', [
-        (E(0), "Enough. This body is weary."),
-        (E(0), "I will wait for you in the Spire of Seneferia, little king."),
+        (H(BALDAROV), "The throne split! A page... His seal is still on it."),
+        (H(MINA), "The missing line! At the Spire a willing second voice may pay the singer's price."),
+        (E(0), "Then I shall tear the Spire down before you reach it!"),
         (G, "Father!"),
         (H(ALFADOR), "Garett... my boy... I am still here... come quickly... I cannot hold it much longer..."),
         (H(MINA), "That was his true voice."),
@@ -774,7 +784,8 @@ S(n=39, title='The Dead Wood', map=3, music=(2, 8), cfg=1, money=3000, maxdep=7,
         (H(LANCE), "I know this wood. My father died here, in the old war. Fighting beside Alfador."),
         (G, "Then let's honor him by getting through it."),
         (E(0), "Lance... my son... Alfador sold us both. Lay down your sword."),
-        (H(LANCE), "Father...? No. My father is dead. That thing is not him."),
+        (H(LANCE), "Don't answer when the dead call your name. My father taught me that."),
+        (H(MINA), "If kin answers kin, the whole host goes to rest. The living go with them."),
         (H(LANCE), "Garett, our duel. After the Spire. Promise me."),
         (G, "I promise."),
     ])]),
@@ -788,19 +799,19 @@ S(n=39, title='The Dead Wood', map=3, music=(2, 8), cfg=1, money=3000, maxdep=7,
         (H(LANCE), "Last time it worked, didn't it? Go!"),
     ])]),
     (('dead', GRAVEK), [('say', [
-        (E(0), "My son... you fight... like I taught you..."),
-        (H(LANCE), "You taught me a knight fights his own battles, Father. This was mine."),
-        (H(LANCE), "Rest now, Father. I'll be along shortly."),
+        (E(0), "Lance... can you hear me?"),
+        (H(LANCE), "Even the empty armor calls my name."),
     ])]),
     (('herodead', LANCE), [('say', [(H(LANCE), "Not like this... Garett... our duel..."), (G, "LANCE!")]), ('lose',)]),
     (('alldead',), [('music', 2), ('say', [      # p5 A8: the farewell under track 02, no fanfare after it (mechanics VJ)
-        (G, "Lance! We did it, we... Lance?"),
-        (HS(VESNA), "He's here. He's... badly hurt."),
-        (H(LANCE), "Ha... the wood took its toll after all..."),
-        (H(LANCE), "Garett... I think you win the duel... by default..."),
-        (G, "No! Mina, heal him!"),
-        (H(MINA), "I'm trying...!"),
-        (H(LANCE), "Princess... Vesna... sorry... I won't see Dalsis rebuilt..."),
+        (G, "Their armor is filling up again! We'll never get through!"),
+        (H(LANCE), "Vesna saved my life once. Tell her what I did with it."),
+        (G, "Lance, don't answer him!"),
+        (H(LANCE), "I hear you, Father. I'm here."),
+        (H(MINA), "The lights in the trees... all going out. Lance, your hands!"),
+        (H(LANCE), "Seems you won our duel."),
+        (G, "We haven't even crossed swords!"),
+        (H(LANCE), "I know..."),
         (H(LANCE), "Garett... buy the wine anyway..."),
         (HS(VESNA), "Lance..."),
         (G, "...Rest, Black Knight. You were the best of us."),
@@ -824,21 +835,22 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
         (E(0), "You came, little king. With the Songkeeper. How generous."),
         (G, "Let my father go."),
         (E(0), "He made a deal. Twenty years of peace for his body. I am owed."),
-        (H(MINA), "Garett. When he falls, I'll sing the last verse."),
-        (G, "Mina, no!"),
-        (H(MINA), "Someone has to pay the price."),
-        (G, "...Then we fight first and argue after."),
+        (H(MINA), "When he falls I'll sing. I know what it costs."),
+        (G, "Then let me be the second voice."),
+        (H(MINA), "Let me choose when the time comes."),
+        (G, "I promise."),
         (G, "Everyone! For Baltia, for Dalsis, for every soul he took!"),
     ])]),
     (('dead', PALE), [('reinf', 'chaos'), ('sethp', CHAOS, 30), ('sound', 0x2A), ('music', 0x10), ('say', [
         (H(ALFADOR), "Garett... the body is broken... Chaos is coming out of it..."),
         (E(7), "I AM CHAOS. WITHOUT A BODY, I AM EVERYWHERE."),
-        (H(MINA), "Now! The last verse...!"),
-        (H(ALFADOR), "No, child. The price is a life. Let it be a life already spent."),
-        (G, "Father?"),
-        (G, "Father's ring... it's singing!"),
-        (H(ALFADOR), "Lirien's ring. It lets my voice reach the song. Mina, sing to it."),
-        (H(ALFADOR), "Strike it, Garett. When Warsong sings, I will hold it still. One last time."),
+        (G, "Mina. What do you need me to do?"),
+        (H(MINA), "Hold Warsong. Whatever you hear, don't let go."),
+        (G, "The ring... I haven't sung yet."),
+        (H(ALFADOR), "Mina... may I?"),
+        (H(MINA), "Do you know how the song ends?"),
+        (H(ALFADOR), "Your mother asked me that. I never let her finish."),
+        (H(MINA), "Come in after me."),
     ])]),
     (('dead', CHAOS), [('say', [
         (E(7), "YOU CANNOT DESTROY WHAT THE WORLD CREATES..."),
@@ -854,10 +866,41 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
         (H(MINA), "He's gone. And... I'm still here. He paid my price."),
         (GS(MINA), "Then stay, Mina. Stay with me."),
         (H(MINA), "Ask me properly, Your Majesty. When the bells ring again."),
-        (G, "Then we live. All of us. For him, for Lance, for everyone."),
-        (G, "Let's go home."),
+        (G, "Listen... the ring. Those are the bells of Baltia!"),
+        (H(MINA), "Well, Your Majesty? I'm listening."),
+        (G, "Mina, will you marry me?"),
+        (H(MINA), "Yes. Now take me home."),
     ]), ('setclass', LANCE, DRAGONLORD), ('win',)]),
   ])
+
+# ---- 2026-12-18 balance pass (docs/balance.md): the bosses of Part II grow scenario by scenario ----
+# (scenario, character) -> HP at the start of the battle (above 10: the 'sethp' event; the map and battle panels
+# show it, the attack budget stays 10, see content.boss_max_hp).  An existing 'sethp' of the boss is raised,
+# otherwise a turn-1 event is added.
+BOSS_HP = {
+    (24, VORN): 12, (25, LEVIATHAN): 14, (26, BALDAROV): 12, (28, GRAVEK): 14, (30, CRANE): 14,
+    (31, CALAIS): 16, (33, BALDAROV): 18, (34, HADRIAN): 16, (35, ASHWYRM): 20, (36, LICH): 20,
+    (37, CALAIS): 24, (38, PALE): 22, (39, GRAVEK): 18, (40, PALE): 26, (40, CHAOS): 34,
+}
+
+
+def _boss_hp():
+    for spec in SCEN:
+        n = spec['n']
+        want = {c: hp for (k, c), hp in BOSS_HP.items() if k == n}
+        if not want: continue
+        seen = set()
+        for _, acts in spec['events']:
+            for i, a in enumerate(acts):
+                if a[0] == 'sethp' and a[1] in want:
+                    acts[i] = ('sethp', a[1], want[a[1]]); seen.add(a[1])
+        start = [(c, hp) for c, hp in want.items() if c not in seen]
+        assert all(any(u[0] == c for u in spec['enemies']) for c, _ in start), n     # on the field from turn 1
+        if start:
+            spec['events'].append((('turn', 1), [('sethp', c, hp) for c, hp in start]))
+
+
+_boss_hp()
 
 import os as _os
 if True:      # the redrawn maps' unit moves (saga/draftmoves.py, 2026-12-19)

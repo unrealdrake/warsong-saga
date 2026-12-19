@@ -20,7 +20,7 @@ Warsong Saga is built by `saga/build.py` from `rom/Warsong (USA).gen` into `out/
 - Per-class tables hidden inside code: $FCBE (combat animation handlers), $FD74 (combat graphics), class+29 icons at $DF66/$DF82; any new class id must be covered there or the combat scene jumps to garbage.
 - UI limits: hire window 3 troop kinds, item window 9 items + END; merc price is class field +$62 (not +$64).
 - Full regression: `SAGA_DEBUG=1 python saga/build.py ... out/dbg.gen` then `TURNS=4 python saga/test_all.py out/dbg.gen 1 40 -j 6` (RAM-driven, ~10 min).
-- In-game text must be English ASCII (no Cyrillic in font); dialogue box 22 chars x 4 lines; use backtick for apostrophe (text.py converts).
+- In-game text is Russian (see docs/saga.md, section "Русская версия"). Story strings stay English in saga/story*.py as KEYS; the Russian is looked up in saga/rutr/ru_*.txt by index (python tools/ru_sheet.py FROM TO, tools/ru_check.py). Dialogue box 22 chars x 4 lines; use backtick for apostrophe (text.py converts).
 - Combat scene draws troops with palette line 0 (true colours); the battle map tints the same tiles with team lines 2/3. New sprite art must use line-0 indices (pixelart.HW map) or it looks wrong in combat.
 - Original engine bug: reinforcement placement ($145A4 commander, $146EE troops) walks the 24-entry offset table at $31B92 with no end check -> endless loop when the entry area is crowded. Patched in content.py; keep reinforcement/wave spawns in open areas anyway.
 - Part I maps overwrite table entries 0..19; Part II must copy map/ai16/waypts from a snapshot (orig_t in campaign.py), not from t[] after Part I is built.

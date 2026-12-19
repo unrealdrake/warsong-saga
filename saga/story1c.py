@@ -20,7 +20,7 @@ def S(**kw):
 
 # ====================================================================== 1  Escape from Baltia
 S(n=1, music=(7, 10), cfg=1, money=1000, maxdep=2, fixed=(HERALD,),     # B14
-  obj=('Garett reaches south road', '', 'Garett falls'),
+  obj=('Garett reaches south road', '', "Garett or Baldarov falls"),
   deploy=[(19, 4), (21, 4)],
   allies=[(ALFADOR, KING, 2, 19, 2, 4, 65), (CALAIS, WARLOCK, 4, 12, 9, 4, GUARD), (SABRA, 3, 4, 27, 9, 4, 65),
           (TIBERON, CROCK, 5, 19, 13, 4, MERMAN)],
@@ -48,7 +48,7 @@ S(n=1, music=(7, 10), cfg=1, money=1000, maxdep=2, fixed=(HERALD,),     # B14
         (H(BALDAROV), "No time, Prince! Geryon holds the south road. Break through, or take the west ford!"),
     ])]),
     (('dead', HERALD), [('say', [(H(HERALD), "A shadow cannot be cut, prince.")])]),
-    (('dead', ALFADOR), [('clear', ALFADOR), ('script', 0x339D4), ('say', [(G, "FATHER! No...!"), (0x5B, "The King has fallen! Baltia is lost!")])]),
+    (('dead', ALFADOR), [('clear', ALFADOR), ('script', 0x339D4), ('say', [(G, "FATHER! No...!"), (0x5B, "We lost sight of the King!")])]),
     (('dead', CALAIS), [('clear', CALAIS), ('say', [(H(CALAIS), "Not... like this... not before..."),
                                  (0x5B, "Lady Calais is down! The gate cannot hold!")])]),
     (('dead', SABRA), [('clear', SABRA), ('say', [(H(SABRA), "Not a scratch... this time..."),
@@ -57,7 +57,7 @@ S(n=1, music=(7, 10), cfg=1, money=1000, maxdep=2, fixed=(HERALD,),     # B14
                                   (0x5B, "Tiberon is down! The castle is lost!")])]),
     (('dead', GERYON), [('say', [(E(0), "Gah... the road is yours... for now!")])]),
     (('herodead', GARETT), [('say', [(G, "I... cannot go on...")]), ('lose',)]),
-    (('herodead', BALDAROV), [('say', [(H(BALDAROV), "My oath... not yet... fulfilled...")])]),
+    (('herodead', BALDAROV), [('say', [(H(BALDAROV), "My oath... not yet... fulfilled...")]), ('lose',)]),
     (('charrect', GARETT, 12, 29, 26, 31), [('script', 0x33C22), ('win',)]),
   ])
 
@@ -129,7 +129,7 @@ S(n=3, music=(6, 8), cfg=3, money=750, maxdep=2,
 # ====================================================================== 4  Wood of Dead Souls
 S4_ARRIVAL = [(H(THORNE), "Charge! For Sulras!"), (H(MINA), "Garett! I brought the Duke's guard!"),
               (G, "Mina?! I told you to stay in Sulras!"),
-              (H(MINA), "And I told you: whoever hunts me will follow me anyway.")]
+              (H(MINA), "I saw the trap. I chose to ride back and get you out.")]
 S4_VICTORY = [(0x5B, "They're falling back into the swamp!"),
               (G, "I saw a figure in a white mask on the hill... then nothing."),
               (H(THORNE), "The Duke sent us after you, Prince. Sulras pays its debts."),
@@ -157,7 +157,14 @@ S(n=4, music=(7, 12), cfg=1, money=800, maxdep=3, fixed=(HERALD,), press=1.3,   
     (('dead', HERALD), [('say', [(H(HERALD), "Not today. The song is not ripe yet.")])]),
     # K1: Mina and Thorne join the party however early the battle is won (their reinforcement comes on turn 4)
     (('turn', 9), [('say', S4_VICTORY), ('item', 1 << 6), ('setclass', MINA, CLERIC), ('setclass', THORNE, 2), ('win',)]),
-    (('alldead',), [('say', S4_VICTORY), ('item', 1 << 6), ('setclass', MINA, CLERIC), ('setclass', THORNE, 2), ('win',)]),
+    (('alldead', 0, 4), [('say', [
+        (0x5B, "Riders from Sulras!"),
+        (G, "You found us!"),
+        (H(MINA), "I followed your tracks. Next time, let me choose."),
+        (H(THORNE), "The Duke also sent this Cross. Blessed by the old abbey."),
+        (G, "You both ride with us."),
+    ]), ('item', 1 << 6), ('setclass', MINA, CLERIC), ('setclass', THORNE, 2), ('win',)]),
+    (('alldead', 4), [('say', S4_VICTORY), ('item', 1 << 6), ('setclass', MINA, CLERIC), ('setclass', THORNE, 2), ('win',)]),
   ])
 
 # ====================================================================== 5  The Imperial Vanguard
@@ -258,7 +265,10 @@ S(n=9, music=(6, 10), cfg=2, money=1200, maxdep=7,
     (('turn', 6), [('reinf', 'kraken'), ('script', 0x36084)]),
     (('turn', 7), [('reinf', 'lance'), ('script', 0x36132)]),
     (('turn', 9), [('script', 0x3620A)]),
-    (('charrect', GARETT, 0, 0, 63, 4), [('script', 0x361D2), ('win',)]),
+    (('charrect', GARETT, 0, 0, 63, 4), [('script', 0x361D2), ('say', [
+        (0x5B, "Orders from Lance at the ferry. Free passage for villagers of both kingdoms."),
+        (G, "Leave the ferry standing."),
+    ]), ('win',)]),
     (('dead', LANCE_E), [('say', [(H(LANCE_E), "Hngh... fall back! This isn't over, Garett!")])]),
   ])
 
@@ -337,7 +347,7 @@ S(n=13, music=(6, 8), cfg=2, money=1400, maxdep=7,
     (('rect', 14, 16, 18, 20), [('unpetrify',), ('script', 0x371F2), ('script', 0x372C0)]),
     (('turn', 3), [('say', [(0x5C, "That statue by the well... it wears the armor of a Dalsis knight.")])]),   # ST-05
     (('turn', 8), [('reinf', 'third'), ('say', [(0x5C, "Another basilisk from the south gate!")])]),
-    (('alldead',), [('script', 0x372F2), ('item', 1 << 8), ('win',)]),
+    (('alldead',), [('unpetrify',), ('say', [(0x5B, "The mirror catches the light. The last stone cracks away.")]), ('script', 0x372F2), ('item', 1 << 8), ('win',)]),
     (('herodead', LANCE), [('say', [(H(LANCE), "Not like this... Garett... our duel..."),
                                 (0x5B, "The Black Knight has fallen!")]), ('lose',)]),
   ])
@@ -369,7 +379,11 @@ S(n=14, music=(7, 12), cfg=2, money=1500, maxdep=6, band=(1, 0),   # B10: levels
         (0x5B, "The moon... I can't hold it back... GET AWAY FROM ME!"),
         (0x000, "The guard captain was bitten! The moon is twisting him too!"),
     ])]),
-    (('alldead',), [('say', [      # ST-06: a victory text instead of a mid-battle line
+    (('alldead', 2, 8), [('say', [
+        (0x5B, "The moon is still low! The bitten are waking up. My sister knows me again!"),
+        (G, "Get them indoors before moonrise. Leave no one out here."),
+    ]), ('win',)]),
+    (('alldead', 8), [('say', [
         (G, "It's over. The moon is setting."),
         (0x5C, "Highness... the chimeras. They're shrinking back into people. Our neighbors."),
         (0x5B, "The priests left only empty robes. And a white mask nailed to the well."),

@@ -16,6 +16,9 @@ import struct
 from asm68k import assemble
 
 CATCH_SMALL, CATCH_BIG = 3, 8      # ranks behind the party average (10 ranks = one class tier)
+# 2026-12-18 balance pass: experience percent of every scenario (kills and spells, before the catch-up factor):
+# Part II enemies are veterans and the party needs ~2 more tiers' worth of levels there (docs/balance.md)
+XP_PCT = [100] * 10 + [110] * 10 + [130] * 20
 HEAL_XP = 3                         # extra experience per unit inside a healing spell's area
 
 
@@ -42,6 +45,8 @@ def apply(b):
     r = b.rom
     t = tiers(b)
     a_t = r.add(bytes(t))
+    assert len(XP_PCT) == 40
+    a_pct = r.add(b''.join(struct.pack('>H', v) for v in XP_PCT) + struct.pack('>H', 100) * 8)
     cat = list(b.SPELL_CAT)
     heal = bytes([1 if c == 2 else 0 for c in cat] + [0] * (64 - len(cat)))
     a_h = r.add(heal)
@@ -50,7 +55,14 @@ def apply(b):
     src = f'''
 ; d0 = experience percent for unit a1 (100 / 150 / 200)
 CATCH:  movem.l d1-d7/a0-a4,-(sp)
-        move.w  #100,d6
+        move.w  $ffffaeac.w,d6          ; scenario index 0..39: its experience percent
+        andi.w  #$3f,d6
+        cmpi.w  #48,d6
+        bcs.w   ca_p
+        moveq   #47,d6
+ca_p:   add.w   d6,d6
+        lea     ${a_pct:x}.l,a0
+        move.w  0(a0,d6.w),d6
         cmpi.b  #10,1(a1)
         bcc.w   ca_x
         move.w  a1,d5
@@ -101,13 +113,15 @@ ca_n:   lea     64(a0),a0
         mulu.w  #{CATCH_BIG},d0
         cmp.w   d0,d1
         bcs.w   ca_1
-        move.w  #200,d6
+        add.w   d6,d6
         bra.w   ca_x
 ca_1:   move.w  d2,d0
         mulu.w  #{CATCH_SMALL},d0
         cmp.w   d0,d1
         bcs.w   ca_x
-        move.w  #150,d6
+        move.w  d6,d0
+        lsr.w   #1,d0
+        add.w   d0,d6
 ca_x:   move.w  d6,d0
         movem.l (sp)+,d1-d7/a0-a4
         rts

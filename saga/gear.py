@@ -30,15 +30,24 @@ NEW_SPELLS = {
     20: ('Requiem', 10, 12, 3, 6),
     21: ('Chain Bolt', 3, 5, 0, 9),           # 1 / 4.0 / 3   (was 6 MP): a cheap long-range sniper bolt
     22: ('Doom', 12, 5, 5, 6),                # 6 / 4.0 / 12  (was 16 MP)
+    # 2026-12-18 balance pass (docs/balance.md): five spells for the tier-4 heroes and the last bosses
+    23: ('Inferno', 10, 8, 2, 6, 0x3f),       # 3 / 5.0 / 10  a small, very hot fire (Star Ranger, Dragon Lord)
+    24: ('Starfall', 24, 6, 8, 9, 0x1f),      # 9 / 4.5 / 24  the great mass cast: stars on the whole front (Archsage; Chaos)
+    25: ('Sanctuary', 14, 11, 5, 6),          # 6 / heal      a mass Healing 3 (High King, Songkeeper)
+    26: ('Judgment', 8, 5, 1, 8, 0x7f),       # 2 / 5.5 / 8   a long holy strike at one spot, the boss killer (Hierophant, Seraph)
+    27: ('Blade Storm', 8, 7, 2, 2, 0x3f),    # 3 / 5.0 / 8   a whirl of blades around the caster's front (Sword Saint, Spellblade)
 }
-N_SPELLS = 23
+N_SPELLS = 28
 # spell lists of classes (overrides content.NEW_CLASSES)
 # B2: the AI keeps only the LAST spell of every category ($1B98C: attack <9 and 16..18/21/22, healing 9..11/19,
 # sleep 12/20, confusion 13), so the spell an enemy is meant to cast must come last in its category
 CLASS_SPELLS = {
-    92: [10, 22, 1], 93: [18, 4, 9], 94: [6, 10, 13], 96: [21, 7, 10], 99: [17, 3, -1],
-    100: [17, 6, 21], 101: [19, 12, 5], 102: [19, 20, 11], 103: [5, 19, 10],
+    # at most 3 spells: the engine reads the list up to a -1 (a 4th spell leaves no end mark and the magic menu
+    # runs into the next class fields and crashes)
+    91: [4, 27], 92: [10, 22, 25], 93: [18, 4, 9], 94: [6, 10, 23], 96: [21, 27, 10], 99: [17, 3, 23],
+    100: [17, 21, 24], 101: [19, 12, 26], 102: [19, 20, 25], 103: [26, 19, 10],
     104: [6, 20, 22], 106: [7, 18, 12], 107: [20, 13, 17], 111: [19, 13, 22], 112: [1, 18, 12],
+    63: [5, 10, 24],      # Chaos of S40: Starfall is its last attack spell (the AI casts it)
 }
 
 
@@ -57,6 +66,7 @@ def apply(b):
     rng = bytes(it[7] & 0xFF for it in ITEMS) + bytes(6)
     spb = bytes(it[8] & 0xFF for it in ITEMS) + bytes(6)
     a_names, a_at, a_df = r.add(bytes(names)), r.add(at), r.add(df)
+    b.A_ITEM_NAMES, b.N_ITEM_NAMES = a_names, len(names) // 16
     a_rad, a_lat, a_ldf = r.add(rad), r.add(lat), r.add(ldf)
     a_mph, a_rng, a_spb = r.add(mph), r.add(rng), r.add(spb)
     r.repoint([0x135F2], 0x2BDBA, a_names, 'item names')
@@ -167,6 +177,7 @@ SPB:    moveq   #0,d3
         if len(NEW_SPELLS[sid]) > 5: recd[12] = NEW_SPELLS[sid][5]
         ptrs.append(r.add(bytes(recd)))
     a_sn, a_mp = r.add(bytes(names)), r.add(bytes(mp))
+    b.A_SPELL_NAMES, b.N_SPELL_NAMES = a_sn, len(names) // 16
     a_sp = r.add(b''.join(p.to_bytes(4, 'big') for p in ptrs))
     r.repoint([0x10828], 0x2BE82, a_sn, 'spell names')
     mp_sites = [s for s in r.find_long_refs(0x2BF62, 0x200, 0x23000)]
@@ -188,7 +199,7 @@ c_2:    move.w  #2,d0
         rts
 c_4:    move.w  #4,d0
         rts"""
-    a_ai = r.alloc(0x80)
+    a_ai = r.alloc(0x100)
     code_ai, _ = assemble(src, a_ai)
     r.put(a_ai, code_ai)
     r.patch(0x1B9F4, bytes.fromhex('4ef9') + a_ai.to_bytes(4, 'big') + bytes.fromhex('4e71') * 6,

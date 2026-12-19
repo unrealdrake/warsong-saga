@@ -307,7 +307,7 @@ tp_no:  movem.l (sp)+,d0-d3
     # ---- combat effects: palette flashes and spell-shaped magic strikes (art in fx.py) ----
     import fx
     a_sets = r.add(b''.join(fx.SETS[k]() for k in fx.KINDS))
-    ktab = bytes(fx.KINDS.index(fx.SPELL_KIND.get(sp, 'dark')) for sp in range(24))
+    ktab = bytes(fx.KINDS.index(fx.SPELL_KIND.get(sp, 'dark')) for sp in range(32))
     a_ktab = r.add(ktab)
     a_kov = r.add(bytes(fx.KINDS.index(fx.CLASS_KIND[c]) if c in fx.CLASS_KIND else 0xFF for c in range(128)))   # UI-13
     a_szc, a_szb = r.add(bytes([0, 7, 0, 0])), r.add(bytes([0, 15, 0, 0]))   # 16x32, 32x32 sprites
@@ -569,7 +569,7 @@ MAGFX:  movem.l d0-d7/a0-a2,-(sp)
         moveq   #4,d1
 mf_lp:  move.w  (a0)+,d0
         ble.w   mf_nx
-        cmpi.w  #24,d0
+        cmpi.w  #32,d0
         bcc.w   mf_nx
         lea     ${a_ktab:x}.l,a2
         moveq   #0,d1

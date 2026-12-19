@@ -1,0 +1,4638 @@
+[
+[
+"He rebuilt Anzel and trained a new generation of knights who swear to people, not crowns.",
+"epilogue"
+],
+[
+"Anzel stands. Always.",
+"epilogue"
+],
+[
+"He laid his sword on Alfador's tomb and spent his last years guarding it, at peace at last.",
+"epilogue"
+],
+[
+"My king... it is done.",
+"epilogue"
+],
+[
+"He went home to Sulras as captain of the guard, and never lost a gate again.",
+"epilogue"
+],
+[
+"The south gate held.",
+"epilogue"
+],
+[
+"He wrote down the true story of the pact, so that no king would ever sell tomorrow again.",
+"epilogue"
+],
+[
+"Alfador, rest now.",
+"epilogue"
+],
+[
+"He raised Valk from the lake and became admiral of the joint fleet of Baltia and Dalsis.",
+"epilogue"
+],
+[
+"The tide brought us home.",
+"epilogue"
+],
+[
+"She left to wander the world, a sword for those who cannot defend themselves.",
+"epilogue"
+],
+[
+"Just a scratch... again.",
+"epilogue"
+],
+[
+"She married Garett and became Queen of Baltia. Her songs never sealed anything again.",
+"epilogue"
+],
+[
+"I can still sing...",
+"epilogue"
+],
+[
+"Vesna buried him in the Dead Wood beside his father. Each spring she brings two cups of wine.",
+"epilogue"
+],
+[
+"With Empress Vesna he signed the Peace of Ashes. Warsong sleeps in a vault with no lock.",
+"epilogue"
+],
+[
+"Father... Lance...",
+"epilogue"
+],
+[
+"Listen, little humans. As long as you fight each other, I will return. But perhaps... not for a very long time...",
+"epilogue"
+],
+[
+"Father, Lance, Calais... so many songs ended so that ours could go on. I do not know if we saved the world or only bought it time. But if Chaos ever returns, it will find no bargains here, only people who remember. Rest now, all of you. ",
+"epilogue"
+],
+[
+"King Alfador! Dalsis banners on every hill. The castle is surrounded!",
+"dialog"
+],
+[
+"So Pythion finally came for it...",
+"dialog"
+],
+[
+"Garett, you must flee to Sulras. Duke Carleon will shelter you.",
+"dialog"
+],
+[
+"Flee? Father, I won't leave you to fight alone!",
+"dialog"
+],
+[
+"Listen. They believe Warsong sleeps in our vault. It does not. It never did.",
+"dialog"
+],
+[
+"What...? Then where is it?",
+"dialog"
+],
+[
+"No time. Take this ring. If it ever begins to sing, follow the song. Promise me.",
+"dialog"
+],
+[
+"Your Highness, the enemy is moving!",
+"dialog"
+],
+[
+"Baldarov. Guard my son with your life.",
+"dialog"
+],
+[
+"I swore that oath to you long ago, my king. I will keep it.",
+"dialog"
+],
+[
+"We will hold the gate. Go, Prince!",
+"dialog"
+],
+[
+"Go now! And Garett... forgive me.",
+"dialog"
+],
+[
+"This is our last chance! Hold them here, for Baltia!",
+"dialog"
+],
+[
+"My spells end here, but you will not pass!",
+"dialog"
+],
+[
+"I am Tiberon of the tide-guard! Get past me first, if the sea allows it!",
+"dialog"
+],
+[
+"For the Prince! Buy him every second you can!",
+"dialog"
+],
+[
+"Live, Garett... and do not become what I became.",
+"dialog"
+],
+[
+"Father... I couldn't even escape... forgive me...",
+"dialog"
+],
+[
+"We broke their line! But they will regroup soon.",
+"dialog"
+],
+[
+"Father, I will return with an army from Sulras. Hold on until then!",
+"dialog"
+],
+[
+"Commanders! Every wounded man inside the walls. Every one!",
+"dialog"
+],
+[
+"Yes, Your Majesty.",
+"dialog"
+],
+[
+"And Calais... if the inner gate falls, burn the archive. Nothing must reach Pythion.",
+"dialog"
+],
+[
+"...The old records? Understood.",
+"dialog"
+],
+[
+"Tiberon. Stay alive.",
+"dialog"
+],
+[
+"The sea never takes me, sire.",
+"dialog"
+],
+[
+"Prince, the postern road is open. We go now.",
+"dialog"
+],
+[
+"What archive? What is Father hiding...?",
+"dialog"
+],
+[
+"I'm sorry you had to escort a stranger like me all this way.",
+"dialog"
+],
+[
+"Sulras was on our road anyway, Mina. Do you always hum that tune?",
+"dialog"
+],
+[
+"My mother taught it to me. Strange... your ring is glowing.",
+"dialog"
+],
+[
+"Riders in the trees. Those aren't Dalsis colors.",
+"dialog"
+],
+[
+"Bandits! The gate of Sulras is close. Break through together!",
+"dialog"
+],
+[
+"They are looking at me... why me?",
+"dialog"
+],
+[
+"More of them behind us!",
+"dialog"
+],
+[
+"Run for the city!",
+"dialog"
+],
+[
+"That's the girl who sings! Take her alive, kill the rest!",
+"dialog"
+],
+[
+"The walls are right ahead! Don't stop now!",
+"dialog"
+],
+[
+"I'm right behind you!",
+"dialog"
+],
+[
+"Mina, are you hurt?",
+"dialog"
+],
+[
+"Only scared. They called me 'the girl who sings'...",
+"dialog"
+],
+[
+"Prince Garett? By the Light, it is you!",
+"dialog"
+],
+[
+"Prince?!",
+"dialog"
+],
+[
+"Duke Carleon!",
+"dialog"
+],
+[
+"Why is the heir of Baltia running through bandit country?",
+"dialog"
+],
+[
+"Dalsis besieged Baltia. Father sent me for troops.",
+"dialog"
+],
+[
+"And these bandits hunted Mina, not us.",
+"dialog"
+],
+[
+"Hunted a girl? Odd... Alfador and I once knew a woman who sang like that.",
+"dialog"
+],
+[
+"Rest tonight. Tomorrow we talk about your father's ring.",
+"dialog"
+],
+[
+"Thank you, Duke Carleon!",
+"dialog"
+],
+[
+"Mina... I couldn't protect even one person...",
+"dialog"
+],
+[
+"Don't let her escape! The Herald pays in gold!",
+"dialog"
+],
+[
+"Garett! Garett, over here!",
+"dialog"
+],
+[
+"Mina!",
+"dialog"
+],
+[
+"Garett, wake up! The city is burning!",
+"dialog"
+],
+[
+"Mina? What happened?",
+"dialog"
+],
+[
+"The bandits came back with hundreds more. They are shouting my name in the streets!",
+"dialog"
+],
+[
+"Then they came for you. Hide in the church, and don't come out!",
+"dialog"
+],
+[
+"Please... don't die because of me.",
+"dialog"
+],
+[
+"Prince, their leader drills them like soldiers. Someone is paying for this.",
+"dialog"
+],
+[
+"Thorne, captain of the south gate. My men are yours, Highness.",
+"dialog"
+],
+[
+"Hold the streets! Drive every last one of them out of Sulras!",
+"dialog"
+],
+[
+"Gaaah! The Herald... promised... the song would be... ours...",
+"dialog"
+],
+[
+"The Herald? Who sent you?!",
+"dialog"
+],
+[
+"Your Highness, a wounded rider from Baltia!",
+"dialog"
+],
+[
+"Prince... Baltia's walls have fallen.",
+"dialog"
+],
+[
+"Sabra! My father?",
+"dialog"
+],
+[
+"Taken alive. Pythion's men chained him and rode east. He ordered me out before the end.",
+"dialog"
+],
+[
+"Alive... then there is still time. Duke Carleon, I march at dawn!",
+"dialog"
+],
+[
+"I will follow with the main army. Do not wait for me.",
+"dialog"
+],
+[
+"Let me ride with you.",
+"dialog"
+],
+[
+"Your wound is deep, Sabra.",
+"dialog"
+],
+[
+"Then I will bleed on the road instead of in a bed. The King gave me this for you.",
+"dialog"
+],
+[
+"Father's Great Sword... he always said it was too heavy for me.",
+"dialog"
+],
+[
+"Garett. Take me too. Whoever hunts me will follow me anyway.",
+"dialog"
+],
+[
+"Garett... I'm sorry... I can't sing anymore...",
+"dialog"
+],
+[
+"Hold every street! Not one house falls!",
+"dialog"
+],
+[
+"Burn the south quarter! Find the singing girl!",
+"dialog"
+],
+[
+"This forest is too quiet.",
+"dialog"
+],
+[
+"The locals call it the Wood of Dead Souls, Highness. Nobody goes in.",
+"dialog"
+],
+[
+"Wait... something is moving between the roots.",
+"dialog"
+],
+[
+"Slimes! Dozens of them, and they're surrounding us!",
+"dialog"
+],
+[
+"Slimes don't hunt in formation! Somebody is herding them!",
+"dialog"
+],
+[
+"Close ranks! Here they come!",
+"dialog"
+],
+[
+"They flank like trained soldiers... Who is giving the orders?",
+"dialog"
+],
+[
+"Charge! For Sulras!",
+"dialog"
+],
+[
+"Garett! I brought help!",
+"dialog"
+],
+[
+"Mina? How did you find us?",
+"dialog"
+],
+[
+"They're falling back into the swamp!",
+"dialog"
+],
+[
+"I saw a figure in a white mask on the hill... then nothing.",
+"dialog"
+],
+[
+"The Duke sent us after you, Prince. Sulras pays its debts.",
+"dialog"
+],
+[
+"You came at the right moment, Thorne.",
+"dialog"
+],
+[
+"The Duke also sent this Cross. Blessed by the old abbey.",
+"dialog"
+],
+[
+"Its light burns the swamp-things. We will need it.",
+"dialog"
+],
+[
+"Garett... the slimes moved toward me every time I hummed.",
+"dialog"
+],
+[
+"Then we will learn why, together.",
+"dialog"
+],
+[
+"They hate fire and light! Burn them back!",
+"dialog"
+],
+[
+"Baltian banners on the ridge, Sir Lance!",
+"dialog"
+],
+[
+"Form ranks. No looting, no killing of the wounded. Those are my orders.",
+"dialog"
+],
+[
+"Yes, sir!",
+"dialog"
+],
+[
+"So the Prince of Baltia lives. Good. I would hate to win this war against cowards.",
+"dialog"
+],
+[
+"Beyond this ridge lies Baltia. Father, wait for me.",
+"dialog"
+],
+[
+"The Black Knight himself guards the pass...",
+"dialog"
+],
+[
+"We don't retreat. Stay together, and stay alive!",
+"dialog"
+],
+[
+"I am Lance Kalzas, the Black Knight of Dalsis! Show me your steel!",
+"dialog"
+],
+[
+"...You fight with your heart, Prince. Your father fought with his secrets.",
+"dialog"
+],
+[
+"What do you know about my father?!",
+"dialog"
+],
+[
+"That Pythion is not the man I swore to. Something whispers to him at night.",
+"dialog"
+],
+[
+"We will meet again.",
+"dialog"
+],
+[
+"Wait, Lance!",
+"dialog"
+],
+[
+"Prince Garett!",
+"dialog"
+],
+[
+"To Baltia! We take back what is ours!",
+"dialog"
+],
+[
+"Prince! Behind you! Arrgh!",
+"dialog"
+],
+[
+"Baldarov!",
+"dialog"
+],
+[
+"A black arrow! From the trees! Find the archer!",
+"dialog"
+],
+[
+"Baldarov, hold on! Stay with me!",
+"dialog"
+],
+[
+"The arrow... it's cold... colder than death...",
+"dialog"
+],
+[
+"Don't talk. Mina, help him!",
+"dialog"
+],
+[
+"Prince... I swore... to the King... forgive me...",
+"dialog"
+],
+[
+"Baldarov! BALDAROV!",
+"dialog"
+],
+[
+"He's gone, Highness... wait, where is his body? It was right here!",
+"dialog"
+],
+[
+"Find him! I will not leave him to the crows!",
+"dialog"
+],
+[
+"Only blood on the grass, Highness... and frost.",
+"dialog"
+],
+[
+"Strike their commanders! Without leaders the ranks will break!",
+"dialog"
+],
+[
+"Hold the line! Do not underestimate them!",
+"dialog"
+],
+[
+"Sir!",
+"dialog"
+],
+[
+"As you command.",
+"dialog"
+],
+[
+"Ha! Baltia's whelp comes knocking at his own door!",
+"dialog"
+],
+[
+"Our home... I wish Baldarov could see these walls again.",
+"dialog"
+],
+[
+"Your Highness, the gate is open. A trap!",
+"dialog"
+],
+[
+"Then we walk into it with swords drawn. Follow me!",
+"dialog"
+],
+[
+"I am Geryon, warden of this conquered heap! You will die in your father's hall!",
+"dialog"
+],
+[
+"Geryon... you sit in my father's chair.",
+"dialog"
+],
+[
+"Beaten by a boy... your father bargained in the Shrine of Seneferia!",
+"dialog"
+],
+[
+"The Shrine? Speak plainly!",
+"dialog"
+],
+[
+"Ask Alfador... who paid... for his victory... Hail Dalsis!",
+"dialog"
+],
+[
+"Search the castle. Free every prisoner!",
+"dialog"
+],
+[
+"Prince! They kept us in the cellars. I am ashamed.",
+"dialog"
+],
+[
+"Never be ashamed of surviving, Tiberon.",
+"dialog"
+],
+[
+"Garett!",
+"dialog"
+],
+[
+"Calais! You're alive!",
+"dialog"
+],
+[
+"Listen. Pythion did not find Warsong here.",
+"dialog"
+],
+[
+"He took your father instead, to make him talk.",
+"dialog"
+],
+[
+"Father said the sword never was in the vault.",
+"dialog"
+],
+[
+"Twenty years ago, in the war on Seneferia's cult, Alfador did a terrible thing to win.",
+"dialog"
+],
+[
+"He bound an ancient Evil into the sword's song... and then hid the song itself.",
+"dialog"
+],
+[
+"Hid a song? Where?",
+"dialog"
+],
+[
+"In a bloodline. A family of singers. I burned the records, as he ordered.",
+"dialog"
+],
+[
+"Every page. I remember none of it, of course.",
+"dialog"
+],
+[
+"...Mina.",
+"dialog"
+],
+[
+"Then Pythion wants the girl as much as the sword.",
+"dialog"
+],
+[
+"And so does whatever whispers to Pythion.",
+"dialog"
+],
+[
+"Father, I'll bring you home. And then you'll tell me everything.",
+"dialog"
+],
+[
+"I found my shield in the armory. Tiberon of the tide-guard rides with you.",
+"dialog"
+],
+[
+"The castle is nearly ours! Push forward!",
+"dialog"
+],
+[
+"Anzel still stands? Crush it before Baltia's prince arrives!",
+"dialog"
+],
+[
+"Yes, Captain Momus!",
+"dialog"
+],
+[
+"They just keep coming...",
+"dialog"
+],
+[
+"We're too few, Commander Bayard!",
+"dialog"
+],
+[
+"Anzel has never fallen. Not to Dalsis, not to anyone!",
+"dialog"
+],
+[
+"The Prince is coming. Hold until then!",
+"dialog"
+],
+[
+"Who holds Anzel?",
+"dialog"
+],
+[
+"Bayard, the Lion of Anzel, Highness.",
+"dialog"
+],
+[
+"Then let's not keep the Lion waiting. Scatter their lines!",
+"dialog"
+],
+[
+"Don't break! The Prince is coming!",
+"dialog"
+],
+[
+"Bayard, hold on! We're almost there!",
+"dialog"
+],
+[
+"Garett! I warned you we would meet again!",
+"dialog"
+],
+[
+"Lance, step aside! This fight is not yours!",
+"dialog"
+],
+[
+"Every fight is mine while I wear this armor. Defend yourself!",
+"dialog"
+],
+[
+"Retreat. We lost this one honestly.",
+"dialog"
+],
+[
+"Bayard! Where are you?",
+"dialog"
+],
+[
+"Here, Highness. Bruised, but standing.",
+"dialog"
+],
+[
+"Forgive me for being late.",
+"dialog"
+],
+[
+"You came. That is what matters.",
+"dialog"
+],
+[
+"The captives say Pythion's mage rides east with a prisoner.",
+"dialog"
+],
+[
+"My father! Where?",
+"dialog"
+],
+[
+"Toward Dalsis. They are in no hurry. As if they want you to follow.",
+"dialog"
+],
+[
+"Then we follow. After them!",
+"dialog"
+],
+[
+"They're on the walls! Highness, forgive me!",
+"dialog"
+],
+[
+"Anzel has fallen!",
+"dialog"
+],
+[
+"Bayard...",
+"dialog"
+],
+[
+"Surrounded... we can't hold!",
+"dialog"
+],
+[
+"Drive them into the river!",
+"dialog"
+],
+[
+"On land they are wolves, in water they are stones.",
+"dialog"
+],
+[
+"One fortress, and we couldn't take it! Fall back!",
+"dialog"
+],
+[
+"They're on our heels, sir!",
+"dialog"
+],
+[
+"Into the woods! They won't follow us into the trees!",
+"dialog"
+],
+[
+"There they go!",
+"dialog"
+],
+[
+"They're running for the forest!",
+"dialog"
+],
+[
+"Cut them off before the treeline!",
+"dialog"
+],
+[
+"Flank from the other side! Close the trap!",
+"dialog"
+],
+[
+"Shield our retreat!",
+"dialog"
+],
+[
+"We'll hold them! Run for the woods!",
+"dialog"
+],
+[
+"Almost there!",
+"dialog"
+],
+[
+"What?!",
+"dialog"
+],
+[
+"Enemy reinforcements!",
+"dialog"
+],
+[
+"Lance again! Break through before he closes the gap!",
+"dialog"
+],
+[
+"Beaten again... Garett, ask your father about Seneferia.",
+"dialog"
+],
+[
+"Then decide who the villain is.",
+"dialog"
+],
+[
+"...Seneferia?",
+"dialog"
+],
+[
+"Your Highness, word from Baltia: the army is ready to march on Dalsis.",
+"dialog"
+],
+[
+"Good. Pythion, I'm coming for my father.",
+"dialog"
+],
+[
+"They got across. Pull out! Garett, this round goes to me!",
+"dialog"
+],
+[
+"Lance! This isn't over!",
+"dialog"
+],
+[
+"The Worth runs high, Baltia! Swim if you dare!",
+"dialog"
+],
+[
+"Is there another crossing?",
+"dialog"
+],
+[
+"The current is too strong everywhere else.",
+"dialog"
+],
+[
+"Then we cross here. Forward!",
+"dialog"
+],
+[
+"Gyaaaah!",
+"dialog"
+],
+[
+"Krakens?! In a river?",
+"dialog"
+],
+[
+"What are those things?!",
+"dialog"
+],
+[
+"They came up when the girl started singing!",
+"dialog"
+],
+[
+"I didn't sing! I swear I didn't...",
+"dialog"
+],
+[
+"Then let them eat Baltians!",
+"dialog"
+],
+[
+"Riders?!",
+"dialog"
+],
+[
+"Garett. I hoped to meet you on dry land. Fate is rude.",
+"dialog"
+],
+[
+"Lance! Not now!",
+"dialog"
+],
+[
+"Now is all we have. Charge!",
+"dialog"
+],
+[
+"Keep moving! The far bank!",
+"dialog"
+],
+[
+"Forget the Baltians! Those monsters are heading for the ferry village!",
+"dialog"
+],
+[
+"He turned back to protect the ferry village... Strange enemy.",
+"dialog"
+],
+[
+"Why did the monsters rise at all?",
+"dialog"
+],
+[
+"Mina's song... it wakes things. Old things.",
+"dialog"
+],
+[
+"Then the Evil is following us?",
+"dialog"
+],
+[
+"Or following her. We have to hurry.",
+"dialog"
+],
+[
+"Fight us on the water, fools, and drown!",
+"dialog"
+],
+[
+"They're too strong on land! Drag them into the deep!",
+"dialog"
+],
+[
+"Walls rising from the lake itself...",
+"dialog"
+],
+[
+"We must strike before their reinforcements arrive!",
+"dialog"
+],
+[
+"Then strike hard and strike once!",
+"dialog"
+],
+[
+"Persistent little Baltians! Throw them in the lake!",
+"dialog"
+],
+[
+"Who's that?",
+"dialog"
+],
+[
+"Intercept them!",
+"dialog"
+],
+[
+"Into them! For the Emperor!",
+"dialog"
+],
+[
+"Sir! Reinforcements have arrived!",
+"dialog"
+],
+[
+"At last! Now we counterattack!",
+"dialog"
+],
+[
+"Hold! Hold until the Emperor sends more!",
+"dialog"
+],
+[
+"Pythion... I gave you... everything... AAAAH!",
+"dialog"
+],
+[
+"Another life wasted for a sword.",
+"dialog"
+],
+[
+"The rest are fleeing.",
+"dialog"
+],
+[
+"Let them go.",
+"dialog"
+],
+[
+"Highness, the Duke has arrived!",
+"dialog"
+],
+[
+"Well fought, Prince. I owe you a story.",
+"dialog"
+],
+[
+"Twenty years ago your father and I marched into Seneferia to crush the Chaos cult.",
+"dialog"
+],
+[
+"We were losing. Alfador went alone into the shrine...",
+"dialog"
+],
+[
+"...and came back with victory in his eyes.",
+"dialog"
+],
+[
+"That night he wept. He said: 'I have sold a piece of tomorrow, Carleon.'",
+"dialog"
+],
+[
+"Sold it... to whom?",
+"dialog"
+],
+[
+"I never asked. I was a coward. Let me make it right. My blade is yours.",
+"dialog"
+],
+[
+"That ring of yours... Lirien's ring. He took it from the singer he swore to protect.",
+"dialog"
+],
+[
+"The ring Father gave me... It glows when Mina sings.",
+"dialog"
+],
+[
+"I found this Wand in the rubble. Take it.",
+"dialog"
+],
+[
+"Wizards on the walls! Spread out, their spells hit hard!",
+"dialog"
+],
+[
+"Our target is Pythion and my father! Follow me!",
+"dialog"
+],
+[
+"Too late, Garett! Dalsis stands! Final attack!",
+"dialog"
+],
+[
+"Aaarrgghhh!",
+"dialog"
+],
+[
+"Goaaaagh!",
+"dialog"
+],
+[
+"Monsters around the castle!",
+"dialog"
+],
+[
+"Monsters attacking Dalsis?!",
+"dialog"
+],
+[
+"Lance, look around you! They follow the song of Warsong, not your Emperor!",
+"dialog"
+],
+[
+"...Then who commands them? I'll deal with the monsters. You and I are not finished!",
+"dialog"
+],
+[
+"Lance!",
+"dialog"
+],
+[
+"Out of my way!",
+"dialog"
+],
+[
+"A knight fights his own battles. Die here!",
+"dialog"
+],
+[
+"Garett, the keep has two entrances!",
+"dialog"
+],
+[
+"Split into two groups! We meet at the top!",
+"dialog"
+],
+[
+"The gates are ours, Highness! The Emperor fled to the towers!",
+"dialog"
+],
+[
+"Pythion! Give back my father!",
+"dialog"
+],
+[
+"Baltia... you... deserve this...",
+"dialog"
+],
+[
+"Pythion!",
+"dialog"
+],
+[
+"You will never reach the Emperor. This is your grave!",
+"dialog"
+],
+[
+"Where are we?",
+"dialog"
+],
+[
+"You came far, boy. A pity your journey ends here.",
+"dialog"
+],
+[
+"You!",
+"dialog"
+],
+[
+"I am Pythion, Emperor of Dalsis.",
+"dialog"
+],
+[
+"Master... help... AAAAA!",
+"dialog"
+],
+[
+"Pythion! Where is my father?!",
+"dialog"
+],
+[
+"So you are Alfador's son. You have his eyes. The eyes of a man who sold the world.",
+"dialog"
+],
+[
+"Answer me!",
+"dialog"
+],
+[
+"I did not invade Baltia for greed. I came to stop what your father started!",
+"dialog"
+],
+[
+"Lies!",
+"dialog"
+],
+[
+"Listen... the voice... that told me to take your father... it was not mine...",
+"dialog"
+],
+[
+"Whose voice?",
+"dialog"
+],
+[
+"The mask... Naxos wore a mask at court... I thought him loyal...",
+"dialog"
+],
+[
+"I locked your father in the vault... one morning he was gone...",
+"dialog"
+],
+[
+"Gone?!",
+"dialog"
+],
+[
+"Chains empty... Warsong left behind... as if he wanted you... to have it...",
+"dialog"
+],
+[
+"His sword... I hung it in the vault... a plain old blade... I never knew...",
+"dialog"
+],
+[
+"Find him... before the mask does... Aaargh...",
+"dialog"
+],
+[
+"Highness! The vault! Warsong is here... and an axe beside it.",
+"dialog"
+],
+[
+"Warsong. He carried it in plain sight all along.",
+"dialog"
+],
+[
+"Warsong... It's singing. The same tune as Mina's.",
+"dialog"
+],
+[
+"Father, where are you?",
+"dialog"
+],
+[
+"A whole city... turned to stone.",
+"dialog"
+],
+[
+"Prince! Basilisks behind us!",
+"dialog"
+],
+[
+"These statues were people. Every one of them.",
+"dialog"
+],
+[
+"If we linger, we'll join them!",
+"dialog"
+],
+[
+"There must be a way to break the curse...",
+"dialog"
+],
+[
+"That mirror flashed! The stone is cracking!",
+"dialog"
+],
+[
+"I... I can move!",
+"dialog"
+],
+[
+"Lance?! Here?",
+"dialog"
+],
+[
+"Later! First let's smash those overgrown lizards!",
+"dialog"
+],
+[
+"Together, then!",
+"dialog"
+],
+[
+"You turned me into garden decoration. You will pay for that!",
+"dialog"
+],
+[
+"That's the last of them. Lance... why are you here?",
+"dialog"
+],
+[
+"After Dalsis fell, a man in a white mask offered me a command. I refused.",
+"dialog"
+],
+[
+"The next morning, basilisks found me. Coincidence, of course.",
+"dialog"
+],
+[
+"The Herald. He sent the bandits after Mina, and the slimes, and now this.",
+"dialog"
+],
+[
+"Then he is my enemy too. I'll fight beside you, Garett.",
+"dialog"
+],
+[
+"Once he's dead, we finish our duel.",
+"dialog"
+],
+[
+"I'd like us both to live to see that day.",
+"dialog"
+],
+[
+"Then don't die before it.",
+"dialog"
+],
+[
+"Highness, there's an amulet on the statue of the city's mayor...",
+"dialog"
+],
+[
+"The Amulet of Power. The mayor would want it used.",
+"dialog"
+],
+[
+"A werewolf is inside the walls!",
+"dialog"
+],
+[
+"How many?",
+"dialog"
+],
+[
+"Just one. Strange...",
+"dialog"
+],
+[
+"Bait. Kill it before it reaches the houses!",
+"dialog"
+],
+[
+"Ahoooooo...",
+"dialog"
+],
+[
+"That howl...",
+"dialog"
+],
+[
+"The woods are full of them! They're circling the city!",
+"dialog"
+],
+[
+"Bring the citizens to the square! Nobody stays in the outer houses!",
+"dialog"
+],
+[
+"Where do they keep coming from?",
+"dialog"
+],
+[
+"The moon is rising! It makes them stronger!",
+"dialog"
+],
+[
+"Kill every one! Cursed or not, they won't stop until dawn!",
+"dialog"
+],
+[
+"They're inside the inner streets...",
+"dialog"
+],
+[
+"Shouldn't we strike first?",
+"dialog"
+],
+[
+"Wait. These wolves wear rags... village clothes.",
+"dialog"
+],
+[
+"Cursed villagers?!",
+"dialog"
+],
+[
+"The Herald again. He turns people into weapons.",
+"dialog"
+],
+[
+"Everybody to the town square! Now!",
+"dialog"
+],
+[
+"Highness, a dragon! It's flying straight toward us!",
+"dialog"
+],
+[
+"Toward Mina... it hears the song in her.",
+"dialog"
+],
+[
+"Stop it outside the city! Evacuate the citizens!",
+"dialog"
+],
+[
+"Can mortal steel even scratch it...?",
+"dialog"
+],
+[
+"Prince Garett?",
+"dialog"
+],
+[
+"Father Odren?",
+"dialog"
+],
+[
+"Legends say the Soul of Fire sleeps in a sealed urn in the north hills.",
+"dialog"
+],
+[
+"Wake him, and he may fight the dragon for you.",
+"dialog"
+],
+[
+"Or he may burn us instead!",
+"dialog"
+],
+[
+"We take that chance. Find the urn!",
+"dialog"
+],
+[
+"It broke through the shore line!",
+"dialog"
+],
+[
+"Fall back! Keep it away from the city!",
+"dialog"
+],
+[
+"It's past the rear guard!",
+"dialog"
+],
+[
+"Is there nothing that can stop it?",
+"dialog"
+],
+[
+"This urn... it's warm! This must be it!",
+"dialog"
+],
+[
+"Who wakes the Soul of Fire? Speak your wish, small one.",
+"dialog"
+],
+[
+"A dragon threatens this city. Help us destroy it.",
+"dialog"
+],
+[
+"A dragon of Chaos? Gladly.",
+"dialog"
+],
+[
+"A giant of flame!",
+"dialog"
+],
+[
+"The Soul of Fire! He fights for us!",
+"dialog"
+],
+[
+"Wyrm of Chaos! Return to the dark!",
+"dialog"
+],
+[
+"My flame fades... I return to the world of souls.",
+"dialog"
+],
+[
+"The dragon is fleeing!",
+"dialog"
+],
+[
+"Wounded, but alive. It will come back.",
+"dialog"
+],
+[
+"It's bleeding badly.",
+"dialog"
+],
+[
+"Then we hunt it before it heals. After it!",
+"dialog"
+],
+[
+"The city is burning! We can't stop it alone!",
+"dialog"
+],
+[
+"Get the citizens out!",
+"dialog"
+],
+[
+"Right away!",
+"dialog"
+],
+[
+"Hold the line! Buy us time!",
+"dialog"
+],
+[
+"It went through there!",
+"dialog"
+],
+[
+"This valley feels wrong.",
+"dialog"
+],
+[
+"Its lair must be close. Hurry!",
+"dialog"
+],
+[
+"A fallen knight. He fought the dragon here, long ago.",
+"dialog"
+],
+[
+"Highness, his sword is glowing!",
+"dialog"
+],
+[
+"A Dragon Slayer. The blade remembers its master's oath.",
+"dialog"
+],
+[
+"Rest now, knight. I'll finish your hunt.",
+"dialog"
+],
+[
+"Come, dragon! Face the oath of the one you killed!",
+"dialog"
+],
+[
+"Blade, lend me your master's courage!",
+"dialog"
+],
+[
+"It's over...",
+"dialog"
+],
+[
+"The sword is fading...",
+"dialog"
+],
+[
+"As if its task was done.",
+"dialog"
+],
+[
+"A last wish, made of steel. I hope my wish is as strong.",
+"dialog"
+],
+[
+"Highness, there's a stone slate in the lair. The dragon was guarding it.",
+"dialog"
+],
+[
+"Old royal runes of Baltia... my father's hand is in the margins!",
+"dialog"
+],
+[
+"In the twentieth year of my reign I entered the Shrine of Seneferia.",
+"dialog"
+],
+[
+"Chaos offered victory. The price: one day it would wear my body.",
+"dialog"
+],
+[
+"I accepted. I bound it in Warsong's song and hid the song in the Lirien bloodline.",
+"dialog"
+],
+[
+"Forgive me, my son. - Alfador",
+"dialog"
+],
+[
+"The Lirien bloodline... that's my mother's name.",
+"dialog"
+],
+[
+"Wear his body... Father...",
+"dialog"
+],
+[
+"Mina. Whatever is in your blood, I won't let the song take you.",
+"dialog"
+],
+[
+"Seneferia... the forbidden land.",
+"dialog"
+],
+[
+"That's where this ends. We march on Seneferia!",
+"dialog"
+],
+[
+"Highness, there's a stone slate in the lair...",
+"dialog"
+],
+[
+"It must be near...",
+"dialog"
+],
+[
+"Highness, the towers of Seneferia!",
+"dialog"
+],
+[
+"We're close.",
+"dialog"
+],
+[
+"Something's flying over the ruins!",
+"dialog"
+],
+[
+"What is it?",
+"dialog"
+],
+[
+"Coming straight at us! Those are...",
+"dialog"
+],
+[
+"SKREEEEEEE!",
+"dialog"
+],
+[
+"Wyverns!",
+"dialog"
+],
+[
+"Garett... the wyverns. They circle over me, like moths over a lamp.",
+"dialog"
+],
+[
+"Split them up! Don't let them dive together!",
+"dialog"
+],
+[
+"Keep losses low! We need every man for the shrine!",
+"dialog"
+],
+[
+"All of them?",
+"dialog"
+],
+[
+"Looks like it!",
+"dialog"
+],
+[
+"They came for Mina's song. Like the dragon, like the krakens.",
+"dialog"
+],
+[
+"Someone doesn't want us in Seneferia, Prince.",
+"dialog"
+],
+[
+"Then that's exactly where we're going.",
+"dialog"
+],
+[
+"Seneferia... ruins and ash.",
+"dialog"
+],
+[
+"So the little prince comes to the grave of his father's sins.",
+"dialog"
+],
+[
+"Who's there?!",
+"dialog"
+],
+[
+"Naxos, once court mage of Dalsis. Now herald of the Elusive Knight, Mortimus.",
+"dialog"
+],
+[
+"You're the mask who whispered to Pythion!",
+"dialog"
+],
+[
+"Pythion trusted me with the mask, and I wore it for one who never shows a face.",
+"dialog"
+],
+[
+"Then who wears it now?",
+"dialog"
+],
+[
+"Someone who reads your letters before you do, prince.",
+"dialog"
+],
+[
+"Darkness, take my life and give me strength!",
+"dialog"
+],
+[
+"The pillars are coming alive!",
+"dialog"
+],
+[
+"Golems! Careful!",
+"dialog"
+],
+[
+"Ignore the golems! Get Naxos!",
+"dialog"
+],
+[
+"AAAGH! Golems! Crush them!",
+"dialog"
+],
+[
+"He spent his life like a coin. For nothing.",
+"dialog"
+],
+[
+"Prince, a large force is closing in!",
+"dialog"
+],
+[
+"They're desperate. Break through!",
+"dialog"
+],
+[
+"Naxos carried this strange orb.",
+"dialog"
+],
+[
+"The Mystic Orb. Take it.",
+"dialog"
+],
+[
+"Garett. I'll hold them here.",
+"dialog"
+],
+[
+"Go! Remember our promise. We duel when this is over.",
+"dialog"
+],
+[
+"Lance, there are too many!",
+"dialog"
+],
+[
+"Then it will be a story worth telling. Go!",
+"dialog"
+],
+[
+"...Don't you dare die.",
+"dialog"
+],
+[
+"Lance... come back to us.",
+"dialog"
+],
+[
+"You killed Naxos. He was my voice... now I must speak myself.",
+"dialog"
+],
+[
+"That voice... Mortimus!",
+"dialog"
+],
+[
+"The Elusive Knight. Elusive for twenty years, while your father slept well.",
+"dialog"
+],
+[
+"How many lives did you burn to wake this Evil?",
+"dialog"
+],
+[
+"Every soul I raise here is a soldier Alfador left behind twenty years ago.",
+"dialog"
+],
+[
+"Then I'll give them back their rest!",
+"dialog"
+],
+[
+"Find Mortimus!",
+"dialog"
+],
+[
+"Rise, Baltians! Your king left you here. Now serve the one who stayed!",
+"dialog"
+],
+[
+"It's over, Mortimus.",
+"dialog"
+],
+[
+"The Herald... promised me... I would live forever...",
+"dialog"
+],
+[
+"He lied to everyone.",
+"dialog"
+],
+[
+"Prince! Stairs, going down!",
+"dialog"
+],
+[
+"Then we go down. All the way.",
+"dialog"
+],
+[
+"Puppets! You are all puppets!",
+"dialog"
+],
+[
+"The dead we cut down are standing up again!",
+"dialog"
+],
+[
+"Are these the last of Mortimus' men?",
+"dialog"
+],
+[
+"Yes, the survivors.",
+"dialog"
+],
+[
+"Then...",
+"dialog"
+],
+[
+"Heh heh heh...",
+"dialog"
+],
+[
+"Welcome, son of Alfador. Your father kept me waiting twenty years.",
+"dialog"
+],
+[
+"Who are you?",
+"dialog"
+],
+[
+"Ganelon, keeper of the shrine. The first fool who sold himself to Chaos.",
+"dialog"
+],
+[
+"Where is my father?!",
+"dialog"
+],
+[
+"Closer than you think. Come, and I'll show you.",
+"dialog"
+],
+[
+"The dark obeys me! Stand up, my broken guards!",
+"dialog"
+],
+[
+"The armor we broke... rising?! Ganelon is feeding on them!",
+"dialog"
+],
+[
+"Back into the dark, Ganelon!",
+"dialog"
+],
+[
+"Too late! The seal is open!",
+"dialog"
+],
+[
+"The ground is shaking!",
+"dialog"
+],
+[
+"No... not me... I served you!",
+"dialog"
+],
+[
+"I AM CHAOS.",
+"dialog"
+],
+[
+"So this is what Father bargained with.",
+"dialog"
+],
+[
+"Alfador's debt is due. His body, his crown, his son.",
+"dialog"
+],
+[
+"You get nothing!",
+"dialog"
+],
+[
+"Then I will take it.",
+"dialog"
+],
+[
+"It's finished! Vanish!",
+"dialog"
+],
+[
+"You cannot destroy what the world itself creates.",
+"dialog"
+],
+[
+"Then I'll seal you again. Mina, the song!",
+"dialog"
+],
+[
+"Ooo... the song of the seal...",
+"dialog"
+],
+[
+"The song... Lirien's song... No!",
+"dialog"
+],
+[
+"Hear me, boy. The seal needs a living heart. Your father gave me his.",
+"dialog"
+],
+[
+"What does that mean?!",
+"dialog"
+],
+[
+"It means I am already outside... in a body you love...",
+"dialog"
+],
+[
+"Father?! FATHER!",
+"dialog"
+],
+[
+"One year, little prince. Enjoy your peace.",
+"dialog"
+],
+[
+"Garett... the song didn't seal it. It only... let it go.",
+"dialog"
+],
+[
+"My oath... not yet... fulfilled...",
+"dialog"
+],
+[
+"Ah... so this is... how it ends...",
+"dialog"
+],
+[
+"Not a scratch... this time... Garett... win...",
+"dialog"
+],
+[
+"The tide... takes me home at last...",
+"dialog"
+],
+[
+"Tell Sulras... I held...",
+"dialog"
+],
+[
+"Anzel... never fell... while I lived...",
+"dialog"
+],
+[
+"My liege... finish what... Alfador began...",
+"dialog"
+],
+[
+"Not like this... Garett... our duel...",
+"dialog"
+],
+[
+"Riders inside the walls, west and east! They knew where the old breaches were!",
+"dialog"
+],
+[
+"Someone gave them our plans...",
+"dialog"
+],
+[
+"My king, the inner gate is breached. I go to burn the archive.",
+"dialog"
+],
+[
+"Go. And Calais... thank you, for everything.",
+"dialog"
+],
+[
+"Run, little prince. Run to Sulras. Everything goes exactly as planned.",
+"dialog"
+],
+[
+"A white mask on the tower... Who is that?",
+"dialog"
+],
+[
+"No time, Prince! Geryon holds the south road. Break through, or take the west ford!",
+"dialog"
+],
+[
+"A shadow cannot be cut, prince.",
+"dialog"
+],
+[
+"FATHER! No...!",
+"dialog"
+],
+[
+"The King has fallen! Baltia is lost!",
+"dialog"
+],
+[
+"Not... like this... not before...",
+"dialog"
+],
+[
+"Lady Calais is down! The gate cannot hold!",
+"dialog"
+],
+[
+"Not a scratch... this time...",
+"dialog"
+],
+[
+"Sabra is down! The wall is breached!",
+"dialog"
+],
+[
+"The tide... takes me home...",
+"dialog"
+],
+[
+"Tiberon is down! The castle is lost!",
+"dialog"
+],
+[
+"Gah... the road is yours... for now!",
+"dialog"
+],
+[
+"I... cannot go on...",
+"dialog"
+],
+[
+"Escape from Baltia",
+"title"
+],
+[
+"After twenty years of peace, the Empire of Dalsis crossed the border. Emperor Pythion demanded one thing: the sacred sword Warsong.",
+"narration"
+],
+[
+"Garett reaches south road",
+"objective"
+],
+[
+"",
+"objective"
+],
+[
+"Garett falls",
+"objective"
+],
+[
+"Prince! The bridge over the gorge is burning!",
+"dialog"
+],
+[
+"Then we cross at the ford. The water is shallow there.",
+"dialog"
+],
+[
+"Malvese the Red greets you! Leave the singing girl and walk away alive.",
+"dialog"
+],
+[
+"Why does everybody want me?!",
+"dialog"
+],
+[
+"Stay behind me, Mina.",
+"dialog"
+],
+[
+"Riders of Sulras, forward! Protect the travelers!",
+"dialog"
+],
+[
+"The Duke's colors! Help from the city!",
+"dialog"
+],
+[
+"Garett... Sulras... keep it safe...",
+"dialog"
+],
+[
+"The Duke has fallen! Sulras will never forgive us...",
+"dialog"
+],
+[
+"The Road to Sulras",
+"title"
+],
+[
+"Garett escaped the burning castle with old Baldarov. On the road to Sulras they met a girl who hummed a song older than any kingdom.",
+"narration"
+],
+[
+"Mina reaches Sulras gate",
+"objective"
+],
+[
+"or rout enemies (turn 5+)",
+"objective"
+],
+[
+"Garett/Baldarov/Mina/Carleon",
+"objective"
+],
+[
+"Torch-bearers on the west road! They want to burn the church!",
+"dialog"
+],
+[
+"Not one of them reaches the church square!",
+"dialog"
+],
+[
+"More of them climbing out of the canal in the east!",
+"dialog"
+],
+[
+"From the canals?! They know this city better than we do.",
+"dialog"
+],
+[
+"They're breaking down the church door! Garett!",
+"dialog"
+],
+[
+"No... we were too slow...",
+"dialog"
+],
+[
+"No. Stay with the Duke, Mina. The road is no place for you.",
+"dialog"
+],
+[
+"...As you wish, Prince.",
+"dialog"
+],
+[
+"Thorne has fallen! The guard is breaking!",
+"dialog"
+],
+[
+"Night of Knives",
+"title"
+],
+[
+"Sulras gave Garett shelter. But that night the bandits returned in force. Their gold came from a man in a white mask.",
+"narration"
+],
+[
+"Defeat Malvese, hold church",
+"objective"
+],
+[
+"Garett/Baldarov/Mina/Thorne",
+"objective"
+],
+[
+"The swamp is bubbling... more of them are crawling out!",
+"dialog"
+],
+[
+"Garett! I brought the Duke's guard!",
+"dialog"
+],
+[
+"Mina?! I told you to stay in Sulras!",
+"dialog"
+],
+[
+"And I told you: whoever hunts me will follow me anyway.",
+"dialog"
+],
+[
+"Sing, little bird. The swamp listens to you. So do I.",
+"dialog"
+],
+[
+"The white mask again! He's herding them!",
+"dialog"
+],
+[
+"Not today. The song is not ripe yet.",
+"dialog"
+],
+[
+"Then we learn why together. You ride with us now, Mina.",
+"dialog"
+],
+[
+"Wood of Dead Souls",
+"title"
+],
+[
+"Garett marched for Baltia. To save time, he chose the old road through the Wood of Dead Souls.",
+"narration"
+],
+[
+"Hold 9 turns or kill slimes",
+"objective"
+],
+[
+"Garett/Baldarov/Mina falls",
+"objective"
+],
+[
+"Archers on the west hill! Shields up!",
+"dialog"
+],
+[
+"Imperial pikemen behind us! Horses won't break that wall!",
+"dialog"
+],
+[
+"Then go around them. Strike at Lance himself!",
+"dialog"
+],
+[
+"The Imperial Vanguard",
+"title"
+],
+[
+"Beyond the wood, the Dalsis vanguard waited. At its head rode Lance Kalzas, the Black Knight.",
+"narration"
+],
+[
+"Defeat Lance on the ridge",
+"objective"
+],
+[
+"Prince! I broke out of the cellar, but they're hunting me inside the walls!",
+"dialog"
+],
+[
+"Hold on, Tiberon! Over the bridge, everyone!",
+"dialog"
+],
+[
+"Cavalry behind us, from the east bank!",
+"dialog"
+],
+[
+"Hold the bridge from both sides!",
+"dialog"
+],
+[
+"The tide... recedes...",
+"dialog"
+],
+[
+"Baltia Reborn",
+"title"
+],
+[
+"Baldarov's body was never found. With grief for a banner, Garett reached the walls of his own home.",
+"narration"
+],
+[
+"Defeat Geryon",
+"objective"
+],
+[
+"Garett/Mina/Tiberon falls",
+"objective"
+],
+[
+"Kord's axes are here, captain! Who do we chop first?",
+"dialog"
+],
+[
+"Berserkers from the east! Highness, hurry!",
+"dialog"
+],
+[
+"Hngh... fall back! This isn't over, Garett!",
+"dialog"
+],
+[
+"Kord! You hacked through a hundred men, and fall to a boy?!",
+"dialog"
+],
+[
+"The Lion of Anzel",
+"title"
+],
+[
+"Anzel, Baltia's eastern fortress, still held out against Captain Momus. Garett rode to relieve it.",
+"narration"
+],
+[
+"Defeat Momus",
+"objective"
+],
+[
+"Garett/Mina/Calais/Bayard",
+"objective"
+],
+[
+"Into the trees! They'll never find us now!",
+"dialog"
+],
+[
+"They got away...",
+"dialog"
+],
+[
+"Pursuit",
+"title"
+],
+[
+"Broken at Anzel, the Dalsis army fled for the forests. Garett ordered a pursuit.",
+"narration"
+],
+[
+"Catch commander before wood",
+"objective"
+],
+[
+"Garett/Mina/Calais/escape",
+"objective"
+],
+[
+"Two fords: west of the islands and far in the east!",
+"dialog"
+],
+[
+"Torrents of Worth",
+"title"
+],
+[
+"The road to Dalsis crossed the river Worth, swollen with spring floods and guarded by Pythion's fleet.",
+"narration"
+],
+[
+"Garett crosses the river",
+"objective"
+],
+[
+"Garett, Mina or Calais",
+"objective"
+],
+[
+"Their whole army is here... we must fall back!",
+"dialog"
+],
+[
+"Castle on the Water",
+"title"
+],
+[
+"Valk, the castle on the lake, was the last fortress before the Imperial capital.",
+"narration"
+],
+[
+"Defeat commander by turn 14",
+"objective"
+],
+[
+"Garett/Mina/Calais/turn 14",
+"objective"
+],
+[
+"The Gates of Dalsis",
+"title"
+],
+[
+"The capital of Dalsis rose before them. Somewhere inside, King Alfador was held in chains.",
+"narration"
+],
+[
+"Garett reaches Dalsis keep",
+"objective"
+],
+[
+"Alfador's son. You have his eyes. The eyes of a man who sold the world.",
+"dialog"
+],
+[
+"Guards! Close the gallery! Nobody crosses between the towers!",
+"dialog"
+],
+[
+"He's splitting us apart... fight through, both sides!",
+"dialog"
+],
+[
+"My Emperor... forgive me... I could not hold the gate...",
+"dialog"
+],
+[
+"Hadrian of the guard. He fought like a lion.",
+"dialog"
+],
+[
+"The Twin Towers",
+"title"
+],
+[
+"Garett's army breached the walls of the Twin Towers, where Pythion made his final stand.",
+"narration"
+],
+[
+"Defeat Emperor Pythion",
+"objective"
+],
+[
+"Don't meet their eyes! The old mirror stands in the north square!",
+"dialog"
+],
+[
+"That statue by the well... it wears the armor of a Dalsis knight.",
+"dialog"
+],
+[
+"Another basilisk from the south gate!",
+"dialog"
+],
+[
+"The Black Knight has fallen!",
+"dialog"
+],
+[
+"City of Stone",
+"title"
+],
+[
+"With Warsong reclaimed, Garett turned home. On the way lay a city where no bird sang.",
+"narration"
+],
+[
+"Slay basilisks, find mirror",
+"objective"
+],
+[
+"Garett/Mina/Calais/Lance",
+"objective"
+],
+[
+"The moon is rising! Look at the pack leaders... they're tearing off their own hides!",
+"dialog"
+],
+[
+"Those aren't wolves! Men in dark hoods, with a crescent on the chest!",
+"dialog"
+],
+[
+"Moon priests. The Herald's priests were leading the pack all along.",
+"dialog"
+],
+[
+"And the wolves are swelling... a lion's jaws, goat horns, a serpent for a tail!",
+"dialog"
+],
+[
+"Chimeras. The priests are twisting our people into worse. Cut down the priests first!",
+"dialog"
+],
+[
+"The moon... I can't hold it back... GET AWAY FROM ME!",
+"dialog"
+],
+[
+"The guard captain was bitten! The moon is twisting him too!",
+"dialog"
+],
+[
+"It's over. The moon is setting.",
+"dialog"
+],
+[
+"Highness... the chimeras. They're shrinking back into people. Our neighbors.",
+"dialog"
+],
+[
+"The priests left only empty robes. And a white mask nailed to the well.",
+"dialog"
+],
+[
+"The Herald did this. Every one of them had a name. Bury them with honor.",
+"dialog"
+],
+[
+"The villagers in the west quarter... they're gone.",
+"dialog"
+],
+[
+"The Wolf Pack",
+"title"
+],
+[
+"Rumors of wolves came from a village near the border. Too many wolves, moving like an army.",
+"narration"
+],
+[
+"Slay the pack",
+"objective"
+],
+[
+"Heroes or villagers fall",
+"objective"
+],
+[
+"Wyverns over the rooftops! They follow the dragon!",
+"dialog"
+],
+[
+"I am Vorn. The dragon was promised to my master. Do not interfere.",
+"dialog"
+],
+[
+"A necromancer guiding the dragon?!",
+"dialog"
+],
+[
+"Death is a door that swings both ways, Garett...",
+"dialog"
+],
+[
+"Roar of the Dragon",
+"title"
+],
+[
+"A shadow crossed the sun. A dragon born of Chaos was hunting the song.",
+"narration"
+],
+[
+"Defeat the Dragon",
+"objective"
+],
+[
+"Heroes fall / city burns",
+"objective"
+],
+[
+"Valley of Allenst",
+"title"
+],
+[
+"Wounded, the dragon fled to the valley of Allenst. Garett followed for the final blow.",
+"narration"
+],
+[
+"Slay the Dragon in its lair",
+"objective"
+],
+[
+"Vorn again, little prince. Seneferia has waited a long time for guests.",
+"dialog"
+],
+[
+"You were with the dragon! Who is your master?",
+"dialog"
+],
+[
+"Someone who will wear a crown you know well.",
+"dialog"
+],
+[
+"The song calls the wyverns, little singer. Soon it will call something bigger.",
+"dialog"
+],
+[
+"Wings over Seneferia",
+"title"
+],
+[
+"The slate pointed to Seneferia, the forbidden land, where Chaos was first bound.",
+"narration"
+],
+[
+"Destroy all enemies",
+"objective"
+],
+[
+"Seneferia",
+"title"
+],
+[
+"Seneferia was nothing but enormous ruins. Something waited beneath them.",
+"narration"
+],
+[
+"Defeat Naxos",
+"objective"
+],
+[
+"Dead knights rising from the floor!",
+"dialog"
+],
+[
+"Mortimus is raising the fallen. Find him, fast!",
+"dialog"
+],
+[
+"The Elusive Knight",
+"title"
+],
+[
+"Under the ruins lay a labyrinth of shrines, ruled by the Elusive Knight, Mortimus.",
+"narration"
+],
+[
+"Defeat Mortimus",
+"objective"
+],
+[
+"The Confinement",
+"title"
+],
+[
+"At the heart of the shrine, Darkness and Light met once more to decide the fate of the world.",
+"narration"
+],
+[
+"Defeat Chaos",
+"objective"
+],
+[
+"By the grace of the Light, I crown thee Garett, King of Baltia...",
+"dialog"
+],
+[
+"Garett... the bells stopped ringing.",
+"dialog"
+],
+[
+"The guards at the gate... they're not moving.",
+"dialog"
+],
+[
+"Long live the King! For one more hour, at least.",
+"dialog"
+],
+[
+"A white mask... You! The Herald!",
+"dialog"
+],
+[
+"You remember me? I'm touched. I came to deliver an invitation.",
+"dialog"
+],
+[
+"Your father wishes to see you. He has a new crown now. Made of bone.",
+"dialog"
+],
+[
+"You carried his body to Dalsis?",
+"dialog"
+],
+[
+"I brought it east. The dead knew their king, and Dalsis needed a throne.",
+"dialog"
+],
+[
+"...Father? What have you done to him?!",
+"dialog"
+],
+[
+"Assassins on the stairs! Protect the King!",
+"dialog"
+],
+[
+"No coronation without a fight, then. Draw swords!",
+"dialog"
+],
+[
+"Riders at the gate! Their horses have no eyes!",
+"dialog"
+],
+[
+"Dead men riding... What has the Herald unleashed?",
+"dialog"
+],
+[
+"Ha! You cut a shadow. I was never here, little king.",
+"dialog"
+],
+[
+"The Herald melted into smoke!",
+"dialog"
+],
+[
+"Is everyone alive?",
+"dialog"
+],
+[
+"Barely. Look at the dead riders. They wear Baltian armor... from twenty years ago.",
+"dialog"
+],
+[
+"Soldiers who fell in the Seneferia war. Someone has called them back.",
+"dialog"
+],
+[
+"A rider from the east! Dalsis is burning!",
+"dialog"
+],
+[
+"Dalsis? Who would attack a fallen empire?",
+"dialog"
+],
+[
+"They say a pale king sits on Pythion's throne. And his army does not bleed.",
+"dialog"
+],
+[
+"A pale king... It's Father's body.",
+"dialog"
+],
+[
+"Then the crown can wait. We ride east.",
+"dialog"
+],
+[
+"More of them, from the south-east halls!",
+"dialog"
+],
+[
+"The Coronation",
+"title"
+],
+[
+"One year of peace. Baltia was rebuilt, and on the first day of spring Garett was to be crowned. Of King Alfador there was still no word.",
+"narration"
+],
+[
+"Keep moving! Do not look back at the riders!",
+"dialog"
+],
+[
+"A woman leads the refugees... with Dalsis colors.",
+"dialog"
+],
+[
+"She is Vesna, daughter of Pythion. And I am her shield, for now.",
+"dialog"
+],
+[
+"Lance?! You're alive!",
+"dialog"
+],
+[
+"Seneferia could not kill me. It only made me late. Hello, Garett.",
+"dialog"
+],
+[
+"Princess. The Pale King requests your presence.",
+"dialog"
+],
+[
+"Alive is preferred. Not required.",
+"dialog"
+],
+[
+"Hadrian! You swore to my father!",
+"dialog"
+],
+[
+"I died in the Twin Towers, princess. I swore to the crown.",
+"dialog"
+],
+[
+"The crown that raised me has a new head.",
+"dialog"
+],
+[
+"Protect the princess! Bring her north to us!",
+"dialog"
+],
+[
+"Wraiths in the north! They want to cut the road!",
+"dialog"
+],
+[
+"Vesna, stay behind me. I won't lose another master.",
+"dialog"
+],
+[
+"Hold the road open at any cost!",
+"dialog"
+],
+[
+"We made it... You are Garett of Baltia?",
+"dialog"
+],
+[
+"I am. Your father died with my father's name on his lips. I'm sorry.",
+"dialog"
+],
+[
+"My father was a hard man, but not a cruel one. The Pale King is both.",
+"dialog"
+],
+[
+"Who is he?",
+"dialog"
+],
+[
+"He came from Seneferia with an army of the dead.",
+"dialog"
+],
+[
+"He called me 'Pythion's girl'... in the voice of the prisoner in our vault.",
+"dialog"
+],
+[
+"...My father's voice.",
+"dialog"
+],
+[
+"Garett. Our duel will have to wait again.",
+"dialog"
+],
+[
+"You keep promising. Stay with us, Lance.",
+"dialog"
+],
+[
+"Father... I'm sorry...",
+"dialog"
+],
+[
+"My master will mend me. He mends everything.",
+"dialog"
+],
+[
+"Enemy reinforcements from the south-east!",
+"dialog"
+],
+[
+"Riders in the Rain",
+"title"
+],
+[
+"On the old road from Dalsis, refugees fled west through cold rain. Behind them came the riders of the Pale King.",
+"narration"
+],
+[
+"Vesna reaches the north end",
+"objective"
+],
+[
+"Heroes or Vesna fall",
+"objective"
+],
+[
+"Did you miss me, little prince? Malvese never stays dead for long.",
+"dialog"
+],
+[
+"The Herald pays too well!",
+"dialog"
+],
+[
+"Malvese! I saw you die in Sulras!",
+"dialog"
+],
+[
+"You saw me fall. Learn the difference.",
+"dialog"
+],
+[
+"My father kept records of a masked figure at court. It came and went like smoke.",
+"dialog"
+],
+[
+"...Smoke can be cleared. Let us not waste time on talk.",
+"dialog"
+],
+[
+"Defend the town! Nobody touches the princess!",
+"dialog"
+],
+[
+"Sorry, Princess. The Herald pays better than Dalsis ever did.",
+"dialog"
+],
+[
+"Traitor! You swore an oath to my father!",
+"dialog"
+],
+[
+"He was smiling at her all morning...",
+"dialog"
+],
+[
+"Close ranks around Vesna!",
+"dialog"
+],
+[
+"I am Vorn. I gather the dead for the Pale King. You will make fine soldiers.",
+"dialog"
+],
+[
+"That necromancer... he feels cold, like the arrow that took Baldarov.",
+"dialog"
+],
+[
+"Wolves from the woods... bigger than before, with eyes like moons!",
+"dialog"
+],
+[
+"I... failed my people...",
+"dialog"
+],
+[
+"You fought for a Dalsis princess as if I were Baltian.",
+"dialog"
+],
+[
+"Our fathers were enemies. We don't have to be.",
+"dialog"
+],
+[
+"Then hear me. The Pale King gathers the dead in the valley of Allenst.",
+"dialog"
+],
+[
+"He seeks the dragon's bones.",
+"dialog"
+],
+[
+"A dragon of bone... Allenst is on the way to Seneferia.",
+"dialog"
+],
+[
+"Then we go to Allenst. Will you ride with us, Vesna?",
+"dialog"
+],
+[
+"To the end. Dalsis owes the world a debt.",
+"dialog"
+],
+[
+"She's brave. And she looks at you a lot.",
+"dialog"
+],
+[
+"Mina... are you jealous?",
+"dialog"
+],
+[
+"Of course not. Walk faster, Your Majesty.",
+"dialog"
+],
+[
+"The Princess of Dalsis",
+"title"
+],
+[
+"Vesna asked for shelter in the border town of Mirel. That night, the Herald sent his knives after her.",
+"narration"
+],
+[
+"The dragon we killed... they dug up its bones.",
+"dialog"
+],
+[
+"Welcome back to Allenst, slayer. My master needs a mount worthy of him.",
+"dialog"
+],
+[
+"GRRRRAAAAA...",
+"dialog"
+],
+[
+"It's moving! The bone dragon!",
+"dialog"
+],
+[
+"Stop Vorn before he finishes the ritual!",
+"dialog"
+],
+[
+"More riders in the fog, behind us!",
+"dialog"
+],
+[
+"Rise, my children. Death is only a rest between battles.",
+"dialog"
+],
+[
+"The fallen ghouls are getting up again!",
+"dialog"
+],
+[
+"Kill the necromancer, or this never ends!",
+"dialog"
+],
+[
+"Again! Rise again!",
+"dialog"
+],
+[
+"The Pale King... will raise me... again...",
+"dialog"
+],
+[
+"Not if we reach him first.",
+"dialog"
+],
+[
+"Look, Vorn carried a letter. A seal of white wax... a mask.",
+"dialog"
+],
+[
+"From the Herald? What does it say?",
+"dialog"
+],
+[
+"...Only 'the lake fortress'. It is burned at the edges. Nothing more.",
+"dialog"
+],
+[
+"Valk? My tide-guard has held it since we took it from Dalsis!",
+"dialog"
+],
+[
+"Calais, your hands are shaking.",
+"dialog"
+],
+[
+"The fog. It is cold here.",
+"dialog"
+],
+[
+"Then Valk is our next road.",
+"dialog"
+],
+[
+"Fog of Allenst",
+"title"
+],
+[
+"A grey fog lay over the valley of Allenst. In it, the dead were digging.",
+"narration"
+],
+[
+"Defeat Vorn",
+"objective"
+],
+[
+"The tide-guard's banners... underwater. Valk is drowned.",
+"dialog"
+],
+[
+"My brother captained the Valk garrison. His banner is on the lake floor.",
+"dialog"
+],
+[
+"Something huge is moving under the surface.",
+"dialog"
+],
+[
+"BLOOOOORGH...",
+"dialog"
+],
+[
+"The Leviathan of Tide! It hasn't risen in a hundred years!",
+"dialog"
+],
+[
+"Someone woke it. Someone who knew where it slept.",
+"dialog"
+],
+[
+"Then let's put it back to sleep. Forever.",
+"dialog"
+],
+[
+"More krakens from the deep!",
+"dialog"
+],
+[
+"It's sinking... the lake is calming.",
+"dialog"
+],
+[
+"Tiberon, the leviathan had a chain around its neck. A Baltian royal chain.",
+"dialog"
+],
+[
+"My king's chain... The Pale King put it there?",
+"dialog"
+],
+[
+"A runner from Anzel! My lieutenant holds the walls. He begs for you by name.",
+"dialog"
+],
+[
+"Who commands the attackers?",
+"dialog"
+],
+[
+"The runner would not say. He only wept.",
+"dialog"
+],
+[
+"The Drowned Fortress",
+"title"
+],
+[
+"Valk had stood on its lake for three hundred years. Now the lake itself rose against it.",
+"narration"
+],
+[
+"Defeat the Leviathan",
+"objective"
+],
+[
+"The gate! Someone opened the gate from inside!",
+"dialog"
+],
+[
+"Who could open Anzel's gate?",
+"dialog"
+],
+[
+"One who knows every key in Baltia, my prince.",
+"dialog"
+],
+[
+"...That voice... no. No!",
+"dialog"
+],
+[
+"Baldarov?!",
+"dialog"
+],
+[
+"I died on the road to Baltia. The King brought me back. I owe him everything.",
+"dialog"
+],
+[
+"Vorn took your body... so the arrow was his?",
+"dialog"
+],
+[
+"Vorn carried me off the road that night. I woke a year later, in the dark.",
+"dialog"
+],
+[
+"But Vorn never shot an arrow in his life, child.",
+"dialog"
+],
+[
+"The King? Baldarov, he's Chaos wearing my father's skin!",
+"dialog"
+],
+[
+"My oath was to Alfador. Not to his soul. Not to his son.",
+"dialog"
+],
+[
+"To the King. I am sorry.",
+"dialog"
+],
+[
+"Then you are a traitor, old man!",
+"dialog"
+],
+[
+"The princess is with them. Take her alive!",
+"dialog"
+],
+[
+"Hadrian... you will answer for my father's guard.",
+"dialog"
+],
+[
+"Enough. I will not kill you, Garett. Not today.",
+"dialog"
+],
+[
+"Then come home!",
+"dialog"
+],
+[
+"There is no home for a dead man.",
+"dialog"
+],
+[
+"Ask your court mage why my wound never healed... Ask Calais.",
+"dialog"
+],
+[
+"Calais?",
+"dialog"
+],
+[
+"Delirium. The dead say many things.",
+"dialog"
+],
+[
+"...We will talk later, Calais.",
+"dialog"
+],
+[
+"He's fleeing east. Do we pursue?",
+"dialog"
+],
+[
+"...No. Hold Anzel. Tomorrow we follow.",
+"dialog"
+],
+[
+"Enemy reinforcements from the north-east!",
+"dialog"
+],
+[
+"More of them, coming from the south-east!",
+"dialog"
+],
+[
+"The Oathbreaker",
+"title"
+],
+[
+"Four days of forced march from Valk brought them to Anzel. Bayard's lions still held the walls. But the gate was opening from the inside.",
+"narration"
+],
+[
+"Defeat the Death Knight",
+"objective"
+],
+[
+"Heroes or Bayard fall",
+"objective"
+],
+[
+"They're everywhere. Fall back to the hills, in order!",
+"dialog"
+],
+[
+"Run, little king. The dead are patient.",
+"dialog"
+],
+[
+"We need twelve hours to get the refugees over the ridge!",
+"dialog"
+],
+[
+"Then we give them twelve hours.",
+"dialog"
+],
+[
+"They're flanking from the west too!",
+"dialog"
+],
+[
+"Don't let them close the circle!",
+"dialog"
+],
+[
+"Garett... perhaps we should leave the refugees. We cannot save everyone.",
+"dialog"
+],
+[
+"We save everyone we can, Calais. That's the only kind of king I want to be.",
+"dialog"
+],
+[
+"...Of course, Your Majesty.",
+"dialog"
+],
+[
+"The refugees are over the ridge!",
+"dialog"
+],
+[
+"Everyone, disengage! Now!",
+"dialog"
+],
+[
+"Riders on the ridge... mercenaries? They're charging the undead!",
+"dialog"
+],
+[
+"Ha! Fresh meat that doesn't bite back! Lads, earn your pay!",
+"dialog"
+],
+[
+"Captain Momus? You fought us at Anzel last year!",
+"dialog"
+],
+[
+"And I'll fight anyone, Highness. The dead don't pay. You do.",
+"dialog"
+],
+[
+"Momus! You burned my outer town!",
+"dialog"
+],
+[
+"Shall we talk business? I'll even rebuild what I burned, if the pay is good.",
+"dialog"
+],
+[
+"Enemy reinforcements from the north-west!",
+"dialog"
+],
+[
+"Ashes of Anzel",
+"title"
+],
+[
+"At dawn the dead returned, ten times as many. Anzel could not be held. Garett ordered a fighting retreat to the western hills.",
+"narration"
+],
+[
+"Survive 12 turns",
+"objective"
+],
+[
+"The pass is held by the Grave Knight. Old Seneferia blood. Nasty.",
+"dialog"
+],
+[
+"Why do you fight for us, Momus? Truly?",
+"dialog"
+],
+[
+"My men died at Anzel. The Pale King raised them. I'd like to bury them properly.",
+"dialog"
+],
+[
+"...That's a good reason.",
+"dialog"
+],
+[
+"Also the gold. Mostly the gold. Charge!",
+"dialog"
+],
+[
+"Ten years with you, Momus, and still no pension.",
+"dialog"
+],
+[
+"Pension? You'd drink it in a week.",
+"dialog"
+],
+[
+"Gold that never runs out, Momus. The dead don't need wages.",
+"dialog"
+],
+[
+"Kestrel, you snake! We rode together for ten years!",
+"dialog"
+],
+[
+"And I was paid for every one of them. Nothing personal.",
+"dialog"
+],
+[
+"Then this is nothing personal either. Lads, kill him!",
+"dialog"
+],
+[
+"So that is the mercenary's price...",
+"dialog"
+],
+[
+"Garett... last night I dreamed of the song. A woman singing it in a white abbey.",
+"dialog"
+],
+[
+"Your mother?",
+"dialog"
+],
+[
+"My mother died when I was five. That's what they told me.",
+"dialog"
+],
+[
+"That's the pass. Beyond is the river of souls.",
+"dialog"
+],
+[
+"And beyond the river, the White Abbey of Saint Ilse. The monks can heal our wounded.",
+"dialog"
+],
+[
+"An abbey... white walls...?",
+"dialog"
+],
+[
+"We'll see. To the river!",
+"dialog"
+],
+[
+"The Mercenary's Price",
+"title"
+],
+[
+"Momus' price was steep: half of Baltia's treasury and a pardon. Garett paid. Then they crossed the mountains together.",
+"narration"
+],
+[
+"Defeat the Grave Knight",
+"objective"
+],
+[
+"Who crosses the river of souls? Pay the toll, living ones. Pay with breath.",
+"dialog"
+],
+[
+"A lich guards the ford. Cross fast, don't fight in the water!",
+"dialog"
+],
+[
+"Garett, let me lead the vanguard. My spells can part the mist.",
+"dialog"
+],
+[
+"Go, Calais. Be careful.",
+"dialog"
+],
+[
+"Calais... old friend... the Herald sends his regards...",
+"dialog"
+],
+[
+"Did the lich just... speak to Calais?",
+"dialog"
+],
+[
+"Calais? Is that true?",
+"dialog"
+],
+[
+"I fought liches before you were born. They all call me friend before they die.",
+"dialog"
+],
+[
+"Liches lie. Strike it down!",
+"dialog"
+],
+[
+"Not... like this... not before... the song...",
+"dialog"
+],
+[
+"CALAIS!",
+"dialog"
+],
+[
+"We're across!",
+"dialog"
+],
+[
+"Garett... where is Calais?",
+"dialog"
+],
+[
+"She was at the front... and then the mist swallowed her.",
+"dialog"
+],
+[
+"Calais! CALAIS!",
+"dialog"
+],
+[
+"There's only her staff on the bank. And a white mask beside it.",
+"dialog"
+],
+[
+"A mask... the Herald took her?",
+"dialog"
+],
+[
+"Or the Herald dropped it.",
+"dialog"
+],
+[
+"The abbey's no place for a sellsword. I'll take my lads home and dig some graves.",
+"dialog"
+],
+[
+"Thank you, Momus. Your pardon is written.",
+"dialog"
+],
+[
+"More of them, coming from the north-west!",
+"dialog"
+],
+[
+"River of Souls",
+"title"
+],
+[
+"The river Worth ran black with ash. Spirits drifted over the water, whispering the names of the drowned.",
+"narration"
+],
+[
+"Garett reaches eastern bank",
+"objective"
+],
+[
+"This way, King. The abbot... is expecting you.",
+"dialog"
+],
+[
+"Welcome, King of Baltia. And you must be little Mina.",
+"dialog"
+],
+[
+"You have your mother's eyes.",
+"dialog"
+],
+[
+"You knew my mother?",
+"dialog"
+],
+[
+"I keep her. She sings for us every night.",
+"dialog"
+],
+[
+"Fragments, anyway. The Herald wants the true verse from you, child.",
+"dialog"
+],
+[
+"The Herald pays handsomely for her song.",
+"dialog"
+],
+[
+"Monsters wearing robes. Free her!",
+"dialog"
+],
+[
+"Mina...? My Mina? Don't come in! It's a trap!",
+"dialog"
+],
+[
+"Mother!",
+"dialog"
+],
+[
+"Forgive me, King. The Abbot promised that none of us would ever die.",
+"dialog"
+],
+[
+"Brother Oswin?! You led us through the gate!",
+"dialog"
+],
+[
+"Of course he did. Every lamb comes home to its shepherd.",
+"dialog"
+],
+[
+"Oswin, no! She promised me the same, twelve years ago!",
+"dialog"
+],
+[
+"Mother... I'm sorry...",
+"dialog"
+],
+[
+"Mina... live...",
+"dialog"
+],
+[
+"You think the Herald is a monster? She is a scholar.",
+"dialog"
+],
+[
+"She wants to save the world... by owning it.",
+"dialog"
+],
+[
+"Who is she?!",
+"dialog"
+],
+[
+"Someone you trusted for twenty years... Gaaah.",
+"dialog"
+],
+[
+"Mina. My little Mina. You've grown.",
+"dialog"
+],
+[
+"Mother... why did they say you died?",
+"dialog"
+],
+[
+"The court mage of Baltia took me.",
+"dialog"
+],
+[
+"The same woman who wrote Alfador's pact with Chaos.",
+"dialog"
+],
+[
+"She left me here twelve years ago. She said Mina had to grow into her voice before the song would answer.",
+"dialog"
+],
+[
+"The court mage... Calais.",
+"dialog"
+],
+[
+"Twenty years at our table... I taught her to ride.",
+"dialog"
+],
+[
+"She is the Herald.",
+"dialog"
+],
+[
+"She wants the Lirien song to bind Chaos into herself, and become a god.",
+"dialog"
+],
+[
+"Why me? You know the song too, Mother.",
+"dialog"
+],
+[
+"I never sang her the true verse. My voice is broken now; yours is the only one that can carry it.",
+"dialog"
+],
+[
+"Then the mask on the riverbank...",
+"dialog"
+],
+[
+"...was her goodbye.",
+"dialog"
+],
+[
+"Mina, take my harp. Lirien's harp. It remembers every verse of the song.",
+"dialog"
+],
+[
+"More of them, from the north-west halls!",
+"dialog"
+],
+[
+"The Abbey of Ashes",
+"title"
+],
+[
+"The White Abbey of Saint Ilse stood in the ruins on the edge of old Seneferia. Its gates were open, and its abbot smiled.",
+"narration"
+],
+[
+"Defeat Abbot Crane",
+"objective"
+],
+[
+"Garett/Mina/Seraphine falls",
+"objective"
+],
+[
+"Hello, Garett. No mask today. You deserve to see the face of your teacher.",
+"dialog"
+],
+[
+"Calais... why?",
+"dialog"
+],
+[
+"Your father bargained with Chaos and lost. I will not lose.",
+"dialog"
+],
+[
+"I will hold it, master it, and end every war forever.",
+"dialog"
+],
+[
+"By chaining the whole world to you!",
+"dialog"
+],
+[
+"Chains are a kind of peace, child. Your song will forge them.",
+"dialog"
+],
+[
+"You burned the records... you shot Baldarov... it was always you.",
+"dialog"
+],
+[
+"Who do you think drew the breach on the plans, Garett? I did. Twenty years ago.",
+"dialog"
+],
+[
+"Baldarov was meant to die. Chaos kept him. Annoying.",
+"dialog"
+],
+[
+"My city... my people... You will pay for every house, Calais.",
+"dialog"
+],
+[
+"The south gate is mine. I'll take it back first.",
+"dialog"
+],
+[
+"Calais! I'm taking back Sulras!",
+"dialog"
+],
+[
+"The Herald... never pays... the dead...",
+"dialog"
+],
+[
+"Impressive. But I am never where you strike.",
+"dialog"
+],
+[
+"Garett! She's grabbing me! Garett!",
+"dialog"
+],
+[
+"MINA!",
+"dialog"
+],
+[
+"The song comes with me.",
+"dialog"
+],
+[
+"Come to the City of Stone if you want her back. Alone, if you like.",
+"dialog"
+],
+[
+"She took her... into the old basilisk city...",
+"dialog"
+],
+[
+"Then I'll tear that city apart, stone by stone.",
+"dialog"
+],
+[
+"The Masked Herald",
+"title"
+],
+[
+"On the road west from the abbey came the news: Calais had taken Sulras in a single night. 'Bring the girl. Or watch the city die.'",
+"narration"
+],
+[
+"Defeat the Herald",
+"objective"
+],
+[
+"Garett or Mina falls",
+"objective"
+],
+[
+"Garett! I can hear you! She chained my voice, but not my feet!",
+"dialog"
+],
+[
+"Mina! Run south, to us!",
+"dialog"
+],
+[
+"Stay, little bird. Your song opens the gate I need.",
+"dialog"
+],
+[
+"Mina, sing the reversed verse! The one that breaks chains!",
+"dialog"
+],
+[
+"...La... la-lirien...",
+"dialog"
+],
+[
+"Clever mother. Basilisks! Bring her back!",
+"dialog"
+],
+[
+"An ash wyrm! It's diving for Mina!",
+"dialog"
+],
+[
+"Garett...",
+"dialog"
+],
+[
+"You came for me. Of course you did, you stubborn king.",
+"dialog"
+],
+[
+"I'd tear down every city of stone for you, Mina.",
+"dialog"
+],
+[
+"The chain on her voice is broken.",
+"dialog"
+],
+[
+"Garett, I saw the Herald's plan.",
+"dialog"
+],
+[
+"The Pale King keeps someone in the Twin Towers of Dalsis.",
+"dialog"
+],
+[
+"Someone in armor, who prays every night.",
+"dialog"
+],
+[
+"Baldarov...",
+"dialog"
+],
+[
+"He's fighting the dark inside him. We can still reach him.",
+"dialog"
+],
+[
+"And Garett... the Herald cursed tonight: 'the old king fights me still.'",
+"dialog"
+],
+[
+"Father is still in there...",
+"dialog"
+],
+[
+"More of them, from the north-east streets!",
+"dialog"
+],
+[
+"Into the City of Stone",
+"title"
+],
+[
+"Three days east of Sulras, the cursed city still slept in stone. Somewhere at its heart, Mina was singing against her will.",
+"narration"
+],
+[
+"Mina reaches south square",
+"objective"
+],
+[
+"You should not have come, Prince.",
+"dialog"
+],
+[
+"King, Baldarov. They crowned me while you were dead.",
+"dialog"
+],
+[
+"Then I salute the King... and I must still stop him.",
+"dialog"
+],
+[
+"Baldarov! Calais shot you with a cursed arrow!",
+"dialog"
+],
+[
+"The Pale King isn't Alfador, it's Chaos!",
+"dialog"
+],
+[
+"I know, child. I have always known. But the body is my king's. An oath is an oath.",
+"dialog"
+],
+[
+"Then I'll beat that oath out of you!",
+"dialog"
+],
+[
+"Baldarov hesitates. If he falls, I'll take his command.",
+"dialog"
+],
+[
+"Hadrian. You and I have unfinished business too.",
+"dialog"
+],
+[
+"...Well struck. Just like your father, the day he beat me at fourteen.",
+"dialog"
+],
+[
+"Come back, Baldarov. Father's soul is still in there. Help me free him!",
+"dialog"
+],
+[
+"Still in there...? Then my oath is not broken. It is only... postponed.",
+"dialog"
+],
+[
+"My sword is yours, King Garett. Until the true Alfador can take it back.",
+"dialog"
+],
+[
+"Welcome home.",
+"dialog"
+],
+[
+"Welcome back, old friend. Father would be proud.",
+"dialog"
+],
+[
+"Not yet, my King. Not until I stand before him.",
+"dialog"
+],
+[
+"Footsteps in the south corridors!",
+"dialog"
+],
+[
+"Baldarov",
+"title"
+],
+[
+"From the City of Stone the road ran north to Dalsis. In the Twin Towers, an old knight stood guard over an empty throne.",
+"narration"
+],
+[
+"Defeat Baldarov",
+"objective"
+],
+[
+"Garett/Mina/Lance falls",
+"objective"
+],
+[
+"My father's city. The dead walk its streets in his soldiers' armor.",
+"dialog"
+],
+[
+"We take it back together.",
+"dialog"
+],
+[
+"Princess. You came home. How touching. I'll seat you beside your father's bones.",
+"dialog"
+],
+[
+"Hadrian, you were his oldest friend!",
+"dialog"
+],
+[
+"And now I am immortal. Friendship is for the brief.",
+"dialog"
+],
+[
+"The palace guard! They know these walls, careful!",
+"dialog"
+],
+[
+"Those are my father's guards... I knew their names.",
+"dialog"
+],
+[
+"Dalsis... forgive me...",
+"dialog"
+],
+[
+"My lord... Pythion... I am... sorry...",
+"dialog"
+],
+[
+"That was for the Twin Towers, Hadrian. Rest.",
+"dialog"
+],
+[
+"He remembered, at the end.",
+"dialog"
+],
+[
+"Princess. Dalsis is yours again.",
+"dialog"
+],
+[
+"Ours, Lance. Dalsis and Baltia. No more wars between us.",
+"dialog"
+],
+[
+"Father's throne. Empty. I thought I would feel something.",
+"dialog"
+],
+[
+"You will. When the bells ring again.",
+"dialog"
+],
+[
+"My King. Scouts report the Pale King's army turned back.",
+"dialog"
+],
+[
+"He is flying to Seneferia, on the bone dragon.",
+"dialog"
+],
+[
+"And Calais?",
+"dialog"
+],
+[
+"Ahead of him. Racing for the shrine.",
+"dialog"
+],
+[
+"The Dalsis Gambit",
+"title"
+],
+[
+"Vesna had a plan: take back Dalsis, the Pale King's stronghold, while his army marched west. A gamble. A good one.",
+"narration"
+],
+[
+"Defeat Hadrian",
+"objective"
+],
+[
+"The peaks are moving... no, those are wings!",
+"dialog"
+],
+[
+"Ash wyrms. Calais must have woken every beast in the north.",
+"dialog"
+],
+[
+"Finally, something that flies. Leave the sky to me.",
+"dialog"
+],
+[
+"Archers and spears to the front! Mages, cover them!",
+"dialog"
+],
+[
+"Another flock from the summit!",
+"dialog"
+],
+[
+"Garett. When this is over... the duel. I mean it this time.",
+"dialog"
+],
+[
+"So do I. Winner buys the wine.",
+"dialog"
+],
+[
+"Boys.",
+"dialog"
+],
+[
+"The shrine is below. Mina, the old song has a last verse. It costs a life to sing it.",
+"dialog"
+],
+[
+"...I know, mother. I have always known.",
+"dialog"
+],
+[
+"Mother, if I sing it... will it hurt?",
+"dialog"
+],
+[
+"Only those who stay behind.",
+"dialog"
+],
+[
+"Mina?",
+"dialog"
+],
+[
+"Nothing. Let's go.",
+"dialog"
+],
+[
+"...Mina, you're a terrible liar.",
+"dialog"
+],
+[
+"Wings of Ash",
+"title"
+],
+[
+"The road to Seneferia crossed the Ash Peaks. The sky over them was black with wings.",
+"narration"
+],
+[
+"Garett/Mina/Lance/Baldarov",
+"objective"
+],
+[
+"Garett... listen... the walls are whispering my mother's voice.",
+"dialog"
+],
+[
+"The Lirien song... sing it for me, child...",
+"dialog"
+],
+[
+"...and let the echo carry it to the Herald...",
+"dialog"
+],
+[
+"Don't sing, Mina! Every note you sing here, Calais hears!",
+"dialog"
+],
+[
+"Then we fight in silence. Kill the lich!",
+"dialog"
+],
+[
+"My King. If I fall in the shrine, tell Alfador... I kept the oath.",
+"dialog"
+],
+[
+"Tell him yourself. That's an order.",
+"dialog"
+],
+[
+"It's so hard not to sing... the song wants out.",
+"dialog"
+],
+[
+"The echoes are fading...",
+"dialog"
+],
+[
+"Mina. The last verse. What does it cost?",
+"dialog"
+],
+[
+"...The singer's life. It can be sung once in a lifetime, and it takes that lifetime.",
+"dialog"
+],
+[
+"Then nobody sings it.",
+"dialog"
+],
+[
+"If nobody sings, Chaos takes the world. Or Calais does. Garett, it's my choice.",
+"dialog"
+],
+[
+"...Then I'll find another way before you have to make it.",
+"dialog"
+],
+[
+"Something is crawling out of the south-west tunnels!",
+"dialog"
+],
+[
+"Labyrinth of Echoes",
+"title"
+],
+[
+"Under Seneferia lay caves that remembered every word spoken in them. Here, echoes could kill.",
+"narration"
+],
+[
+"Defeat the Lich",
+"objective"
+],
+[
+"Too late, Garett. I can feel the whole world from here.",
+"dialog"
+],
+[
+"Every war. Every scream. I can stop them all.",
+"dialog"
+],
+[
+"By becoming the thing you were supposed to seal!",
+"dialog"
+],
+[
+"Your father did it for one victory. I do it for eternity. Who is the better ruler?",
+"dialog"
+],
+[
+"Neither of you, mage.",
+"dialog"
+],
+[
+"Baldarov. You should be dead. Twice.",
+"dialog"
+],
+[
+"I keep disappointing you.",
+"dialog"
+],
+[
+"Chaos... why do you resist me?! I am your master now!",
+"dialog"
+],
+[
+"It's not obeying her! Something inside it is fighting!",
+"dialog"
+],
+[
+"No... the power... it chose... Alfador's body... over me...",
+"dialog"
+],
+[
+"Calais...",
+"dialog"
+],
+[
+"I taught you letters... when you were six... I meant to save... the world...",
+"dialog"
+],
+[
+"Listen... Alfador's soul is still inside the Pale King...",
+"dialog"
+],
+[
+"...he fought me... every night... for a year...",
+"dialog"
+],
+[
+"He holds Chaos... like a man holding a fire... in his bare hands... help him...",
+"dialog"
+],
+[
+"Rest, teacher.",
+"dialog"
+],
+[
+"She shot the arrow that killed me. I still can't hate her.",
+"dialog"
+],
+[
+"The Pale King is coming. To Baltia. He means to take the throne... and you.",
+"dialog"
+],
+[
+"The Last Melody",
+"title"
+],
+[
+"In the inner shrine, Calais had already begun the ritual. Chaos's power poured into her like black water.",
+"narration"
+],
+[
+"Defeat Calais",
+"objective"
+],
+[
+"Garett. My son. You kept my chair warm.",
+"dialog"
+],
+[
+"Father...",
+"dialog"
+],
+[
+"Kneel, and I will let you rule beside me. Forever.",
+"dialog"
+],
+[
+"No one in Baltia will ever die again.",
+"dialog"
+],
+[
+"No one will ever live again, either.",
+"dialog"
+],
+[
+"My King... Alfador... if you are in there... fight it!",
+"dialog"
+],
+[
+"Baldarov. My loyal dog. You broke your leash.",
+"dialog"
+],
+[
+"No, my king. I am finally keeping it.",
+"dialog"
+],
+[
+"And the royal chain on the Leviathan? Your work too?",
+"dialog"
+],
+[
+"My chain on the beast of Tide? A leash. I keep all my dogs on leashes.",
+"dialog"
+],
+[
+"Baltia's dead serve their king. Stand up, all of you.",
+"dialog"
+],
+[
+"Those are Baltian soldiers... our own dead!",
+"dialog"
+],
+[
+"Forgive us. We'll bury you again, properly.",
+"dialog"
+],
+[
+"Gar...ett... the ring... the song... I can't... hold...",
+"dialog"
+],
+[
+"Father?!",
+"dialog"
+],
+[
+"SILENCE, OLD MAN. HE IS MINE.",
+"dialog"
+],
+[
+"I heard him. My king is still in there.",
+"dialog"
+],
+[
+"Enough. This body is weary.",
+"dialog"
+],
+[
+"I will wait for you in the Spire of Seneferia, little king.",
+"dialog"
+],
+[
+"Father!",
+"dialog"
+],
+[
+"Garett... my boy... I am still here... come quickly... I cannot hold it much longer...",
+"dialog"
+],
+[
+"That was his true voice.",
+"dialog"
+],
+[
+"To Seneferia. All of us. This ends now.",
+"dialog"
+],
+[
+"More of them, coming from the south-west!",
+"dialog"
+],
+[
+"Father and Son",
+"title"
+],
+[
+"Garett rode west from Seneferia without rest. But the Pale King came home to Baltia first, on wings of bone.",
+"narration"
+],
+[
+"Drive off the Pale King",
+"objective"
+],
+[
+"I know this wood. My father died here, in the old war. Fighting beside Alfador.",
+"dialog"
+],
+[
+"Then let's honor him by getting through it.",
+"dialog"
+],
+[
+"Lance... my son... Alfador sold us both. Lay down your sword.",
+"dialog"
+],
+[
+"Father...? No. My father is dead. That thing is not him.",
+"dialog"
+],
+[
+"Garett, our duel. After the Spire. Promise me.",
+"dialog"
+],
+[
+"I promise.",
+"dialog"
+],
+[
+"The ghouls... their bodies are dissolving into the fog...",
+"dialog"
+],
+[
+"Wraiths! This wood turns the dead into ghosts. Aim for the commanders!",
+"dialog"
+],
+[
+"They're surrounding the rear! Garett, go ahead! I'll hold them!",
+"dialog"
+],
+[
+"Lance, not again!",
+"dialog"
+],
+[
+"Last time it worked, didn't it? Go!",
+"dialog"
+],
+[
+"My son... you fight... like I taught you...",
+"dialog"
+],
+[
+"You taught me a knight fights his own battles, Father. This was mine.",
+"dialog"
+],
+[
+"Rest now, Father. I'll be along shortly.",
+"dialog"
+],
+[
+"LANCE!",
+"dialog"
+],
+[
+"Lance! We did it, we... Lance?",
+"dialog"
+],
+[
+"He's here. He's... badly hurt.",
+"dialog"
+],
+[
+"Ha... the wood took its toll after all...",
+"dialog"
+],
+[
+"Garett... I think you win the duel... by default...",
+"dialog"
+],
+[
+"No! Mina, heal him!",
+"dialog"
+],
+[
+"I'm trying...!",
+"dialog"
+],
+[
+"Princess... Vesna... sorry... I won't see Dalsis rebuilt...",
+"dialog"
+],
+[
+"Garett... buy the wine anyway...",
+"dialog"
+],
+[
+"Lance...",
+"dialog"
+],
+[
+"...Rest, Black Knight. You were the best of us.",
+"dialog"
+],
+[
+"I will hold the Dead Wood behind you. Dalsis and Baltia, together.",
+"dialog"
+],
+[
+"The Dead Wood",
+"title"
+],
+[
+"East again, for the last time. The road to the Spire led through a forest of white trees that remembered Lance Kalzas.",
+"narration"
+],
+[
+"You came, little king. With the Songkeeper. How generous.",
+"dialog"
+],
+[
+"Let my father go.",
+"dialog"
+],
+[
+"He made a deal. Twenty years of peace for his body. I am owed.",
+"dialog"
+],
+[
+"Garett. When he falls, I'll sing the last verse.",
+"dialog"
+],
+[
+"Mina, no!",
+"dialog"
+],
+[
+"Someone has to pay the price.",
+"dialog"
+],
+[
+"...Then we fight first and argue after.",
+"dialog"
+],
+[
+"Everyone! For Baltia, for Dalsis, for every soul he took!",
+"dialog"
+],
+[
+"Garett... the body is broken... Chaos is coming out of it...",
+"dialog"
+],
+[
+"I AM CHAOS. WITHOUT A BODY, I AM EVERYWHERE.",
+"dialog"
+],
+[
+"Now! The last verse...!",
+"dialog"
+],
+[
+"No, child. The price is a life. Let it be a life already spent.",
+"dialog"
+],
+[
+"Father?",
+"dialog"
+],
+[
+"Father's ring... it's singing!",
+"dialog"
+],
+[
+"Lirien's ring. It lets my voice reach the song. Mina, sing to it.",
+"dialog"
+],
+[
+"Strike it, Garett. When Warsong sings, I will hold it still. One last time.",
+"dialog"
+],
+[
+"YOU CANNOT DESTROY WHAT THE WORLD CREATES...",
+"dialog"
+],
+[
+"No. But we can choose not to feed you. Sing, Mina. Sing it through me.",
+"dialog"
+],
+[
+"Lirien... la... lirien...",
+"dialog"
+],
+[
+"THE SONG... BOUND IN A WILLING SOUL... NO... NOOO...",
+"dialog"
+],
+[
+"It is done. Garett... I sold a piece of tomorrow. You bought it back.",
+"dialog"
+],
+[
+"Father, stay! Mina, heal him!",
+"dialog"
+],
+[
+"No more bargains, my son. Be a better king than I was.",
+"dialog"
+],
+[
+"Baldarov... thank you, old friend.",
+"dialog"
+],
+[
+"My King. The oath is fulfilled.",
+"dialog"
+],
+[
+"...Warsong... is quiet... at last...",
+"dialog"
+],
+[
+"He's gone. And... I'm still here. He paid my price.",
+"dialog"
+],
+[
+"Then stay, Mina. Stay with me.",
+"dialog"
+],
+[
+"Ask me properly, Your Majesty. When the bells ring again.",
+"dialog"
+],
+[
+"Then we live. All of us. For him, for Lance, for everyone.",
+"dialog"
+],
+[
+"Let's go home.",
+"dialog"
+],
+[
+"Song of Ashes",
+"title"
+],
+[
+"At the top of the Spire of Seneferia, Chaos waited in the body of a king. Behind its eyes, a father was still fighting.",
+"narration"
+],
+[
+"Defeat the Pale King",
+"objective"
+],
+[
+"Garett, Mina or Baldarov",
+"objective"
+]
+]

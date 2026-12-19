@@ -422,7 +422,7 @@ S(n=29, title='River of Souls', map=8, music=(6, 10), cfg=2, money=2000, maxdep=
 # ====================================================================== 30
 S(n=30, title='The Abbey of Ashes', map=17, music=(7, 8), cfg=2, money=2000, maxdep=7, wave_lines=WAVES_HALL,
   narr="The White Abbey of Saint Ilse stood in the ruins on the edge of old Seneferia. Its gates were open, and its abbot smiled.",
-  obj=('Defeat Abbot Crane', '', 'Garett/Mina/Seraphine falls'),
+  obj=('Defeat Abbot Crane', '', 'Garett/Mina/Lance/Seraphine'),
   deploy=[(28, 19), (28, 22), (28, 25), (28, 28), (30, 19), (30, 22), (30, 25)],
   allies=[(SERAPHINE, SERAPH, 6, 24, 12, 4, TEMPLAR), (OSWIN, BISHOP, 6, 24, 22, 5, 68)],
   roles={SERAPHINE: ('defend', 1)},
@@ -474,7 +474,7 @@ S(n=30, title='The Abbey of Ashes', map=17, music=(7, 8), cfg=2, money=2000, max
 # ====================================================================== 31
 S(n=31, title='The Masked Herald', map=2, music=(7, 12), cfg=3, money=2200, maxdep=7,
   narr="On the road west from the abbey came the news: Calais had taken Sulras in a single night. 'Bring the girl. Or watch the city die.'",
-  obj=('Defeat the Herald', '', 'Garett or Mina falls'),
+  obj=('Defeat the Herald', '', 'Garett, Mina or Lance'),
   deploy=[(17, 25), (35, 8), (20, 27), (33, 11), (15, 22), (35, 14), (24, 26)],
   allies=[(SERAPHINE, SERAPH, 7, 19, 27, 4, TEMPLAR)],
   roles={SERAPHINE: ('defend', 2), CALAIS: ('defend', 6)},   # p4 AI-14: the Herald waits for Garett
@@ -511,7 +511,7 @@ S(n=31, title='The Masked Herald', map=2, music=(7, 12), cfg=3, money=2200, maxd
 # ====================================================================== 32
 S(n=32, title='Into the City of Stone', map=12, music=(6, 8), cfg=2, money=2200, maxdep=7, wave_lines=WAVES_CITY,
   narr="Three days east of Sulras, the cursed city still slept in stone. Somewhere at its heart, Mina was singing against her will.",
-  obj=('Mina reaches south square', '', 'Garett or Mina falls'),
+  obj=('Mina reaches south square', '', 'Garett, Mina or Lance'),
   deploy=[(12, 43), (18, 43), (15, 46), (12, 49), (13, 52), (16, 53), (20, 52)],
   allies=[(MINA, SONGK, 1, 16, 8, 4, TEMPLAR), (SERAPHINE, SERAPH, 7, 18, 47, 4, TEMPLAR)],
   roles={CALAIS: ('defend', 4), MINA: ('follow', 2)},   # p3 B11; p4 AI-4

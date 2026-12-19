@@ -57,6 +57,9 @@ def design(n, R):
         import rain
         return rain.design(R)
     elif n == 23:   # The Princess of Dalsis: a walled market town between two woods
+        if os.environ.get('SAGA_DRAFT'):
+            import mirel
+            return mirel.design(R)
         m.fill('grass')
         m.blob('trees', 3, 3, 5, seed=231); m.blob('trees', 60, 4, 5, seed=232); m.blob('trees', 2, 29, 4, seed=233)
         m.blob('trees', 61, 29, 4, seed=234); m.blob('hills', 50, 28, 3, seed=235)

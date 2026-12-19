@@ -98,6 +98,9 @@ def design(n, R):
         import anzel
         return anzel.design(R)
     elif n == 27:   # Ashes of Anzel: the burned town square, the survivors hold the east ridge
+        if os.environ.get('SAGA_DRAFT'):
+            import ashes
+            return ashes.design(R)
         m.fill('grass')
         m.blob('hills', 29, 6, 3, seed=274); m.blob('trees', 3, 3, 3, seed=275); m.blob('trees', 4, 28, 3, seed=276)
         m.path('road', [(0, 17), (31, 17)], 2, wobble=1, seed=277); m.path('road', [(16, 0), (16, 31)], 2, wobble=1, seed=278)

@@ -29,6 +29,9 @@ def design(n, R):
         m.fill('bridge', 18, 21, 19, 26)                       # the road crosses on a bridge (was a road drawn into the water)
         return 1, m
     if n == 2:      # mountain road to Sulras: two passes, a burned bridge, the city gate in the north
+        if os.environ.get('SAGA_DRAFT'):
+            import winter
+            return winter.design(R)
         m = Sketch(R, 32, 64); m.fill('grass')
         m.stamp(1, 4, 0, 28, 3, at=(4, 0))
         m.blob('peak', 6, 20, 6, seed=21); m.blob('peak', 26, 24, 6, seed=22); m.blob('peak', 10, 46, 7, seed=23)

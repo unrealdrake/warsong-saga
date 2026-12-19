@@ -39,6 +39,9 @@ def design(n, R):
         import night
         return night.design(R)
     if n == 4:      # the drowned wood: forest, swamps and three clearings
+        if os.environ.get('SAGA_DRAFT'):
+            import bog
+            return bog.design(R)
         m = Sketch(R, 32, 32); m.fill('trees')
         for i, (x, y, r) in enumerate(((8, 8, 3), (22, 6, 4), (12, 22, 4), (26, 24, 3), (17, 14, 2))):
             m.blob('shallow' if i % 2 else 'water', x, y, r, seed=40 + i)

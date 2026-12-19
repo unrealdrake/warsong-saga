@@ -104,12 +104,22 @@ def main():
     campaign.apply(b)
     import xpcatch
     xpcatch.apply(b)
+    import ru_font
+    ru_font.apply(b)                              # Cyrillic glyphs + char table (the translations: saga/rutr, text.py)
+    import ru_names
+    ru_names.apply(b)
+    import ru_ui, ru_tall
+    ru_ui.apply(b)                                # plain ASCII UI strings of the original ROM, in place
+    ru_ui.apply_credits(b)
+    ru_tall.apply(b)                              # tall 8x16 font (resource 126) + menu tile blocks
+    import veteran
+    veteran.apply(b)
     b.RES.finish()
     import lint
     b.LINT = lint.check(b) + lint.check_reach(b) + lint.check_deploy(b) + lint.check_text(b) + lint.check_enemy_terrain(b)
     with open(os.path.join(HERE, '..', 'out', 'balance.txt'), 'w') as f:
-        f.write('scen  original  target  before  after  ceiling  magic  events  fatal' + chr(10))
-        for row in b.BALANCE: f.write('%4d  %8s  %6s  %6s  %5s  %7s  %5s  %6s  %5s' % row + chr(10))
+        f.write('scen  original  target  before  after  ceiling  magic  events  fatal  +veterans' + chr(10))
+        for row in b.BALANCE: f.write('%4d  %8s  %6s  %6s  %5s  %7s  %5s  %6s  %5s  %9s' % row + chr(10))
     for msg in b.LINT:
         print('LINT', msg)
     if os.environ.get('SAGA_DEBUG'):
@@ -136,6 +146,11 @@ def main():
     b.relocate_tables()
     if os.environ.get('SAGA_PREVIEW'):
         import preview; preview.run(b)
+    if os.environ.get('SAGA_DUMP_TEXT'):          # worksheets for the translators: every English text the build met
+        import json
+        with open(os.environ['SAGA_DUMP_TEXT'], 'w', encoding='utf-8') as f:
+            json.dump([[k, v, T.SPK.get(k, [])] for k, v in T.SEEN.items()], f, ensure_ascii=False, indent=0)
+    if T.MISSING: print(f'RU: {len(T.MISSING)} texts without a translation (English is shown)')
     data = b.finish(out)
     print(f'{out}: {len(data) >> 10} KB, extension used up to {b.rom.ptr:#x}')
 

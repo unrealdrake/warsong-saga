@@ -185,8 +185,8 @@ def render(rom, tileset, grid, path, units=(), theme=None):
         art = terrain_art.themed(rom, {**terrain_art.THEMES, **terrain_art.DRAFTS}[theme][0], tileset)
         g = art[(0, 16)] + art[(1, 16)]
     pal = gfx.palette(0x23DF4)
-    import mappal, snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art
-    for art in (snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art): mappal.PALETTES.setdefault(art.TID, art.PAL)
+    import mappal, snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art, crypt_art, autumn_art, summer_art
+    for art in (snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art, crypt_art, autumn_art): mappal.PALETTES.setdefault(art.TID, art.PAL)
     if theme in mappal.PALETTES: pal = [tuple(c) for c in mappal.PALETTES[theme]]   # tilesets with their own palette
     tiles = {}
     H, W = len(grid), len(grid[0])
@@ -577,3 +577,135 @@ def repair(rom, tileset, grid, passes=12, groups=((0, 2), (0, 1, 2, 4, 13), (5, 
             if (x, y) in fixed: continue
             grid[y][x] = min(strict.get(terr[grid[y][x]], [grid[y][x]]), key=lambda t: local(x, y, t))
     return len(bad_cells())
+
+
+# ---------------------------------------------------------------- broken pieces (2026-12-18)
+_D = {'right': (1, 0), 'left': (-1, 0), 'down': (0, 1), 'up': (0, -1)}
+_AX = {'h': ('left', 'right'), 'v': ('up', 'down')}
+_WILD = (11, 13, 14)                   # bridges, rubble and the void (halls, chaos) sit on anything
+
+
+def _fam(terr, t):
+    return {7: 6, 9: 8, 10: 8, 5: 4}.get(terr[t], terr[t])     # water, built works, relief (hills + rock)
+
+
+def need_rules(R):
+    """from the original maps: the sides (and axes) on which a tile ALWAYS has a tile of its own family - the inner
+    side of a rock or hill edge, the next piece of a wall, the water side of a shore"""
+    if hasattr(R, '_need'): return R._need
+    terr = R.terr
+    occ, ok = {}, {}
+    for mi in R.maps.values():
+        g = [v & 0x7F for v in mi.g]
+        for y in range(mi.H):
+            for x in range(mi.W):
+                t = g[y * mi.W + x]
+                occ[t] = occ.get(t, 0) + 1
+                hit = {}
+                for d, (dx, dy) in _D.items():
+                    q = (x + dx, y + dy)
+                    if not (0 <= q[0] < mi.W and 0 <= q[1] < mi.H): hit[d] = True; continue
+                    b = g[q[1] * mi.W + q[0]]
+                    hit[d] = _fam(terr, b) == _fam(terr, t) or terr[b] in _WILD
+                for k in list(_D) + list(_AX):
+                    v = hit[k] if k in _D else (hit[_AX[k][0]] or hit[_AX[k][1]])
+                    ok[(t, k)] = ok.get((t, k), 0) + v
+    R._need = {t: [k for k in list(_D) + list(_AX) if ok.get((t, k), 0) == n] for t, n in occ.items() if n >= 2}
+    return R._need
+
+
+def _clump(grid, x, y, ok, limit=3):
+    """the cells of the 4-connected clump of `ok` around (x, y), at most `limit` of them"""
+    H, W = len(grid), len(grid[0])
+    seen, todo = {(x, y)}, [(x, y)]
+    while todo and len(seen) < limit:
+        i, j = todo.pop()
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (i + di, j + dj)
+            if 0 <= q[0] < W and 0 <= q[1] < H and q not in seen and ok(grid[q[1]][q[0]] & 0x7F):
+                seen.add(q); todo.append(q)
+    return seen
+
+
+def lone_relief(R):
+    """hill and rock tiles that stand as a clump of one or two in some original map (a lone hillock); any other
+    relief tile in so small a clump is a scrap of an edge"""
+    if hasattr(R, '_lone'): return R._lone
+    terr = R.terr
+    rel = lambda t: _fam(terr, t) == 4
+    R._lone = set()
+    for mi in R.maps.values():
+        g = [[v & 0x7F for v in mi.g[y * mi.W:(y + 1) * mi.W]] for y in range(mi.H)]
+        for y in range(mi.H):
+            for x in range(mi.W):
+                if rel(g[y][x]):
+                    c = _clump(g, x, y, rel)
+                    edge = any(i in (0, mi.W - 1) or j in (0, mi.H - 1) for i, j in c)
+                    built = any(0 <= i + di < mi.W and 0 <= j + dj < mi.H and _fam(terr, g[j + dj][i + di]) == 8
+                                for i, j in c for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    if len(c) <= 2 and not edge and not built: R._lone |= {g[j][i] for i, j in c}
+    return R._lone
+
+
+def _broken(R, grid, x, y, new):
+    terr, need = R.terr, need_rules(R)
+    H, W = len(grid), len(grid[0])
+    t = grid[y][x] & 0x7F
+    if t in new or terr[t] in _WILD or terr[t] in (1, 2): return False      # grass and trees stand alone
+    if _fam(terr, t) == 4 and t not in lone_relief(R):
+        c = _clump(grid, x, y, lambda u: u not in new and _fam(terr, u) == 4)
+        if len(c) <= 2 and not any(i in (0, W - 1) or j in (0, H - 1) for i, j in c): return True
+
+    def has(d):
+        dx, dy = _D[d]; q = (x + dx, y + dy)
+        if not (0 <= q[0] < W and 0 <= q[1] < H): return True
+        b = grid[q[1]][q[0]] & 0x7F
+        return b in new or terr[b] in _WILD or _fam(terr, b) == _fam(terr, t)
+    return any(not (has(k) if k in _D else has(_AX[k][0]) or has(_AX[k][1])) for k in need.get(t, ()))
+
+
+def orphan_cells(R, grid, new=()):
+    """cells whose tile is cut off from the rest of its picture: half a rock with no rock, a wall stub, a lone shore"""
+    return [(x, y) for y in range(len(grid)) for x in range(len(grid[0])) if _broken(R, grid, x, y, new)]
+
+
+def mend(R, grid, fixed=(), new=(), passes=4, soft=()):
+    """swap every broken piece that a design did not place by hand for the tile that fits its neighbours best: the
+    same terrain first (another rock edge, another shore), else open land (a lone rock edge on a meadow becomes
+    meadow).  Water, walls and bridges keep their terrain; `soft` cells (stamped from an original) only swap their
+    picture for another of the same terrain.  Returns the cells it could not mend."""
+    terr = R.terr
+    H, W = len(grid), len(grid[0])
+    tiles = [t for t in R.tiles if t not in new]
+    land = [t for t in tiles if terr[t] in (1, 2)]
+
+    def cost(x, y):
+        bad = sum(_broken(R, grid, i, j, new) for j in range(y - 1, y + 2) for i in range(x - 1, x + 2)
+                  if 0 <= i < W and 0 <= j < H)
+        uns = 0
+        for d, (dx, dy) in _D.items():
+            i, j = x + dx, y + dy
+            if not (0 <= i < W and 0 <= j < H): continue
+            a, b = grid[y][x] & 0x7F, grid[j][i] & 0x7F
+            if b in new: continue
+            if d == 'right': uns += b not in R.right.get(a, ())
+            elif d == 'left': uns += a not in R.right.get(b, ())
+            elif d == 'down': uns += b not in R.down.get(a, ())
+            else: uns += a not in R.down.get(b, ())
+        return (bad, uns)
+    left = []
+    for _ in range(passes):
+        left = [p for p in orphan_cells(R, grid, new) if p not in fixed or p in soft]
+        if not left: break
+        for (x, y) in left:
+            t0 = grid[y][x]
+            k = terr[t0 & 0x7F]
+            pool = [t for t in tiles if terr[t] == k]
+            if k not in (3, 6, 7, 8, 9, 10, 11, 12) and (x, y) not in soft: pool += land
+            best, bc = t0, cost(x, y)
+            for t in pool:
+                grid[y][x] = t
+                c = cost(x, y)
+                if c < bc: best, bc = t, c
+            grid[y][x] = best
+    return [p for p in orphan_cells(R, grid, new) if p not in fixed]

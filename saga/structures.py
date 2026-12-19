@@ -20,7 +20,8 @@ PROPS = {
             cw_h=40, cw_v=30, cw_c=42, kw_h=43, kw_v=33, kw_ct=28, kw_cb=38, stair=44, rub1=27, rub2=32),   # castle tileset
     2: dict(fence_c=34, fence_h=44, fence_v=39, bed=48, bed2=29,                 # village tileset (wooden houses)
             house_c=36, house_h=41, house_v=31, floor=47, door=46),
-    3: dict(fort_h=40, fort_l=45, fort_r=46, fort_floor=43, rubble=38)           # outdoor tileset: stone fort blocks
+    3: dict(fort_c=40, fort_cb=41, fort_h=46, fort_v=45, fort_floor=43, rubble=38)   # outdoor tileset: stone fort blocks
+    # (as in the originals: 40 top corner post, 41 bottom corner, 46 wall along, 45 wall down, 43 floor)
 }
 
 
@@ -196,16 +197,16 @@ def watchpost(m, x, y, seed=0, state='intact', ts=3):
     ruined: blocks missing, rubble inside. Other tilesets: classes."""
     rnd = _r(seed)
     P = PROPS.get(ts, {})
-    if 'fort_h' not in P:
+    if 'fort_c' not in P:
         ring(m, 'fort', x, y, x + 6, y + 5); rect(m, 'floor', x + 1, y + 1, x + 5, y + 4); m.fill('floor', x + 3, y + 5, x + 3, y + 5)
         return dict(gate=(x + 3, y + 6))
     for yy in range(y, y + 6):
         for xx in range(x, x + 7):
-            edge = xx in (x, x + 6) or yy in (y, y + 5)
-            if not edge: prop(m, ts, 'fort_floor', xx, yy)
-            elif xx == x and yy not in (y, y + 5): prop(m, ts, 'fort_l', xx, yy)
-            elif xx == x + 6 and yy not in (y, y + 5): prop(m, ts, 'fort_r', xx, yy)
-            else: prop(m, ts, 'fort_h', xx, yy)
+            cx, cy = xx in (x, x + 6), yy in (y, y + 5)
+            if cx and cy: prop(m, ts, 'fort_c' if yy == y else 'fort_cb', xx, yy)
+            elif cy: prop(m, ts, 'fort_h', xx, yy)
+            elif cx: prop(m, ts, 'fort_v', xx, yy)
+            else: prop(m, ts, 'fort_floor', xx, yy)
     m.fixed.pop((x + 3, y + 5), None); prop(m, ts, 'fort_floor', x + 3, y + 5)
     if state == 'ruined':
         for _ in range(7):

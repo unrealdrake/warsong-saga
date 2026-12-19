@@ -98,7 +98,7 @@ if __name__ == '__main__':
         while todo and len(running) < jobs:
             n = todo.pop(0)
             p = subprocess.Popen([sys.executable, __file__, '--one', rom, str(n), outdir], stdout=subprocess.PIPE,
-                                 stderr=subprocess.DEVNULL, text=True)
+                                 stderr=subprocess.STDOUT, text=True, errors="replace")
             running.append((n, p, time.time()))
         for item in list(running):
             n, p, t0 = item

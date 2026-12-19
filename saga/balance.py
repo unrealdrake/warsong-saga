@@ -46,9 +46,10 @@ def unit_power(at, df, lvl):
 
 
 class Model:
-    def __init__(self, crec, spells=None):
-        """crec: 128-byte class records; spells: (mp list, 14-byte records, categories) or None"""
-        self.crec, self.spells = crec, spells
+    def __init__(self, crec, spells=None, vet=(0, 0)):
+        """crec: 128-byte class records; spells: (mp list, 14-byte records, categories) or None;
+        vet: (AT, DF) veterancy of every enemy unit (saga/veteran.py; not used by the tuning, only reported)"""
+        self.crec, self.spells, self.vet = crec, spells, vet
 
     def magic(self, cls, lvl):
         if not self.spells or cls >= len(self.crec): return 0.0
@@ -69,9 +70,10 @@ class Model:
     def group(self, cls, lvl, n, merc):
         c = self.crec
         reg = lambda k: REGEN if W(c[k], 0) == 5 else 1.0
-        p = unit_power(W(c[cls], 6), W(c[cls], 8), lvl) * 1.5 * reg(cls)
+        va, vd = self.vet
+        p = unit_power(W(c[cls], 6) + va, W(c[cls], 8) + vd, lvl) * 1.5 * reg(cls)
         if n:
-            p += n * unit_power(W(c[merc], 6) + W(c[cls], 0x78), W(c[merc], 8) + W(c[cls], 0x7A), lvl) * reg(merc)
+            p += n * unit_power(W(c[merc], 6) + W(c[cls], 0x78) + va, W(c[merc], 8) + W(c[cls], 0x7A) + vd, lvl) * reg(merc)
         return p + self.magic(cls, lvl)
 
     def side(self, units):
@@ -127,7 +129,8 @@ def target_curve(orig):
     Part II: grows from the end of Part I by ~2% per scenario (engine limits: 8 groups, 8 troops, level 9)."""
     t = [p * (1.10 + 0.15 * i / 19) for i, p in enumerate(orig)]
     base = sum(orig[15:20]) / 5 * 1.25
-    t += [base * (0.90 + 0.02 * k) for k in range(20)]
+    # 2026-12-18: the last seven scenarios climb faster (+1.5% a scenario on top), the bosses carry the rest
+    t += [base * (0.90 + 0.02 * k + 0.015 * max(0, k - 12)) for k in range(20)]
     # stronger tier-3 troop bonuses (+2 over tier 2, ~+15% for a tier-3 group): the first heroes reach tier 3 late
     # in Part I, most of the party in Part II
     return [v * (TIER3_P2 if i >= 20 else 1 + (TIER3_P2 - 1) * max(0, i - 15) / 5) for i, v in enumerate(t)]
@@ -168,6 +171,8 @@ def tune(b, rom, crec, scen):
                         if P() > goal if up else P() < goal: break
             if not changed: break
         after, parts = m.scenario(en, rg, ev)
+        import veteran
+        vet = Model(crec, sp, veteran.bonus(n)).scenario(en, rg, ev)[0]
         rows.append((n, round(orig[n - 1], 1) if n <= 20 else None, round(goal, 1), round(before, 1), round(after, 1),
-                     round(ceil, 1), round(parts['magic'], 1), round(parts['events'], 1), d['fatal']))
+                     round(ceil, 1), round(parts['magic'], 1), round(parts['events'], 1), d['fatal'], round(vet, 1)))
     return rows

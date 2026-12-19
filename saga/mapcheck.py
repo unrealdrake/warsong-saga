@@ -117,7 +117,8 @@ def new_slots(n):
 
 
 class MapCase:
-    def __init__(self, n, ts, theme, grid, terr, info=None, foot=None, tile_ok=None):
+    def __init__(self, n, ts, theme, grid, terr, info=None, foot=None, tile_ok=None, rules=None):
+        self.rules = rules
         self.n, self.ts, self.theme, self.grid, self.terr = n, ts, theme, grid, terr
         self.H, self.W = len(grid), len(grid[0])
         self.info = info or {}
@@ -140,7 +141,7 @@ class MapCase:
 
     # ---------------------------------------------------------------- checks
     def run(self):
-        self.size(); self.composition(); self.seams(); self.transitions(); self.playability(); self.structures(); self.world()
+        self.size(); self.composition(); self.seams(); self.transitions(); self.playability(); self.structures(); self.orphans(); self.world()
         return self
 
     def size(self):
@@ -205,6 +206,32 @@ class MapCase:
         lim = self.W * self.H // 60
         (self.e if len(bad) > 2 * lim else self.w if len(bad) > lim else (lambda *a: None))(
             f'{len(bad)} tile pairs never seen side by side in an original map (broken shores/walls/forest edges)', bad[:40])
+
+    def orphans(self):
+        """broken pieces: a tile that in every original map has a neighbour of its own family on one side (the inner
+        side of a cliff or hill edge, the next piece of a wall, a fort corner's wall, the other half of a building)
+        but here has something else there - half a rock with no rock, a wall stub, a lone corner.  Rubble and the
+        slots repainted as new props are wildcards."""
+        R = self.rules
+        if not R or self.is_sky or not getattr(R, 'maps', None): return
+        from mapgen import orphan_cells
+        bad = orphan_cells(R, self.grid, self.new)
+        self.stats['orphans'] = len(bad)
+        if bad: self.e(f'{len(bad)} broken pieces: a tile cut off from the rest of its picture (an edge of rock/hill '
+                       f'with no rock, a wall or fort stub, half a building) e.g. {bad[:8]}', bad)
+        # roads broken by a cell or two: two road ends facing each other across a short gap
+        ends = [(x, y) for y in range(self.H) for x in range(self.W) if self.T(x, y) == 3 and
+                sum(1 for p in n4(x, y, self.W, self.H) if self.T(*p) in (3, 11)) == 1]
+        def between(a, b):
+            xs, ys = sorted((a[0], b[0])), sorted((a[1], b[1]))
+            return [self.T(x, y) for x in range(xs[0], xs[1] + 1) for y in range(ys[0], ys[1] + 1) if (x, y) not in (a, b)]
+        comp = {}
+        for i, cc in enumerate(components(self.W, self.H, lambda x, y: self.T(x, y) in (3, 11))):
+            for p in cc: comp[p] = i
+        gaps = [(a, b) for i, a in enumerate(ends) for b in ends[i + 1:]
+                if 1 < abs(a[0] - b[0]) + abs(a[1] - b[1]) <= 3 and comp.get(a) != comp.get(b) and not set(between(a, b)) & (WET | WALLS | {11, 5})]
+        if gaps: self.w(f'{len(gaps)} roads broken by a short gap (two ends 2-3 cells apart): {gaps[:6]}',
+                        [p for g in gaps for p in g])
 
     def transitions(self):
         W, H, T = self.W, self.H, self.T
@@ -543,7 +570,7 @@ def main():
             ts, grid, _ = (mapsP1 if n <= 20 else mapsP2).build(rom, n)
             gi = GridInfo(rom, ts, grid)
             R = mapsP1.rules(rom, ts)
-            cases.append(MapCase(n, ts, mapsP2.THEME.get(n), grid, gi.terr,
+            cases.append(MapCase(n, ts, mapsP2.THEME.get(n), grid, gi.terr, rules=R,
                                  tile_ok=lambda a, b, d, R=R: b in (R.right if d == 'right' else R.down).get(a, ())))
     else:
         from build import Builder
@@ -563,7 +590,7 @@ def main():
             R = mapsP1.rules(rom, ts)
             pl = Placer(bd, mi)
             cases.append(MapCase(n, ts, theme, grid, mi.terr, info,
-                                 foot=lambda x, y, pl=pl: pl.cost(1, x, y) > 0,
+                                 foot=lambda x, y, pl=pl: pl.cost(1, x, y) > 0, rules=R,
                                  tile_ok=lambda a, b, d, R=R: b in (R.right if d == 'right' else R.down).get(a, ())))
     os.makedirs(OUT, exist_ok=True)
     lines = []

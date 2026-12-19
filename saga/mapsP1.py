@@ -101,6 +101,9 @@ def design(n, R):
         import towers
         return towers.design(R)
     if n == 13:     # the city of stone: ruins and rubble, the mirror square in the north
+        if os.environ.get('SAGA_DRAFT'):
+            import stonecity
+            return stonecity.design(R)
         m = Sketch(R, 32, 64); m.fill('grass')
         m.stamp(12, 0, 0, 31, 12, at=(0, 12))
         m.stamp(12, 0, 30, 31, 40, at=(0, 26))

@@ -78,6 +78,9 @@ def design(n, R):
         import delta
         return delta.design(R)
     if n == 10:     # Valk on its lake, two causeways
+        if os.environ.get('SAGA_DRAFT'):
+            import valk
+            return valk.design(R)
         m = Sketch(R, 32, 32); m.fill('water')
         m.stamp(9, 19, 4, 29, 19, at=(11, 6))
         m.fill('grass', 0, 26, 31, 31); m.fill('grass', 0, 0, 5, 31)

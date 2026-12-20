@@ -349,10 +349,11 @@ def apply(b):
     enemies += [None] * 20; allies += [None] * 20; ev_lists += [None] * 20
     titles += [None] * 20; narrs += [None] * 20; objs += [None] * 20
     orig_t = {k: list(v) for k, v in t.items()}
+    import portrait_fix      # 2026-12-20: a monster commander keeps the portrait of his own class
     for spec in story1c.P1:
-        build_full(spec, spec['n'] - 1, True)
+        build_full(portrait_fix.fix(spec), spec['n'] - 1, True)
     for spec in story2.SCEN:
-        build_full(spec, spec['n'] - 1, False)
+        build_full(portrait_fix.fix(spec), spec['n'] - 1, False)
 
     # ---- difficulty: tune enemy levels / troop counts to the target curve ----
     import balance

@@ -33,7 +33,7 @@ NEW_CLASSES = {
     107: ('Herald',        52, dict(at=36, df=29, mp=24, mv=7, cmd=5, cmd_at=5, cmd_df=5, xp=40), [13, 12, 2], {}),
     108: ('Ash Wyrm',      59, dict(at=40, df=37, mp=8, mv=6, xp=30), [6, 2], {}),
     109: ('Valkyrie',      23, dict(at=33, df=26, mp=16, mv=9, cmd=5, cmd_at=5, cmd_df=5, gender=1, xp=20), [9, 4], {}),
-    110: ('Warlord',       37, dict(at=34, df=30, mp=0, cmd=5, cmd_at=6, cmd_df=4, xp=20), [], {}),
+    110: ('Warlord',       37, dict(at=31, df=22, mp=0, cmd=5, cmd_at=5, cmd_df=3, xp=20), [], {}),     # 2026-12-20: was 34/30 - heroes (AT 23-25) could not break DF 30 (max hit factor 1.09) in S1/S6/S7
     111: ('Dark Bishop',   46, dict(at=29, df=26, mp=32, cmd=5, cmd_at=3, cmd_df=6, xp=22), [10, 13, 5], {}),
     112: ('Grave Lord',    50, dict(type=T_UNDEAD, at=30, df=28, mp=16, cmd=5, cmd_at=5, cmd_df=5, xp=24), [1, 3, 12], {}),
     # mercenaries

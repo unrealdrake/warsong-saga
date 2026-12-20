@@ -103,7 +103,10 @@ def apply(b):
         rows = glyph_rows(c)
         t = top_of(g)
         put_tile(res, t, rows[:8]); put_tile(res, t + 16, rows[8:])
-    new_res = b.rom.add(encode2(bytes(res)))
+    # the original is a RAW resource (type 1, 128 tiles): the hire/prep screen copies it without the type-2 decoder,
+    # so a packed replacement showed up there as a white blot of garbage in the Soldier/Item/Start window
+    assert len(res) == 128 * 32
+    new_res = b.rom.add(b'\x00\x01\x80\x00' + bytes(res))
     b.RES.ptr[TALL_RES] = new_res
     # records
     for a, old, new in RECORDS:

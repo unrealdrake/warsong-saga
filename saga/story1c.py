@@ -20,7 +20,7 @@ def S(**kw):
 
 # ====================================================================== 1  Escape from Baltia
 S(n=1, music=(7, 10), cfg=1, money=1000, maxdep=2, fixed=(HERALD,),     # B14
-  obj=('Garett reaches south road', '', "Garett or Baldarov falls"),
+  obj=('Garett reaches south road', '', "Garett falls"),
   deploy=[(19, 4), (21, 4)],
   allies=[(ALFADOR, KING, 2, 19, 2, 4, 65), (CALAIS, WARLOCK, 4, 12, 9, 4, GUARD), (SABRA, 3, 4, 27, 9, 4, 65),
           (TIBERON, CROCK, 5, 19, 13, 4, MERMAN)],
@@ -57,14 +57,14 @@ S(n=1, music=(7, 10), cfg=1, money=1000, maxdep=2, fixed=(HERALD,),     # B14
                                   (0x5B, "Tiberon is down! The castle is lost!")])]),
     (('dead', GERYON), [('say', [(E(0), "Gah... the road is yours... for now!")])]),
     (('herodead', GARETT), [('say', [(G, "I... cannot go on...")]), ('lose',)]),
-    (('herodead', BALDAROV), [('say', [(H(BALDAROV), "My oath... not yet... fulfilled...")]), ('lose',)]),
+    (('herodead', BALDAROV), [('say', [(H(BALDAROV), "My oath... not yet... fulfilled...")])]),      # 2026-12-20: a guest's death no longer loses
     (('charrect', GARETT, 12, 29, 26, 31), [('script', 0x33C22), ('win',)]),
   ])
 
 # ====================================================================== 2  The Road to Sulras
 S(n=2, music=(6, 8), cfg=1, money=500, maxdep=2,
   roles={MINA: ('follow', 2)},   # p4 AI-4: Mina stays behind Garett
-  obj=('Mina reaches Sulras gate', 'or rout enemies (turn 5+)', 'Garett/Baldarov/Mina/Carleon'),
+  obj=('Mina reaches Sulras gate', 'or rout enemies (turn 5+)', 'Garett/Baldarov/Mina falls'),
   deploy=[(15, 58), (18, 58)],
   allies=[(MINA, CLERIC, 1, 16, 61, 5, CITIZEN)],
   enemies=[(74, SHAMAN, 3, 20, 46, 5, BARB), (C[5], FIGHTER, 2, 8, 38, 5, BARB), (74, SHAMAN, 2, 24, 27, 5, BARB),
@@ -89,13 +89,13 @@ S(n=2, music=(6, 8), cfg=1, money=500, maxdep=2,
     (('charrect', MINA, 6, 0, 26, 6), [('script', 0x33FD4), ('win',)]),
     (('dead', MINA), [('script', 0x341D8), ('lose',)]),
     (('dead', CARLEON), [('say', [(H(CARLEON), "Garett... Sulras... keep it safe..."),
-                                  (0x5B, "The Duke has fallen! Sulras will never forgive us...")]), ('lose',)]),
+                                  (0x5B, "The Duke has fallen! Sulras will never forgive us...")])]),
     (('alldead', 5), [('script', 0x33FD4), ('win',)]),
   ])
 
 # ====================================================================== 3  Night of Knives
 S(n=3, music=(6, 8), cfg=3, money=750, maxdep=2,
-  obj=('Defeat Malvese, hold church', '', 'Garett/Baldarov/Mina/Thorne'),
+  obj=('Defeat Malvese, hold church', '', 'Garett/Baldarov/Mina falls'),
   deploy=[(31, 25), (35, 25)],
   allies=[(THORNE, 2, 2, 41, 25, 6, 65), (MINA, CLERIC, 1, 32, 17, 6, CITIZEN)],
   enemies=[(MALVESE, SHAMAN, 7, 58, 4, 7, BARB), (74, SHAMAN, 2, 4, 26, 5, BARB), (74, SHAMAN, 2, 60, 26, 5, BARB),
@@ -123,7 +123,7 @@ S(n=3, music=(6, 8), cfg=3, money=750, maxdep=2,
     ]), ('item', 1 << 1), ('win',)]),
     (('dead', MINA), [('script', 0x397B4), ('lose',)]),
     (('dead', THORNE), [('say', [(H(THORNE), "Tell Sulras... I held..."),
-                                 (0x5B, "Thorne has fallen! The guard is breaking!")]), ('lose',)]),
+                                 (0x5B, "Thorne has fallen! The guard is breaking!")])]),
   ])
 
 # ====================================================================== 4  Wood of Dead Souls
@@ -189,7 +189,7 @@ S(n=5, music=(7, 10), cfg=1, money=800, maxdep=5,
 # ====================================================================== 6  Baltia Reborn
 S(n=6, music=(6, 12), cfg=1, money=1000, maxdep=4,
   roles={TIBERON: ('follow', 2)},   # p4 AI-4: Tiberon must survive
-  obj=('Defeat Geryon', '', 'Garett/Mina/Tiberon falls'),
+  obj=('Defeat Geryon', '', 'Garett or Mina falls'),
   deploy=[(14, 27), (18, 27), (22, 27), (26, 27)],
   allies=[(TIBERON, CROCK, 6, 9, 13, 5, MERMAN)],
   enemies=[(GERYON, WARLORD, 6, 19, 6, 7, RSOLD), (C[4], KNIGHT, 3, 9, 16, 6, HORSE), (C[5], KNIGHT, 3, 25, 16, 6, HORSE),
@@ -206,13 +206,13 @@ S(n=6, music=(6, 12), cfg=1, money=1000, maxdep=4,
         (0x5C, "Cavalry behind us, from the east bank!"),
         (G, "Hold the bridge from both sides!"),
     ])]),
-    (('dead', TIBERON), [('say', [(H(TIBERON), "The tide... recedes...")]), ('lose',)]),
+    (('dead', TIBERON), [('say', [(H(TIBERON), "The tide... recedes...")])]),
     (('dead', GERYON), [('script', 0x35144), ('item', 1 << 4), ('win',)]),
   ])
 
 # ====================================================================== 7  The Lion of Anzel
 S(n=7, music=(6, 8), cfg=2, money=1000, maxdep=6,
-  obj=('Defeat Momus', '', 'Garett/Mina/Calais/Bayard'),
+  obj=('Defeat Momus', '', 'Garett, Mina or Calais'),
   # The vanguard can enter the south gate on turn one or intercept Momus in the western fields.
   deploy=[(30, 19), (33, 19), (28, 22), (35, 22), (30, 25), (33, 25)],
   allies=[(BAYARD, 4, 8, 31, 10, 8, 66)],
@@ -228,7 +228,7 @@ S(n=7, music=(6, 8), cfg=2, money=1000, maxdep=6,
         (H(BAYARD), "Berserkers from the east! Highness, hurry!"),
     ])]),
     (('turn', 8), [('reinf', 'lance'), ('script', 0x35862)]),
-    (('dead', BAYARD), [('script', 0x35A8E), ('lose',)]),
+    (('dead', BAYARD), [('script', 0x35A8E)]),
     (('dead', MOMUS), [('script', 0x3592A), ('win',)]),
     (('dead', LANCE_E), [('say', [(H(LANCE_E), "Hngh... fall back! This isn't over, Garett!")])]),
     (('dead', KORD), [('say', [(E(0), "Kord! You hacked through a hundred men, and fall to a boy?!")])]),
@@ -336,7 +336,7 @@ S(n=12, music=(6, 10), cfg=3, money=1400, maxdep=8,
 # ====================================================================== 13  City of Stone
 S(n=13, music=(6, 8), cfg=2, money=1400, maxdep=7,
   roles={LANCE: ('follow', 2)},   # p4 AI-4: his death loses the battle
-  obj=('Slay basilisks, find mirror', '', 'Garett/Mina/Calais/Lance'),
+  obj=('Slay basilisks, find mirror', '', 'Garett, Mina or Calais'),
   deploy=[(12, 40), (16, 40), (20, 40), (14, 42), (18, 42), (12, 44), (20, 44)],
   allies=[(LANCE, DRAGONK, 9, 16, 8, 7, GRYPHON)],
   enemies=[(65, BASILISK, 7, 15, 59, 5, STYRA, 1), (65, BASILISK, 5, 9, 55, 4, STYRA, 1), (65, BASILISK, 5, 22, 55, 4, STYRA, 1),
@@ -350,7 +350,7 @@ S(n=13, music=(6, 8), cfg=2, money=1400, maxdep=7,
     (('turn', 8), [('reinf', 'third'), ('say', [(0x5C, "Another basilisk from the south gate!")])]),
     (('alldead',), [('unpetrify',), ('say', [(0x5B, "The mirror catches the light. The last stone cracks away.")]), ('script', 0x372F2), ('item', 1 << 8), ('win',)]),
     (('herodead', LANCE), [('say', [(H(LANCE), "Not like this... Garett... our duel..."),
-                                (0x5B, "The Black Knight has fallen!")]), ('lose',)]),
+                                (0x5B, "The Black Knight has fallen!")])]),
   ])
 
 # ====================================================================== 14  The Wolf Pack

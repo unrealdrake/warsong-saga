@@ -190,6 +190,7 @@ T = {
     'Get them indoors before moonrise. Leave no one out here.': 'До восхода луны укройте всех в домах. Никого здесь не оставляйте.',
     'The mirror catches the light. The last stone cracks away.': 'На зеркало падает свет. Последняя корка камня трескается.',
     'Garett or Baldarov falls': 'Гибель Гаретта или Балдарова',
+    'Heroes fall': 'Гибель героев',
     'We lost sight of the King!': 'Короля не видно!',
     'I saw the trap. I chose to ride back and get you out.': 'Я заметила засаду. Сама решила вернуться и вытащить вас.',
     'Riders from Sulras!': 'Всадники из Сулраса!',

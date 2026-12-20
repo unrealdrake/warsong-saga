@@ -144,7 +144,7 @@ S(n=22, title='Riders in the Rain', map=1, music=(6, 8), cfg=1, money=1600, maxd
 S(n=23, title='The Princess of Dalsis', map=13, music=(9, 12), cfg=2, money=1600, maxdep=6,
   roles={VESNA: ('follow', 5)},   # p4 AI-4 (wide: the east road is in bow range of Vorn's men)
   narr="Vesna sought shelter in Mirel. That night the Herald sent a familiar face to the gates.",
-  obj=('Destroy all enemies', '', 'Heroes or Vesna fall'),
+  obj=('Destroy all enemies', '', 'Heroes fall'),
   deploy=[(20, 13), (24, 15), (33, 10), (41, 13), (39, 21), (45, 19)],
   allies=[(VESNA, VALK, 6, 31, 15, 4, RSOLD), (SOLDIER, FIGHTER, 2, 23, 22, 6, 72)],
   enemies=[(MALVESE, SHAMAN, 7, 55, 10, 6, BARB), (CMD[4], GKNIGHT, 5, 5, 17, 6, DRIDER), (CMD[5], WIZARD, 6, 58, 16, 6, DELF),
@@ -172,7 +172,7 @@ S(n=23, title='The Princess of Dalsis', map=13, music=(9, 12), cfg=2, money=1600
     (('turn', 5), [('reinf', 'wolves'), ('sound', 0x39), ('say', [
         (H(THORNE), "Wolves from the woods... bigger than before, with eyes like moons!"),
     ])]),
-    (('dead', VESNA), [('say', [(H(VESNA), "I... failed my people...")]), ('lose',)]),
+    (('dead', VESNA), [('say', [(H(VESNA), "I... failed my people...")])]),
     (('dead', VORN), [('say', [(H(VORN), "Death is a door that swings both ways, Garett...")])]),
     (('alldead',), [('say', [
         (H(VESNA), "You fought for a Dalsis princess as if I were Baltian."),
@@ -263,7 +263,7 @@ S(n=25, title='The Drowned Fortress', map=9, music=(7, 8), cfg=2, money=1800, ma
 S(n=26, title='The Oathbreaker', map=6, music=(6, 8), cfg=2, money=1800, maxdep=6,
   roles={BAYARD: ('follow', 2), VESNA: ('follow', 2)},   # p4 AI-4: Bayard (guest, his death loses) and Vesna
   narr="Four days of forced march from Valk brought them to Anzel. Bayard's lions still held the walls. But the gate was opening from the inside.",
-  obj=('Defeat the Death Knight', '', 'Heroes or Bayard fall'),
+  obj=('Defeat the Death Knight', '', 'Heroes fall'),
   deploy=[(15, 23), (18, 25), (21, 27), (24, 28), (28, 29), (32, 30)],
   guests=(BAYARD,),
   allies=[(SOLDIER, FIGHTER, 5, 51, 7, 6, RSOLD), (BAYARD, 19, 6, 22, 24, 6, HORSE), (VESNA, VALK, 7, 18, 28, 4, PIKE)],
@@ -289,7 +289,7 @@ S(n=26, title='The Oathbreaker', map=6, music=(6, 8), cfg=2, money=1800, maxdep=
         (E(1), "The princess is with them. Take her alive!"),
         (HS(VESNA), "Hadrian... you will answer for my father's guard."),
     ])]),
-    (('herodead', BAYARD), [('say', [(H(BAYARD), "Anzel... never fell... while I lived...")]), ('lose',)]),
+    (('herodead', BAYARD), [('say', [(H(BAYARD), "Anzel... never fell... while I lived...")])]),
     (('dead', HADRIAN), [('say', [(H(HADRIAN), "My master will mend me. He mends everything.")])]),
     (('dead', BALDAROV), [('say', [
         (E(0), "Enough. I will not kill you, Garett. Not today."),
@@ -584,7 +584,7 @@ S(n=33, title='Baldarov', map=11, music=(7, 10), cfg=2, money=2200, maxdep=6, wa
 # ====================================================================== 34
 S(n=34, title='The Dalsis Gambit', map=10, music=(4, 8), cfg=2, money=2400, maxdep=7,
   narr="With the towers in her hands, Vesna could open the city gates while the Pale King's army was away.",
-  obj=('Defeat Hadrian', '', 'Heroes or Vesna fall'),
+  obj=('Defeat Hadrian', '', 'Heroes fall'),
   deploy=[(17, 19), (18, 46), (14, 23), (47, 45), (42, 18), (51, 43), (47, 22)],
   allies=[(VESNA, VALK, 9, 15, 44, 8, PIKE)],
   enemies=[(HADRIAN, DKNIGHT, 9, 31, 32, 8, DRIDER), (CMD[9], GKNIGHT, 7, 22, 25, 6, GHOUL), (CMD[10], GKNIGHT, 7, 37, 24, 6, GHOUL),
@@ -602,7 +602,7 @@ S(n=34, title='The Dalsis Gambit', map=10, music=(4, 8), cfg=2, money=2400, maxd
     ])]),
     (('turn', 6), [('reinf', 'guard'), ('sound', 0x39), ('say', [(H(BALDAROV), "The palace guard! They know these walls, careful!"),
                                                (HS(VESNA), "Those are my father's guards... I knew their names.")])]),
-    (('dead', VESNA), [('say', [(H(VESNA), "Dalsis... forgive me...")]), ('lose',)]),
+    (('dead', VESNA), [('say', [(H(VESNA), "Dalsis... forgive me...")])]),
     (('dead', HADRIAN), [('say', [
         (E(0), "My lord... Pythion... I am... sorry..."),
         (H(LANCE), "That was for the Twin Towers, Hadrian. Rest."),
@@ -771,7 +771,7 @@ S(n=38, title='Father and Son', map=0, music=(6, 10), cfg=1, money=3000, maxdep=
 # ====================================================================== 39
 S(n=39, title='The Dead Wood', map=3, music=(2, 8), cfg=1, money=3000, maxdep=7,
   narr="East again, for the last time. The road to the Spire led through a forest of white trees that remembered Lance Kalzas.",
-  obj=('Destroy all enemies', '', 'Garett/Mina/Lance/Baldarov'),
+  obj=('Destroy all enemies', '', 'Garett, Mina or Baldarov'),
   deploy=[(21, 13), (19, 15), (17, 17), (23, 15), (21, 17), (19, 19), (25, 17)],
   guests=(LANCE,),
   allies=[(LANCE, DRAGONLORD, 9, 21, 15, 6, DRAKE), (VESNA, VALK, 9, 20, 14, 6, PIKE)],
@@ -802,7 +802,7 @@ S(n=39, title='The Dead Wood', map=3, music=(2, 8), cfg=1, money=3000, maxdep=7,
         (E(0), "Lance... can you hear me?"),
         (H(LANCE), "Even the empty armor calls my name."),
     ])]),
-    (('herodead', LANCE), [('say', [(H(LANCE), "Not like this... Garett... our duel..."), (G, "LANCE!")]), ('lose',)]),
+    (('herodead', LANCE), [('say', [(H(LANCE), "Not like this... Garett... our duel..."), (G, "LANCE!")])]),
     (('alldead',), [('music', 2), ('say', [      # p5 A8: the farewell under track 02, no fanfare after it (mechanics VJ)
         (G, "Their armor is filling up again! We'll never get through!"),
         (H(LANCE), "Vesna saved my life once. Tell her what I did with it."),

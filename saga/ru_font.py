@@ -63,7 +63,7 @@ CODE0 = 0x81                                      # first byte code of the own g
 TILE0 = 0xD1                                      # first VRAM tile (font resource 2 is loaded at VRAM 0)
 SAME = {'А': 'A', 'В': 'B', 'Е': 'E', 'Ё': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C',
         'Т': 'T', 'Х': 'X', 'а': 'a', 'е': 'e', 'ё': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y'}
-CODES = [c for c in range(CODE0, CODE0 + 48) if c != 0xA0][:len(ORDER)]   # 0xA0 is special in the text engine (draws nothing)
+CODES = [c for c in range(CODE0, CODE0 + 49) if c not in (0x85, 0xA0)][:len(ORDER)]   # 0xA0 is special in the text engine (draws nothing); 0x85 and 0xA0 are whitespace to Python's str.split()/strip()/\s: the text was losing every Z (2026-12-20)
 CODE = {ch: CODES[i] for i, ch in enumerate(ORDER)}
 CODE.update({k: ord(v) for k, v in SAME.items()})
 assert 0xDE > max(CODES) and 0xFF not in CODE.values()

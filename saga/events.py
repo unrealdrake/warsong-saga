@@ -638,7 +638,7 @@ JOIN:   lea     $ff3004.l,a2
         add.w   d2,d2
         cmpi.w  #$fffe,d3
         beq.w   jn_res
-        move.w  d3,(a2,d2.w)
+        bsr.w   KEEP
 jn_x:   rts
 jn_res: move.w  (a2,d2.w),d3
         bmi.w   jn_x
@@ -647,6 +647,30 @@ jn_res: move.w  (a2,d2.w),d3
         add.w   d2,d2
         ori.w   #$80,d3
         move.b  d3,(a2,d2.w)
+        rts
+; the original's own joining after scenario 6 ($19732): Calais as a Warlock (25), Tiberon as class 21
+JOIN6:  lea     $ff3004.l,a2
+        moveq   #4,d2
+        moveq   #25,d3
+        bsr.w   KEEP
+        moveq   #10,d2
+        moveq   #21,d3
+        bsr.w   KEEP
+        rts
+; give party member d2/2 (a2: party table) the class d3, but keep the class change he earned while he fought
+; as an ally ($d422: the pointer to the class change table)
+KEEP:   movem.l d0/d4/a3,-(sp)
+        move.w  (a2,d2.w),d0
+        ble.w   kp_w
+        movea.l $d422.l,a3
+        move.w  d3,d4
+        lsl.w   #2,d4
+        cmp.w   (a3,d4.w),d0
+        beq.w   kp_x
+        cmp.w   2(a3,d4.w),d0
+        beq.w   kp_x
+kp_w:   move.w  d3,(a2,d2.w)
+kp_x:   movem.l (sp)+,d0/d4/a3
         rts
 ; battle start, allied commanders ($1493C, d1 = 2*char): a parked hero comes back with his own class
 ALLY:   move.w  2(a1),d5
@@ -679,6 +703,8 @@ def patch_engine(rom):
               'battle start: clear the petrification immunity')
     rom.patch(0x1971A, jmp('JOIN') + bytes.fromhex('4e71') * 8, bytes.fromhex('45f900ff300434311000670a36311002e34a35832000'),
               'after victory: park a hero for a guest appearance')
+    rom.patch(0x19732, jmp('JOIN6') + bytes.fromhex('4e71') * 7, bytes.fromhex('45f900ff3004357c00190004357c0015000a4e75'),
+              'after scenario 6: Calais and Tiberon join, a class change earned as an ally stays')
     rom.patch(0x1493C, jsr('ALLY') + bytes.fromhex('4e71'), bytes.fromhex('3a2900023d851000'),
               'allied commanders: parked hero keeps his class')
     return L

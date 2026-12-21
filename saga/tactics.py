@@ -2433,7 +2433,7 @@ TFREE:  movem.l d1-d4/a0/a5,-(sp)
 tf_1:   movem.w d1-d2,-(sp)
         jsr     $b550.l
         movem.w (sp)+,d1-d2
-        bne.w   tf_x
+        bne.w   tf_no                   ; occupied ($b550 left d0 = 1 here)
         jsr     $1ac9a.l
         beq.w   tf_x
         moveq   #0,d3
@@ -2452,6 +2452,8 @@ tf_y:   moveq   #1,d0
 tf_x:   movem.l (sp)+,d1-d4/a0/a5
         tst.w   d0
         rts
+tf_no:  moveq   #0,d0
+        bra.w   tf_x
 ; d3,d4 = a unit: Z set when it is hostile to the actor
 HOSTQ:  movem.l d5-d6,-(sp)
         move.w  @AG,d5

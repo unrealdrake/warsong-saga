@@ -183,6 +183,11 @@ SPB:    moveq   #0,d3
     mp_sites = [s for s in r.find_long_refs(0x2BF62, 0x200, 0x23000)]
     r.repoint(mp_sites, 0x2BF62, a_mp, 'spell MP')
     r.repoint([0x1BF3E], 0x1BF4C, a_sp, 'spell records')
+    # 2026-12-22 (user: "sometimes Fire Ball takes nothing off"), a bug of the original game: a commander killed by a
+    # spell marks his group number ($1C3FA, $F12E + group) and nothing ever clears the mark, so the next group with this
+    # number (a later scenario, the player's own groups too) took no damage from spells while the MP were spent.
+    # The dead commander's troops are off the map before the next cast, so the damage routine needs no such check.
+    r.patch(0x1C526, bytes.fromhex('4e714e71'), bytes.fromhex('6600005a'), 'a group mark no longer stops spell damage')
     # the AI sorts spells by hard-coded id ranges ($1B9C4) and ignored ids 17+; give each new spell the
     # category of its base spell (attack 0, healing 2, sleep 4)
     cat = {sid: (2 if NEW_SPELLS[sid][2] in (9, 10, 11) else 4 if NEW_SPELLS[sid][2] == 12 else 0)

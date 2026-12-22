@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools'))
 from emu import Emu
 from unicorn import UC_HOOK_CODE
-from unicorn.m68k_const import UC_M68K_REG_A1, UC_M68K_REG_A3, UC_M68K_REG_A4, UC_M68K_REG_D1
+from unicorn.m68k_const import UC_M68K_REG_A1, UC_M68K_REG_A2, UC_M68K_REG_A3, UC_M68K_REG_A4, UC_M68K_REG_D1, UC_M68K_REG_D2
 
 
 class CombatText(unittest.TestCase):
@@ -174,6 +174,39 @@ class HighKingIsGarett(unittest.TestCase):
                 if cls != 8 and pair[0] > 0:
                     with self.subTest(char=char, cls=cls):
                         self.assertEqual(self.options(char, cls), pair)
+
+
+class SpellDamage(unittest.TestCase):
+    """2026-12-22: a commander killed by a spell left a mark that made the next group of his number immune to spells"""
+    def test_every_damage_spell_hurts_a_marked_group(self):
+        from test_tactics import scenario
+        h = scenario(1)
+        ram, rom = h.ram(), h.r._rom.raw
+        records = struct.unpack_from('>I', rom, 0x1BF3E)[0]
+        hero = h.group_ptr(0, ram) & 0xFFFF
+        units = [u for u in range(256) if h.l(0xFF517C + 4 * u, ram)]
+        foes = [u for u in units if u >= 128 and not ram[(h.l(0xFF517C + 4 * u, ram) & 0xFFFF) + 2] & 2]
+        self.assertTrue(foes)
+        spells = [s for s in range(1, 28)
+                  if struct.unpack_from('>I', rom, struct.unpack_from('>I', rom, records + 4 * s)[0])[0] == 0x1C4A0]
+        self.assertIn(2, spells)
+        for spell in spells:
+            for unit, hurt in [(u, True) for u in foes] + [(0, False)]:
+                ptr = h.l(0xFF517C + 4 * unit, ram) & 0xFFFF
+                with self.subTest(spell=spell, unit=unit):
+                    e = Emu(rom)
+                    e.uc.mem_write(0xFF0000, ram)
+                    e.uc.mem_write(0xFFF12E, bytes([1] * 16))
+                    e.setw(0xFFF120, spell)
+                    e.setw(0xFFF12A, 0)
+                    e.setw(0xFFF028, ram[hero + 0xB])
+                    e.setw(0xFFF02A, ram[hero + 0xC])
+                    for at in (0xFFF1E2, 0xFFF326):
+                        e.setw(at, 0xFFFF)
+                    e.call(0x1C4A0, regs={UC_M68K_REG_D1: ram[ptr + 0xB], UC_M68K_REG_D2: ram[ptr + 0xC],
+                                          UC_M68K_REG_A1: 0xFFF1E2, UC_M68K_REG_A2: 0xFFF326})
+                    left = e.rd(0xFF0000 + ptr + 3, 1)[0]
+                    (self.assertLess if hurt else self.assertEqual)(left, ram[ptr + 3])
 
 
 if __name__ == '__main__':

@@ -37,13 +37,14 @@ UI = [
     (0x31b10, 'ITEM', 'ВЕЩИ'),
     (0x31b1a, 'Automatic Selection', 'Автовыбор'),
     (0x31ae0, 'HP', 'ЗД'), (0x31ae4, 'MP', 'МП'), (0x31ae8, 'AT', 'АТ'), (0x31aec, 'DF', 'ЗЩ'),
-    (0x31af0, 'MV', 'ХД'), (0x31af4, 'LV', 'УР'), (0x31b08, 'A+', 'А+'), (0x31b0c, 'D+', 'З+'),
+    (0x31af0, 'MV', 'ХД'), (0x31af4, 'LV', 'УР'), (0x31b08, 'A+', 'А+'),
     (0x31b16, 'Pts', 'Оч.'), (0x316a6, 'END', 'КОН'), (0x30e9b, 'END', 'КОН'),
     (0x23cd6, 'Data saved.\r\rContinue playing?\r\r        Yes?\r\r        No?\r\r',
      'Игра сохранена.\r\rПродолжить?\r\r        Да?\r\r        Нет?\r\r'),
     (0x33084, '           can move\r\r  up to next level.\r\r', '           может\r\r  сменить класс.\r\r'),
     (0x330c2, '         moved up to', '         теперь'),
     (0x330f0, '        was\r\rupgraded.\r\r', '        был\r\rулучшен.\r\r'),
+    (0xfa9e, 'LV', 'УР'), (0xfb4c, 'LV', 'УР'),
     (0x398dc, 'Win\r\rLose', 'Ура\r\rКрах'), (0x398e6, 'Player', 'Игрок'), (0x398ee, 'Enemy', 'Враг'),
     (0x398f4, 'Friend', 'Союз'), (0x39a60, 'Player', 'Игрок'), (0x39a68, 'Killing Score', 'Очки убийств'),
     (0x39a76, 'Clear Bonus', 'Бонус'),
@@ -64,6 +65,19 @@ def apply(b):
             r.put(a, n + b'\xff' + b' ' * (len(o) - len(n) - 1))
         else:
             r.put(a, n + b' ' * (len(o) - len(n)))
+    title_prompt(b)
+    goal_words(b)
+    hire_stats(b)
+
+
+def title_prompt(b):
+    """'PRESS START': the title printer ($234F8) takes tile = code - $20 and skips the Cyrillic table"""
+    at, old = 0x215A2, b'PRESS START'
+    new = 'НАЖМИ СТАРТ'
+    codes = bytes(0x20 + ru_font.TILE0 + ru_font.CODES.index(ru_font.CODE[c]) if ru_font.CODE.get(c) in ru_font.CODES
+                  else ru_font.CODE.get(c, ord(c)) for c in new)
+    assert len(codes) == len(old) and bytes(b.rom.orig[at:at + len(old)]) == old
+    b.rom.put(at, codes)
 
 
 CREDITS = {'STAFF': 'СОЗДАТЕЛИ', 'PRODUCER': 'ПРОДЮСЕР', 'ASSISTANT PRODUCER': 'АССИСТЕНТ ПРОДЮСЕРА',
@@ -84,3 +98,33 @@ def apply_credits(b):
         pad = (23 - len(ru)) // 2
         new = ru_font.encode((' ' * pad + ru).ljust(23)).encode('latin1')
         r.put(lo + found[0].start(), new)
+
+
+def goal_words(b):
+    """'Win / Lose' of the victory condition box: the Russian words are one byte longer, so the string moves"""
+    ref = 0x10CA8 + 2                       # lea $30FA6,a1
+    assert bytes(b.rom.orig[ref:ref + 4]) == (0x30FA6).to_bytes(4, 'big')
+    at = b.rom.add(ru_font.encode('Цель\r\rКрах').encode('latin1') + b'\xff')
+    b.rom.put(ref, at.to_bytes(4, 'big'))
+
+
+def hire_stats(b):
+    """the soldier list prints 'A20 D14 M 6' letter by letter ($5EFE, d1 = column): D -> ЗЩ, M -> ХД,
+    each pair pushes the rest of the line one column right"""
+    from asm68k import assemble
+    for at, old, pair in ((0x13788, 'D', 'ЗЩ'), (0x137BA, 'M', 'ХД')):
+        call = bytes.fromhex('3c3c') + ord(old).to_bytes(2, 'big') + bytes.fromhex('4eb900005efe')
+        first, second = (ru_font.CODE.get(c, ord(c)) for c in pair)
+        code, _ = assemble(f'move.w #${first:x},d6\n jsr $5efe.l\n addq.w #1,d1\n'
+                           f' move.w #${second:x},d6\n jmp $5efe.l', 0)     # no pc-relative code
+        hook = b.rom.add(code)
+        b.rom.patch(at + 4, bytes.fromhex('4eb9') + hook.to_bytes(4, 'big'), call[4:], 'soldier stats in Russian')
+        assert bytes(b.rom.orig[at:at + 4]) == call[:4]
+    # the 'Correction' line under it: 'A+2 D+2' -> 'А+2 ЗЩ+2': the A half moves one column left ($5F7C keeps d1)
+    at = b.rom.add(ru_font.encode('ЗЩ+').encode('latin1') + b'\xff')
+    for where, new, old in ((0x12A00, '4e71', '5241'),                        # 'A+' at +7, not +8
+                            (0x12A14, f'{at:08x}', '00031b0c'),               # lea 'D+',a1
+                            (0x12A1E, '5f41', '5141'),                        # back by 7, not 8
+                            (0x12A5A, '5a41', '5c41'),                        # A bonus one column left
+                            (0x12A7C, '5a41', '5841')):                       # D bonus stays
+        b.rom.patch(where, bytes.fromhex(new), bytes.fromhex(old), 'correction line in Russian')

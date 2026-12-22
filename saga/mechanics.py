@@ -31,17 +31,38 @@ FONT = {   # 5x7
     'U': ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
     'Y': ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
     '!': ['..#..', '..#..', '..#..', '..#..', '..#..', '.....', '..#..'],
+    'В': ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+    'Н': ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+    'Г': ['#####', '#....', '#....', '#....', '#....', '#....', '#....'],
+    'Д': ['..##.', '.#.#.', '.#.#.', '.#.#.', '.#.#.', '#####', '#...#'],
+    'И': ['#...#', '#...#', '#..##', '#.#.#', '##..#', '#...#', '#...#'],
+    'Л': ['..###', '.#..#', '.#..#', '.#..#', '.#..#', '.#..#', '#...#'],
+    'П': ['#####', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#'],
+    'Ы': ['#...#', '#...#', '#...#', '###.#', '#.#.#', '#.#.#', '###.#'],
+    'Ь': ['#....', '#....', '#....', '####.', '#...#', '#...#', '####.'],
+    'У': ['#...#', '#...#', '#...#', '.####', '....#', '#...#', '.###.'],
+    'Х': ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+    'Я': ['.####', '#...#', '#...#', '.####', '..#.#', '.#..#', '#...#'],
+    '.': ['.....', '.....', '.....', '.....', '.....', '.....', '..#..'],
     ' ': ['.....'] * 7,
 }
+FONT.update({ru: FONT[en] for ru, en in zip('АЕКМОРСТ', 'AEKMOPCT')})     # letters shared with Latin
 # line-0 palette (same in the map and the combat scene; colours are 0BGR): 15 white, 7 gold, 3 orange,
 # 8 red, 4 dark red, 5 light blue, 6 blue, 11 magenta, 12 purple, 14 black
 STYLES = {'gold': (15, 7, 3), 'blood': (15, 8, 4), 'ice': (15, 5, 6), 'arcane': (15, 11, 12)}
 # id: (text, style, frames on screen)
-WORDS = [('CRITICAL!', 'gold', 80), ('DEADLY!', 'blood', 95), ('MAGIC STRIKE!', 'arcane', 95),
-         ('ASLEEP', 'ice', 75), ('CONFUSED', 'arcane', 75), ('RESTING', 'ice', 70)]
+WORDS = [('КРИТ. УДАР!', 'gold', 80), ('СМЕРТЕЛЬНО!', 'blood', 95), ('УДАР МАГИИ!', 'arcane', 95),
+         ('СПИТ', 'ice', 75), ('СМЯТЕНИЕ', 'arcane', 75), ('ОТДЫХ', 'ice', 70)]
 W_CRIT, W_DEADLY, W_MAGIC, W_SLEEP, W_CONF, W_REST = range(6)
 VRAM = 0xF280            # empty through whole battles in the map and the combat scene; the sprite table is $F000-$F27F
 MAXCH = 16
+
+
+FONT.update({   # letters that bold badly from 5x7: drawn bold by hand (6 or 7 wide)
+    'М': ['#.....#', '##...##', '###.###', '##.#.##', '##...##', '##...##', '##...##'],
+    'Д': ['.####.', '.#..#.', '.#..#.', '.#..#.', '.#..#.', '######', '#....#'],
+    'Ы': ['##...##', '##...##', '##...##', '####.##', '##.#.##', '##.#.##', '####.##'],
+})
 
 
 def letter_tiles(ch, style):
@@ -49,17 +70,20 @@ def letter_tiles(ch, style):
     g = FONT[ch]
     rows = []
     for k, r in enumerate(g):                    # bold (6 wide), rows stretched to 10 high
-        b = [r[x] == '#' or (x > 0 and r[x - 1] == '#') for x in range(5)] + [r[4] == '#']
+        if len(r) > 5:                           # drawn bold already (its holes would close up)
+            b = [c == '#' for c in r]
+        else:
+            b = [r[x] == '#' or (x > 0 and r[x - 1] == '#') for x in range(5)] + [r[4] == '#']
         rows += [b] * (2 if k in (1, 3, 5) else 1)
     H = len(rows)
     cell = [[0] * 8 for _ in range(16)]
     y0 = 3
     hi, mid, lo = STYLES[style]
     for y in range(H):
-        for x in range(6):
+        for x in range(len(rows[y])):
             if rows[y][x]:
                 col = hi if y < 3 else mid if y < 7 else lo
-                cell[y0 + y][1 + x] = col
+                cell[y0 + y][(8 - len(rows[y])) // 2 + x] = col
     for y in range(16):                           # black outline
         for x in range(8):
             if cell[y][x] == 0 and any(0 <= y + dy < 16 and 0 <= x + dx < 8 and cell[y + dy][x + dx] not in (0, 14)

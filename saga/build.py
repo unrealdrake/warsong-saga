@@ -112,6 +112,8 @@ def main():
     ru_ui.apply(b)                                # plain ASCII UI strings of the original ROM, in place
     ru_ui.apply_credits(b)
     ru_tall.apply(b)                              # tall 8x16 font (resource 126) + menu tile blocks
+    import ru_plates
+    ru_plates.apply(b)                            # labels drawn as pictures (plates, GAMEOVER, status line)
     import veteran
     veteran.apply(b)
     b.RES.finish()

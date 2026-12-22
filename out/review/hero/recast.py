@@ -7,6 +7,7 @@ sys.path[:0] = [HERE, ROOT + '/out/review/spr', ROOT + '/tools', ROOT + '/saga']
 import orig
 L = '.ldsbcuyrgGmpnkw'
 
+class Fig(list): pass
 def comp(layers, W=24, H=24, shadow=None):
     g = [['.'] * W for _ in range(H)]
     if shadow:
@@ -19,7 +20,8 @@ def comp(layers, W=24, H=24, shadow=None):
                     if (u, v) not in cells and 0 <= u < W and 0 <= v < H: g[v][u] = 'k'
         for (x, y), c in cells.items():
             if c != '-' and 0 <= x < W and 0 <= y < H: g[y][x] = c
-    return [''.join(r) for r in g]
+    f = Fig(''.join(r) for r in g); f.layers, f.shadow = list(layers), shadow
+    return f
 
 def cut(cid, frame, ys, xs):
     """a piece of an original frame (heads of the hero's ancestor stay as they are)"""
@@ -76,7 +78,7 @@ S[99] = comp([(wing('r', 'b', 'l', 'd'), 0, 0), (BODY, 1, 14), (CLAW, 13, 19), (
 S[108] = comp([(wing('b', 'r', 'l', 'd'), 0, 0), (['.....llddd', '..lldddddd', '.lddddddnn', 'ldddnn....', 'lddn......', 'lddd.....d', '.ldddddddd', '..nnddddn.'], 0, 14),
                (['dddd', '.ddd', '.dll', 'w.w.w'], 14, 19), (['ddd.', 'ddd.', 'ldd.', 'w.w.w'], 9, 19),
                (['..lddy', '.lddyr', '.lddyr', 'lddyr.', 'lddyr.', 'ldddyr', 'lddddyr', '.ldddyr', '.ldddry', '.lddry.', '.nddr..'], 10, 9),
-               (['w........', 'lw.w.....', '.llllw...', '..dlwl...', '.dlldll..', 'ddkkwldl.', 'ddkrkllll', 'dddllllll', '.ddkwkwkw', '..dddll..'], 13, 0)], shadow=(2, 19))
+               (['ww.......', '.lww.....', '..lllw...', '..dlwl...', '.dlldll..', 'ddkkwldl.', 'ddkrkllll', 'dddllllll', '.ddkwkwkw', '..dddll..'], 13, 0)], shadow=(2, 19))
 # ---- 109 Valkyrie: Vesna on the silver-black dragon with the blue crest, the wing sweeping down, a long pike
 S[109] = comp([(BODY, 1, 14), (CLAW, 13, 19), (NECK, 13, 8),
                (['cu......', '.cuu....', '..clu...', '.dlldl..', 'dlkkwdl.', 'ddkrkldl', '.ddllllw', '.dkkkkk.', '..ddl...'], 14, 0),

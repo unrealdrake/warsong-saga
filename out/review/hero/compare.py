@@ -1,10 +1,10 @@
 """old / NEW stance of every changed class, large, for the phone: python3 compare.py OUT.png"""
 import sys
-import straight, recast_all as A, polish22 as P
+import tuned, recast_all as A, polish22 as P
 from pixelart import RGB0
 from PIL import Image, ImageDraw, ImageFont
-mot, art = A.tables(); ids = [91, 94, 93, 95, 97, 99, 105, 107, 109, 112, 115, 122, 92, 98, 100, 101, 103, 111, 123]
-z = 9; C = 24 * z + 12; font = ImageFont.load_default(26); cols = 2
+mot, art = A.tables(); ids = [c for c in range(91, 125) if c != 104]
+z = 9; C = 24 * z + 12; font = ImageFont.load_default(26); cols = 3
 one = lambda m, a, c: m[c]['battle'][0] if c in m else a[c].get('big', a[c].get('battle'))[0]
 rows = (len(ids) + cols - 1) // cols; im = Image.new('RGB', (cols * (2 * C + 30), rows * (C + 40)), (96, 128, 84)); d = ImageDraw.Draw(im)
 for i, c in enumerate(ids):

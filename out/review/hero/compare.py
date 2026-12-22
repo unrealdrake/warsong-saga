@@ -1,6 +1,6 @@
 """old / NEW stance of every changed class, large, for the phone: python3 compare.py OUT.png"""
 import sys
-import cloak, recast_all as A, polish22 as P
+import straight, recast_all as A, polish22 as P
 from pixelart import RGB0
 from PIL import Image, ImageDraw, ImageFont
 mot, art = A.tables(); ids = [91, 94, 93, 95, 97, 99, 105, 107, 109, 112, 115, 122, 92, 98, 100, 101, 103, 111, 123]

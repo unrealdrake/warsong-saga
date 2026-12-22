@@ -148,7 +148,7 @@ B[122] = [S[122], S122, F122]
 # ---- 93 Rune Knight, 95 Cavalier Lord, 96 Spellblade: the ancestor's unicorn, new riders on it
 U = [cut(16, k, (0, 24), (0, 24)) for k in (3, 4, 5)]
 OFF = (0, -1, -2)                                                       # the saddle moves with the horse
-CLOAK = ['...aa', '..aab', '.aabb', '.aabb', 'aabab', 'aabab', 'aabb.', 'yyyy.']
+CLOAK = ['...aa', '..aab', '.aaab', '.aakb', 'aabkb', 'aabkb', 'abbkb', 'yyyyy']      # two clean folds, no chequer
 def cloak(a, b, k): return ([r.replace('a', 'X').replace('b', b).replace('X', a) for r in CLOAK], max(0, 1 + OFF[k]), 8)
 def rider24(k, cape, coat, *arms): return comp([(U[k], 0, 0), (coat[1], 7 + OFF[k], 13), (coat[0], 6 + OFF[k], 8), cape(k), *[(r, x, y) for r, x, y in arms]])
 steel = (['lwuun', 'wluun', 'luunn', 'yyyyy'], ['uun', 'uun', 'lwd', '.dd'])

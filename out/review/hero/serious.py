@@ -41,7 +41,7 @@ def horse16(k, head, body):
         return hd(c) if x >= s and y <= 6 else bd(c)
     return paint(full(16, k, 16), rule)
 OFF = {3: 0, 4: -1, 5: -2}
-FOLDS = ['....aa', '..aaab', '.aaabb', '.aabab', 'aaabab', 'aabbab', 'aabab.', 'aabab.', 'yyyy..']
+FOLDS = ['....aa', '..aaab', '.aaakb', '.aabkb', 'aaabkb', 'aabkbb', 'aabkb.', 'abbkb.', 'yyyyy.']
 def cape(a, b, k, dy=0): return ([r.replace('a', '1').replace('b', b).replace('1', a) for r in FOLDS], max(0, 1 + OFF[k]), 7 + dy)
 
 # ---- 105 Death Knight: black charger with a bone-white head, horned helm, great scythe

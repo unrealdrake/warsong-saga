@@ -49,15 +49,52 @@ def search(limit=10):
     for c in IDS:
         ks = [k for k in cur if k[1] == str(c)]; s = lambda d, q: sum(len(d[k][q]) for k in ks)
         print(c, 'pixels', sum(len(done[k]) for k in ks), ' '.join('%s %d>%d' % (q, s(first, q), s(base, q)) for q in ('orphan', 'jaggy', 'p_orphan', 'p_jaggy', 'p_banding')))
+OUT2 = HERE + '/tuned2.json'; IDS2 = [96, 113, 116, 117, 118, 120, 121, 122]                # over the originals' 90% after the first pass
+def search2(limit=14):
+    """second pass: doubled outer corners of the black outline go (only where no colour gets bare), a band is broken by one pixel"""
+    mot, art = first_pass(); done = []
+    for c in IDS2:
+        n0 = [0, 0]; n1 = [0, 0]
+        for key in frames(mot, art, c):
+            f = [list(r) for r in get(mot, art, key)]; h, w = len(f), len(f[0]); r = review({'a': [f]})['a'][0]; ch = []
+            tot = lambda q: sum(cost(q)); at = lambda g, x, y: g[y][x] if 0 <= y < h and 0 <= x < w else 0
+            n0[0] += len(r['p_jaggy']); n0[1] += len(r['p_banding'])
+            while len(ch) < limit:
+                cand = []
+                for x, y in r['p_jaggy']:
+                    n4 = [at(f, x - 1, y), at(f, x + 1, y), at(f, x, y - 1), at(f, x, y + 1)]
+                    if f[y][x] == L.index('k') and sorted(n4) == [0, 0, 14, 14] and not head(key, h, x, y): cand.append((x, y, 0))
+                for x, y in r['p_banding']:
+                    if f[y][x] in BODY | {L.index('u')} and not head(key, h, x, y):
+                        cand += [(x, y, v) for v in {at(f, x - 1, y), at(f, x + 1, y), at(f, x, y - 1), at(f, x, y + 1)} & (BODY | {L.index('u')}) - {f[y][x]}]
+                if not cand: break
+                G = []
+                for x, y, v in cand: g = [q[:] for q in f]; g[y][x] = v; G.append(g)
+                R = review({'a': G})['a']; best = min(range(len(G)), key=lambda i: tot(R[i]))
+                if tot(R[best]) >= tot(r) or cost(R[best])[0] > cost(r)[0]: break
+                f, r = G[best], R[best]; ch.append(cand[best])
+            n1[0] += len(r['p_jaggy']); n1[1] += len(r['p_banding'])
+            if ch: done.append([list(key), ch])
+        print(c, 'pixels', sum(len(v) for k, v in done if k[1] == str(c)), 'corners %d>%d' % (n0[0], n1[0]), 'bands %d>%d' % (n0[1], n1[1]))
+    json.dump(done, open(OUT2, 'w'))
 plain = A.tables
-def tables():
+def first_pass(files=(OUT,)):
     mot, art = plain()
-    for key, ch in json.load(open(OUT)):
-        f = get(mot, art, key)
-        for x, y, n in ch: f[y][x] = n
+    for p in files:
+        for key, ch in json.load(open(p)) if os.path.exists(p) else []:
+            f = get(mot, art, key)
+            for x, y, n in ch: f[y][x] = n
+    return mot, art
+def tables():
+    mot, art = first_pass((OUT, OUT2)); f = art['97']['proj']       # the hammer's speckled handle becomes one plain wooden line
+    b = [y for y in range(8) if any(v == L.index('s') or v == L.index('b') for v in f[y])]
+    for y in b:
+        for x, v in enumerate(f[y]):
+            if v in (L.index('s'), L.index('b')): f[y][x] = L.index('s')
     return mot, art
 if __name__ == '__main__':
     if sys.argv[1] == '--search': search(); sys.exit()
+    if sys.argv[1] == '--search2': search2(); sys.exit()
     A.tables = tables
     if sys.argv[1] == '--embed': A.embed(sys.argv[2] if len(sys.argv) > 2 else ROOT)
     else: A.view(sys.argv[1], [int(v) for v in sys.argv[2].split(',')])

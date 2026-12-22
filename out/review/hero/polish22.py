@@ -7,7 +7,7 @@ import os, sys, json, copy
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path[:0] = [HERE, ROOT + '/out/review/spr', ROOT + '/tools', ROOT + '/saga']; os.chdir(ROOT)
 L = '.ldsbcuyrgGmpnkw'
-MOT = json.load(open('saga/hero_motion.json', encoding='utf-8')); ART = json.load(open('saga/hero_art.json'))
+MOT = json.load(open('out/review/hero/base22/hero_motion.json', encoding='utf-8')); ART = json.load(open('out/review/hero/base22/hero_art.json'))
 MOT0, ART0 = copy.deepcopy(MOT), copy.deepcopy(ART)
 STAND, WIND, ADV, STRIKE, FOLLOW, RECOV = range(6)
 

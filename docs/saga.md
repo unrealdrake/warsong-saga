@@ -105,7 +105,7 @@ King 10 ур. → High King):
 | Из | В | Особенности |
 |---|---|---|
 | Sword Master | Sword Saint | командование 5, бонус против нежити; Балдаров может повысить класс уже в S1 |
-| King | High King / Rune Knight | командование 6, Healing 2, Doom / Frost Nova, Lightning |
+| King | High King (только Гаретт, `saga/promotion.py`) / Rune Knight | командование 6, Healing 2, Doom / Frost Nova, Lightning |
 | Ranger | Star Ranger | AT 43, MV 9, Earthquake |
 | Knight Master | Cavalier Lord | MV 9, бонус к пехоте |
 | Magic Knight | Spellblade / Rune Knight | Chain Bolt, Tornado |

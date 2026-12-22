@@ -276,6 +276,9 @@ def apply(b):
     a_names = r.add(b''.join(names))
     b.A_CLASS_NAMES, b.N_CLASS_NAMES = a_names, len(names)
     a_spr = r.add(b''.join(struct.pack('>H', s) for s in sprite))
+    import promotion      # only Garett becomes the High King: the other Kings read the entry promotion.ALT
+    assert change[promotion.ALT] == b'\xff\xff\xff\xff' and promotion.ALT not in NEW_CLASSES
+    change[promotion.ALT] = struct.pack('>hh', *promotion.OTHERS)
     a_chg = r.add(b''.join(change))
     a_hire = r.add(b''.join(hire))
     r.repoint([0xB620], 0x2C542, a_cls, 'class table')
@@ -284,6 +287,7 @@ def apply(b):
     r.repoint([0xB764, 0xB794], 0x2C48E, a_spr + 2, 'class sprites+2')
     r.repoint([0xD422, 0xF12C, 0x14EAA, 0x14F16, 0x150D4, 0x15172, 0x152EE, 0x15362], 0x2C404, a_chg, 'class change')
     r.repoint([0x13D8E, 0x13E86], 0x2BFC4, a_hire, 'hire lists')
+    promotion.patch(r)
 
     # ---- prep-screen sprites: only classes 1..90 are preloaded in VRAM, map new ones to their base ----
     from asm68k import assemble

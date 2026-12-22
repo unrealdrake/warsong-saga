@@ -127,5 +127,54 @@ class BaldarovProgression(unittest.TestCase):
         self.assertEqual(e.rd(unit + 8, 1)[0], 2)
 
 
+class HighKingIsGarett(unittest.TestCase):
+    """2026-12-22: of all Kings only Garett (char 0) is offered the High King (saga/promotion.py)"""
+    @classmethod
+    def setUpClass(cls):
+        rom_path = os.environ.get(
+            'WARSONG_TEST_ROM',
+            os.path.join(os.path.dirname(__file__), '..', 'out', 'Warsong Saga.gen'),
+        )
+        with open(rom_path, 'rb') as f:
+            cls.rom = f.read()
+
+    def options(self, char, cls):
+        """what every site of the promotion screen reads for this hero"""
+        e = Emu(self.rom)
+        unit = 0xFF7000
+        e.setw(0xFFE8B0, char)
+        e.setw(0xFF3004 + 2 * char, cls)
+        e.setl(0xFF311A + 4 * char, unit)
+        any_option = struct.unpack('>h', struct.pack('>H', e.call(0x14EA8, until=0x14EC6)['d1'] & 0xFFFF))[0]
+        r = e.call(0x14F14, until=0x14F36)
+        pair = tuple(struct.unpack('>h', struct.pack('>H', r[k] & 0xFFFF))[0] for k in ('d1', 'd2'))
+        self.assertEqual(any_option, pair[0])
+        for k in range(2 if pair[1] >= 0 else 1):
+            e.setw(0xFFE77E, k)
+            self.assertEqual(e.call(0x1515E, until=0x15184)['d2'] & 0xFFFF, pair[k])
+        self.assertEqual(e.call(0x15360, until=0x15378)['d1'] & 0xFFFF, pair[0])
+        self.assertEqual(e.call(0x152EC, until=0x1530A)['d1'] & 0xFFFF, pair[0])
+        e.uc.mem_write(unit, bytes([cls, char, 0, 10, 0, 0, 0, 0, 10]))
+        e.call(0x150D2, until=0x15112)
+        self.assertEqual(e.rd(unit, 1)[0], pair[0])
+        self.assertEqual(e.w(0xFF3004 + 2 * char), pair[0])
+        return pair
+
+    def test_only_garett_is_offered_the_high_king(self):
+        self.assertEqual(self.options(0, 8), (92, 93))
+        for char in range(1, 10):
+            with self.subTest(char=char):
+                self.assertEqual(self.options(char, 8), (93, -1))
+
+    def test_other_classes_keep_their_options(self):
+        table = struct.unpack_from('>I', self.rom, 0xD422)[0]
+        for char in (0, 3, 7):
+            for cls in range(1, 34):
+                pair = struct.unpack_from('>hh', self.rom, table + 4 * cls)
+                if cls != 8 and pair[0] > 0:
+                    with self.subTest(char=char, cls=cls):
+                        self.assertEqual(self.options(char, cls), pair)
+
+
 if __name__ == '__main__':
     unittest.main()

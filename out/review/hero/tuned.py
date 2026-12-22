@@ -82,6 +82,7 @@ def first_pass(files=(OUT,)):
     mot, art = plain()
     for p in files:
         for key, ch in json.load(open(p)) if os.path.exists(p) else []:
+            if key[1] == '94': continue                               # drawn anew in ranger.py
             f = get(mot, art, key)
             for x, y, n in ch: f[y][x] = n
     return mot, art
@@ -91,6 +92,8 @@ def tables():
     for y in b:
         for x, v in enumerate(f[y]):
             if v in (L.index('s'), L.index('b')): f[y][x] = L.index('s')
+    import ranger; n = lambda q: [[L.index(v) for v in r] for r in q]
+    mot['94']['walk'] = [n(q) for q in ranger.WALK]; mot['94']['battle'] = [n(q) for q in ranger.BATTLE]
     return mot, art
 if __name__ == '__main__':
     if sys.argv[1] == '--search': search(); sys.exit()

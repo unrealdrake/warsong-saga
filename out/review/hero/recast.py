@@ -15,7 +15,7 @@ def comp(layers, W=24, H=24, shadow=None):
     for rows, X, Y in layers:
         cells = {(X + i, Y + j): c for j, r in enumerate(rows) for i, c in enumerate(r) if c != '.'}
         for (x, y), c in cells.items():
-            if c != '-':
+            if c not in '-k':          # a cut frame brings its own outline: no second line around it
                 for u, v in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
                     if (u, v) not in cells and 0 <= u < W and 0 <= v < H: g[v][u] = 'k'
         for (x, y), c in cells.items():

@@ -148,7 +148,7 @@ B[122] = [S[122], S122, F122]
 # ---- 93 Rune Knight, 95 Cavalier Lord, 96 Spellblade: the ancestor's unicorn, new riders on it
 U = [cut(16, k, (0, 24), (0, 24)) for k in (3, 4, 5)]
 OFF = (0, -1, -2)                                                       # the saddle moves with the horse
-CLOAK = ['...ab', '..aab', '.aaba', '.abab', 'aabab', 'ababb', 'abab.', 'yyyy.']
+CLOAK = ['...aa', '..aab', '.aabb', '.aabb', 'aabab', 'aabab', 'aabb.', 'yyyy.']
 def cloak(a, b, k): return ([r.replace('a', 'X').replace('b', b).replace('X', a) for r in CLOAK], max(0, 1 + OFF[k]), 8)
 def rider24(k, cape, coat, *arms): return comp([(U[k], 0, 0), (coat[1], 7 + OFF[k], 13), (coat[0], 6 + OFF[k], 8), cape(k), *[(r, x, y) for r, x, y in arms]])
 steel = (['lwuun', 'wluun', 'luunn', 'yyyyy'], ['uun', 'uun', 'lwd', '.dd'])
@@ -190,7 +190,7 @@ def over(layers, shadow, raw):
             if c != '.' and 0 <= Y + j < 24: f[Y + j][X + i] = c
     return [''.join(r) for r in f]
 def ranger(star, arm, dy=0, sc=0):
-    return over([(['..rr', '.rrb', '.rbr', 'rrbr', 'rbrb', 'rbrr', 'rbr.', 'yry.'], 2, 9 + dy), (['.dddddd..', '.lddnddd.', 'ldd..lddn', 'ldd..lddn', 'ldd...ldn', 'ldn...ldn', 'bbs...bbs', 'bbbs..bbbs'], 6, 15),
+    return over([(['...rr', '..rrb', '..rrb', '.rrbb', '.rrbr', '.rbbr', 'rrbrb', 'rrbrb', 'rrbb.', 'yyyy.'], 1, 9 + dy), (['ddn..', 'ddn..', 'ldn..', 'ldn..', 'ldn..', 'sbb..', 'ssbbb'], 6, 16), (['dddd..', 'llddn.', '.lddn.', '..ldn.', '..ldn.', '..sbb.', '..ssbbb'], 10, 16),
                  (['lddnd', 'ldynd', 'lydnd', 'dddnn', 'yyyyy'], 7, 10 + dy), (['rrrrrrr'], 5, 8 + dy), (['rrr.', 'brrr'], 0, 7 + dy + sc)] + arm + star, shadow=(5, 17), raw=(HEAD94, 0, dy))
 B[94] = [ranger([(STAR, 15, 1)], [(['dd..', '.ddl', '..ss'], 12, 10), (['ss'], 18, 10)]), ranger([(STAR, 15, 0)], [(['..ss', '.dd.', 'dd..'], 14, 9)], 1, -1), None, ranger([], [(['dddddss', 'nnnnn..'], 12, 10)], 0, -1), None, None]
 B[94][0] = ranger([(STAR, 15, 1)], [(['...ss', '.ddd.', 'ddd..'], 12, 10)])
@@ -212,10 +212,10 @@ W[119] = [arb(A1), arb(A2)]
 F119 = [''.join(L[v] for v in r) for r in P22.ART0['119']['battle'][2]]
 B[119] = [arb(A1), arb(['dd..dd', 'ld..ld', 'bb..bb', 'bbs.bbs'], -1, 0), F119]
 
+SOCK = {91: [23, 11], 93: [22, 12], 95: [23, 12], 96: [20, 13], 97: [22, 7], 99: [23, 12], 105: [22, 16], 106: [13, 2], 107: [20, 3], 108: [22, 10], 109: [23, 12], 112: [20, 14]}
 def apply(mot, art):
     """put the new frames into the two art tables of the game"""
     num = lambda f: [[L.index(v) for v in r] for r in f]
-    sock = {91: [23, 11], 93: [22, 12], 95: [23, 12], 96: [20, 13], 97: [22, 7], 99: [23, 12], 105: [22, 16], 106: [13, 2], 107: [20, 3], 108: [22, 10], 109: [23, 12], 112: [20, 14]}
     for c in W:
         k = str(c)
         for f in W[c]: assert len(f) == 16 and all(len(r) == 16 for r in f), c
@@ -223,7 +223,7 @@ def apply(mot, art):
         if k in mot:
             b = [f or B[c][3] if i != 5 else f or B[c][0] for i, f in enumerate(B[c])]
             mot[k]['walk'] = [num(f) for f in W[c]]; mot[k]['battle'] = [num(f) for f in b]
-            if c in sock: mot[k]['socket'] = sock[c]
+            if c in SOCK: mot[k]['socket'] = SOCK[c]
         else:
             art[k]['small'] = [num(f) for f in W[c]]
             if 'big' in art[k]: art[k]['big'] = [num(B[c][i]) for i in (0, 3, 1)]

@@ -51,6 +51,8 @@ class Build:
         self.blocks = []           # (start, end, requirement) in the extension
         self.ram = []              # (start, end, name) work RAM
         self.shared = {}           # values modules pass to each other (table addresses)
+        self.deferred = []         # called once before the checksum (tables that grow while modules run)
+        self.res_new = []          # graphics resources added to the original 187
 
     # ---------------------------------------------------------------- reading the original
     def u16(self, a): return struct.unpack('>H', self.orig[a:a + 2])[0]
@@ -118,6 +120,14 @@ class Build:
         self.rom[a:a + size] = blob
         return dict(labels, start=a)
 
+    # ---------------------------------------------------------------- graphics resources
+    RES_TABLE, RES_N, RES_SITE = 0x3BA00, 187, 0x58E4
+
+    def resource(self, blob, req):
+        """append a graphics resource (already encoded); returns its number"""
+        self.res_new.append(self.add(blob, req))
+        return self.RES_N + len(self.res_new) - 1
+
     def reserve_ram(self, a, n, name):
         _overlap(self.ram, a, a + n, 'RAM', name)
         self.ram.append((a, a + n, name))
@@ -125,6 +135,14 @@ class Build:
 
     # ---------------------------------------------------------------- result
     def finish(self):
+        for fn in self.deferred:
+            fn(self)
+        self.deferred = []
+        if self.res_new:
+            ptrs = [self.u32(self.RES_TABLE + 4 * i) for i in range(self.RES_N)] + self.res_new
+            a = self.add(struct.pack(f'>{len(ptrs)}I', *ptrs), 'ART-01 resource directory')
+            self.repoint([self.RES_SITE], self.RES_TABLE, a, 'ART-01')
+            self.res_new = []
         rom = self.rom
         rom[0x1A4:0x1A8] = struct.pack('>I', len(rom) - 1)
         s = sum(struct.unpack(f'>{(len(rom) - 0x200) // 2}H', bytes(rom[0x200:]))) & 0xFFFF

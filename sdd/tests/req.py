@@ -5,9 +5,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 
 
-def covers(*ids):
-    """mark a test with the requirements it proves"""
+def covers(*ids, missing=None):
+    """mark a test with the requirements it proves; missing: {id: what of its acceptance nothing checks yet}"""
     def mark(fn):
         fn.covers = ids
+        fn.missing = missing or {}
         return fn
     return mark

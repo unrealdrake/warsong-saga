@@ -31,7 +31,18 @@ class CoreTest(unittest.TestCase):
         y = b.code('lp: bra.w lp', 'T')
         self.assertEqual(y['start'], x['start'] + 4)
 
-    @covers('NFR-01', 'CAM-09')
+    @covers('NFR-01', missing={'NFR-01': 'сборка из чистого клона не проверяется тестом'})
     def test_empty_build_is_the_original_game(self):
         rom = core.Build().finish()
         self.assertEqual(rom[0x200:0x80000], core.Build().orig[0x200:])
+
+    @covers('CAM-09')
+    def test_full_build_fits_the_cartridge(self):
+        from sdd.build.__main__ import build
+        rom = build().finish()
+        self.assertLessEqual(len(rom), 0x200000)
+        self.assertEqual(int.from_bytes(rom[0x1A4:0x1A8], 'big'), len(rom) - 1)
+        self.assertEqual(int.from_bytes(rom[0x18E:0x190], 'big'),
+                         sum(int.from_bytes(rom[i:i + 2], 'big') for i in range(0x200, len(rom), 2)) & 0xFFFF)
+        self.assertEqual(rom[0x1B0:0x1B2], b'RA')                       # save RAM stays where the game has it
+        self.assertEqual(int.from_bytes(rom[0x1B4:0x1B8], 'big'), 0x200001)

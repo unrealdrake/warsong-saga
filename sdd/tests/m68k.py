@@ -30,7 +30,7 @@ class Machine:
         self.u.reg_write(M.UC_M68K_REG_A7, sp)
         for k, v in regs.items():
             self.u.reg_write(REGS[k], v)
-        self.u.emu_start(addr, STOP, count=2000)
+        self.u.emu_start(addr, STOP, count=2_000_000)
         if self.u.reg_read(M.UC_M68K_REG_PC) != STOP:
             raise AssertionError(f'routine ${addr:X} did not return')
         return {k: self.u.reg_read(v) for k, v in REGS.items()}

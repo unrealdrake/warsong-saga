@@ -26,10 +26,11 @@ class NearEnemy:
 
 
 def in_combat(path):
-    """the combat screen: navy portrait panels along the bottom (the map has its status bar lower)"""
+    """the combat screen: navy portrait panels along the bottom (the map has its status bar lower); the
+    Revenant's storm darkens them"""
     from PIL import Image
     im = Image.open(path).convert('RGB')
-    return all(im.getpixel(p) == (0, 0, 96) for p in ((60, 135), (150, 135), (260, 135), (100, 215), (220, 215)))
+    return all(im.getpixel(p) in ((0, 0, 96), (0, 0, 32)) for p in ((60, 135), (150, 135), (260, 135), (100, 215), (220, 215)))
 
 
 def run(cls, hero_cls, merc, shots=None, aim='DOWN', at=(GARETT_SLOT[0], GARETT_SLOT[1] + 1)):

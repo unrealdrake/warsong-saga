@@ -24,8 +24,10 @@ class Art(unittest.TestCase):
             if cid != art.GIANT:
                 self.assertEqual(t[10 * 32:], b''.join(art.tiles(f) for f in u['battle']), cid)
 
-    @covers('ART-02', 'CMB-16', missing={'ART-02': 'гигант 104 ещё временный (графика класса 60), будет в M5'})
+    @covers('ART-02', 'CMB-12', 'CMB-16',
+            missing={'CMB-12': 'вид атаки и смерти гиганта проверен по снимкам эмулятора'})
     def test_sizes(self):
+        self.assertEqual(len(sprite(art.GIANT)) // 32, 178)         # map frames, shot and the 48x80 body
         for cid in art.assets():
             if cid == art.GIANT: continue
             n = len(sprite(cid)) // 32

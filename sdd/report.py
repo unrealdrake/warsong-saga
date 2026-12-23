@@ -61,7 +61,8 @@ def main():
             f'Сгенерировано `python -m sdd.report` {time.strftime("%Y-%m-%d")}. Всего требований: {len(reqs)}. '
             + ', '.join(f'{k}: {v}' for k, v in count.items()) + '.', '',
             '«Проверено» — тесты требования прошли и закрывают всю приёмку; «частично» — прошли, но названная часть приёмки не проверена.']
-    open(os.path.join(HERE, 'REPORT.md'), 'w', encoding='utf-8').write('\n'.join(head + rows) + '\n')
+    notes = open(os.path.join(HERE, 'notes.md'), encoding='utf-8').read().rstrip().split('\n')
+    open(os.path.join(HERE, 'REPORT.md'), 'w', encoding='utf-8').write('\n'.join(head + rows + [''] + notes) + '\n')
     print(count)
     sys.exit(0 if res.wasSuccessful() else 1)
 

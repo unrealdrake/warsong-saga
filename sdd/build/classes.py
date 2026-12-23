@@ -253,6 +253,7 @@ def combat_scene(b, a_spr):
         else:
             anim[cid] = LARGE_MERC if cid >= MERC_FIRST and cid != MERC_COMMANDER else LARGE_COMMANDER
     a_anim = b.add(struct.pack(f'>{N}H', *anim), 'CLS-12')
+    b.shared['anim_table'] = a_anim                  # the attack animations of specification 04 go in later
     b.repoint([0xE280], ANIM_TABLE, a_anim, 'CLS-12')
     b.repoint([0xDF30], 0xFD74, a_spr, 'CLS-12')              # combat class graphics
     for site in (0xDF66, 0xDF82):                             # "class + 29" icons

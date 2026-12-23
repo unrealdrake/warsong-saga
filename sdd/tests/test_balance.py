@@ -145,6 +145,14 @@ class BossHP(unittest.TestCase):
         for block, _, _ in ((0x1C5A2, 0, 0), (0x1C5F8, 0, 0), (0x1C68C, 0, 0)):
             self.assertEqual(R.u32(block + 2), L(f)['HCAP'], hex(block))
 
+    @covers('BAL-07')
+    def test_extra_hp_give_no_extra_strikes(self):
+        f = Field()
+        call = struct.unpack('>I', R.built()[1][0x15BE:0x15C2])[0]
+        for hp, budget in ((34, 10), (11, 10), (10, 10), (7, 8), (1, 5)):
+            f.m.write(0xFF2000 + 0x2C, struct.pack('>H', hp))
+            self.assertEqual(f.m.call(call, a6=0xFF2000)['d0'] & 0xFFFF, budget, hp)
+
     @covers('BAL-08', missing={'BAL-08': 'решение ИИ «наступать или отдыхать» на S40 в игре не проверено (M6, M7)'})
     def test_a_boss_is_hurt_only_at_a_third(self):
         for hp, want in ((34, 10), (26, 10), (12, 10), (11, 3), (9, 2), (1, 0)):

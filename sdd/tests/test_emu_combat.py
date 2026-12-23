@@ -50,7 +50,7 @@ def battle(job):
 NOTHING = dict(critical=0, deadly=0, magic=0)
 JOBS = {'critical': ('critical', dict(NOTHING, critical=1000), 100, 93),
         'deadly': ('deadly', dict(NOTHING, deadly=1000), 100, 93),
-        'fire': ('fire', dict(NOTHING, magic=1000), 100, 93),         # the Archsage's first spell is fire
+        'fire': ('fire', dict(NOTHING, magic=1000), 58, 1),           # class 58's first spell is fire; a Fighter has none
         'king': ('king', NOTHING, 92, 93),                            # no chance at all: the High King still strikes
         'quiet': ('quiet', NOTHING, 93, 93)}
 
@@ -92,3 +92,44 @@ class Battles(unittest.TestCase):
     def test_nothing_without_chance(self):
         r = self.seen['quiet']
         self.assertEqual((r['words'], r['kinds'], r['flash'], r['crashed']), (set(), set(), False, False))
+
+
+# state words of the combat objects: the Star Ranger's tongues of fire, a caster (bolts, beam, the giant's
+# storm), the pose script, the giant's own frame routine
+FLAME, CASTER, SCRIPT = 0x2442, 0x24FE, 0x24F8
+ATTACKS = {94: FLAME, 100: CASTER, 101: CASTER, 104: CASTER, 91: SCRIPT, 110: SCRIPT}
+
+
+def attack(cls):
+    """the enemy commander of class cls fights a melee hero; -> the state words seen on combat objects"""
+    os.environ['RETRO_FAST'] = '1'
+    d = combat.rules()
+    d['chance'].update({k: [0, 0] for k in NOTHING})
+    with mock.patch.object(combat, 'rules', lambda: d):
+        path = save(debug_build([NearEnemy(cls, 117)]), f'atk{cls}')
+    h = start(path, 1, {0: 1})
+    h.finish_dialogs()
+    h.tokens('C w60 DOWN w30 C w60 DOWN w30 C w60 C w4')
+    states = set()
+    for _ in range(900):
+        h.r.run(2)
+        h.protect()
+        ram = h.ram()
+        for k in range(100):
+            states.add(struct.unpack('>H', ram[0x9D12 + 0x4A * k:0x9D12 + 0x4A * k + 2])[0])
+        if h.exception() or ATTACKS[cls] in states:
+            break
+    for _ in range(300):
+        h.r.run(2)
+        h.protect()
+    return cls, ATTACKS[cls] in states, bool(h.exception())
+
+
+class Attacks(unittest.TestCase):
+    @covers('CMB-09', 'CMB-10', 'CMB-11', 'CMB-12', 'CMB-13',
+            missing={c: 'тест видит только, что атака запущена без зависания; вид проверен по снимкам эмулятора'
+                     for c in ('CMB-09', 'CMB-10', 'CMB-11', 'CMB-12', 'CMB-13')})
+    def test_every_bespoke_attack_runs(self):
+        with ProcessPoolExecutor(4) as ex:
+            for cls, seen, crashed in ex.map(attack, ATTACKS):
+                self.assertEqual((seen, crashed), (True, False), cls)

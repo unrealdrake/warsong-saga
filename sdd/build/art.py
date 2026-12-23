@@ -10,7 +10,7 @@ from . import core
 import gfx                                   # tools/gfx.py: resource decoder
 from gfxenc import encode2                   # saga/gfxenc.py: resource encoder (tooling)
 
-GIANT = 104      # CMB-12 not built yet: its map frames are its own, combat shows the graphics of class 60
+GIANT = 104      # CMB-12: a 48x80 body drawn by its own routine, tiles after the map frames (assets/giant104.json)
 
 
 @lru_cache(maxsize=1)
@@ -48,7 +48,8 @@ def sprite_tiles(b, cid):
     u = assets()[cid]
     out = b''.join(tiles(f) for f in u['walk']) + tiles(u['proj'])
     if cid == GIANT:
-        return out[:8 * 32] + original_tiles(b, b.u16(0x2C48C + 2 * 60))[8 * 32:]
+        with open(os.path.join(core.ROOT, 'sdd', 'assets', 'giant104.json')) as f:
+            return out + bytes.fromhex(json.load(f)['tiles'])
     return out + b''.join(tiles(f) for f in u['battle'])
 
 

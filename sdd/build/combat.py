@@ -1017,6 +1017,7 @@ rk_x:   rts''', 'CMB-15')
 
 
 def apply(b):
+    from . import attacks          # it needs the routines made here
     d = rules()
     pop = popups(b)
     flash = flashes(b)
@@ -1025,12 +1026,14 @@ def apply(b):
     blow = blows(b, d, pop, flash, sound, strike)
     state = status(b, pop)
     order = draw_order(b)
+    b.shared['combat'] = dict(pop=pop, flash=flash, sound=sound, strike=strike, blow=blow, status=state, order=order)
+    attacks.apply(b)
     main = b.code(f'''
 ; the main loop's call of the effect objects, then our things
 TICK:   jsr     $6432.l
+        jsr     ${b.shared['quiet']:x}.l
         jsr     ${pop['TICK']:x}.l
         jsr     ${strike['TICK']:x}.l
         jsr     ${flash['TICK']:x}.l
         jmp     ${sound['TICK']:x}.l''', 'CMB-04')
     b.hook(0x4778, main['TICK'], '4eb900006432', 'CMB-04')
-    b.shared['combat'] = dict(pop=pop, flash=flash, sound=sound, strike=strike, blow=blow, status=state, order=order)

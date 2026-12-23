@@ -33,7 +33,8 @@ def records(b):
         for k, off in FIELDS.items():
             if k in c: struct.pack_into('>h', rec, off, c[k])
         if 'spells' in c:
-            assert len(c['spells']) == 4 and -1 in c['spells'], f'MAG-02 class {cid}'
+            if len(c['spells']) != 4 or -1 not in c['spells']:
+                raise core.BuildError(f'MAG-02 class {cid}: at most 3 spells, the list ends with -1')
             struct.pack_into('>4h', rec, SPELLS, *c['spells'])
         for t, (at, df) in c.get('vs', {}).items():
             assert 0 <= int(t) < 7, f'CLS-01 class {cid}: the vs table has 7 troop types'

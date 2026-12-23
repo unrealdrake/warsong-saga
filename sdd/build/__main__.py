@@ -2,8 +2,8 @@
 import os, sys
 from . import core
 
-from . import classes, characters, fixes, items, magic
-MODULES = [classes, characters, fixes, items, magic]       # milestone modules, applied in order: each has apply(build)
+from . import classes, characters, fixes, items, magic, balance
+MODULES = [classes, characters, fixes, items, magic, balance]       # milestone modules, applied in order: each has apply(build)
 
 
 def build(modules=None):

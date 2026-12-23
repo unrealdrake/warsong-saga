@@ -53,6 +53,7 @@ class Build:
         self.shared = {}           # values modules pass to each other (table addresses)
         self.deferred = []         # called once before the checksum (tables that grow while modules run)
         self.res_new = []          # graphics resources added to the original 187
+        self.res_replaced = {}     # number of an original resource -> its new data
 
     # ---------------------------------------------------------------- reading the original
     def u16(self, a): return struct.unpack('>H', self.orig[a:a + 2])[0]
@@ -128,6 +129,12 @@ class Build:
         self.res_new.append(self.add(blob, req))
         return self.RES_N + len(self.res_new) - 1
 
+    def replace_resource(self, n, blob, req):
+        """the original resource n gets new (already encoded) data"""
+        if n in self.res_replaced:
+            raise BuildError(f'{req}: resource {n} is replaced twice')
+        self.res_replaced[n] = self.add(blob, req)
+
     def reserve_ram(self, a, n, name):
         _overlap(self.ram, a, a + n, 'RAM', name)
         self.ram.append((a, a + n, name))
@@ -138,11 +145,11 @@ class Build:
         for fn in self.deferred:
             fn(self)
         self.deferred = []
-        if self.res_new:
-            ptrs = [self.u32(self.RES_TABLE + 4 * i) for i in range(self.RES_N)] + self.res_new
+        if self.res_new or self.res_replaced:
+            ptrs = [self.res_replaced.get(i, self.u32(self.RES_TABLE + 4 * i)) for i in range(self.RES_N)] + self.res_new
             a = self.add(struct.pack(f'>{len(ptrs)}I', *ptrs), 'ART-01 resource directory')
             self.repoint([self.RES_SITE], self.RES_TABLE, a, 'ART-01')
-            self.res_new = []
+            self.res_new, self.res_replaced = [], {}
         rom = self.rom
         rom[0x1A4:0x1A8] = struct.pack('>I', len(rom) - 1)
         s = sum(struct.unpack(f'>{(len(rom) - 0x200) // 2}H', bytes(rom[0x200:]))) & 0xFFFF

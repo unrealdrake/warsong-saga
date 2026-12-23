@@ -1,7 +1,7 @@
 """Specification 02: the new spells 17..27 (MAG-01, MAG-03) and the spell damage bug (MAG-04).
 Data: sdd/data/spells.toml; who owns which spell is in classes.toml (MAG-05)."""
 import struct
-from . import core
+from . import core, russian
 
 N_ORIG = 17                             # spell ids of the original; 14..16 have no name of their own
 NAMES, MP, RECORDS = 0x2BE82, 0x2BF62, 0x1BF4C
@@ -22,12 +22,17 @@ def category(base):
 
 def apply(b):
     new = spells()
-    names = bytearray(b.orig[NAMES:NAMES + 16 * 14]) + b'Stone Gaze  \xff   ' * 3
+    names = bytearray(b.orig[NAMES:NAMES + 16 * 14])
+    for k in range(14):
+        english = names[16 * k:16 * k + 12].split(b'\xff')[0].decode('latin1').strip()
+        if english.strip('\x00'):
+            names[16 * k:16 * k + 12] = russian.name(english, 12, 'spell')
+    names += (russian.name('Stone Gaze', 12, 'spell') + b'\xff   ') * 3
     mp = bytearray(b.orig[MP:MP + 2 * N_ORIG])
     pointers = [b.u32(RECORDS + 4 * k) for k in range(N_ORIG)]
     for sid in sorted(new):
         s = new[sid]
-        names += s['name'].ljust(12).encode('ascii')[:12] + b'\xff   '
+        names += russian.field(s['name_ru'], 12, 'spell') + b'\xff   '
         mp += struct.pack('>h', s['mp'])
         base = pointers[s['base']]                  # the animation and code of the base spell, new numbers
         rec = bytearray(b.orig[base:base + 14])

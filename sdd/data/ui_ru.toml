@@ -1,0 +1,328 @@
+# Интерфейс по-русски (RU-01, RU-04): строки оригинала, переписываемые на месте.
+# new не длиннее old: короче - добивается пробелами.
+
+[[string]]
+at = 0x7490
+old = "Scenario"
+new = "Сценарий"
+
+[[string]]
+at = 0x768c
+old = "Sound"
+new = "Звук"
+
+[[string]]
+at = 0x847e
+old = "  No data"
+new = "  Пусто  "
+
+[[string]]
+at = 0x8488
+old = "Scenario "
+new = "Сценарий "
+
+[[string]]
+at = 0x8514
+old = "Correct RAM error"
+new = "Ошибка RAM"
+
+[[string]]
+at = 0x852a
+old = "   Cannot save"
+new = "   Нет записи"
+
+[[string]]
+at = 0x85a6
+old = "Correct RAM error"
+new = "Ошибка RAM"
+
+[[string]]
+at = 0x85bc
+old = "  Cannot access"
+new = "  Нет доступа"
+
+[[string]]
+at = 0xc90c
+old = "Scenario xx    Turn xx"
+new = "Сценарий xx     Ход xx"
+
+[[string]]
+at = 0xd0be
+old = " Player`s phase "
+new = "   Ход игрока   "
+
+[[string]]
+at = 0xd0d0
+old = " Enemy`s phase "
+new = "   Ход врага   "
+
+[[string]]
+at = 0xd0e0
+old = "Player 1`s phase"
+new = " Ход игрока 1   "
+
+[[string]]
+at = 0xd0f2
+old = "Player 2`s phase"
+new = " Ход игрока 2   "
+
+[[string]]
+at = 0x23d62
+old = "Full Size Map"
+new = "Вся карта"
+
+[[string]]
+at = 0x30dea
+old = "Enemy`s unit"
+new = "Враг"
+
+[[string]]
+at = 0x30e0c
+old = "Immovable unit"
+new = "Неподвижен"
+
+[[string]]
+at = 0x30e30
+old = "Not enough MP"
+new = "Мало МР"
+
+[[string]]
+at = 0x30e52
+old = "Cannot use magic"
+new = "Магия недоступна"
+
+[[string]]
+at = 0x30e8a
+old = " Unit   X  Y  HP END"
+new = " Отряд  X  Y  HP КОН"
+
+[[string]]
+at = 0x30eb4
+old = " Unit   HP"
+new = " Отряд  HP"
+
+[[string]]
+at = 0x31128
+old = "Cancel"
+new = "Отмена"
+
+[[string]]
+at = 0x31170
+old = "New game\r\rLoad game\r\rContinue game\r\r"
+new = "Новая игра\r\rЗагрузить\r\rПродолжить\r\r"
+
+[[string]]
+at = 0x311a8
+old = "Saving the data"
+new = "Сохранение..."
+
+[[string]]
+at = 0x311ca
+old = "Loading the data"
+new = "Загрузка..."
+
+[[string]]
+at = 0x315a0
+old = "Cannot use item"
+new = "Нельзя исп."
+
+[[string]]
+at = 0x315b2
+old = "ITEM"
+new = "ВЕЩИ"
+
+[[string]]
+at = 0x31af8
+old = "Range"
+new = "Даль"
+
+[[string]]
+at = 0x31afe
+old = "Revision"
+new = "Поправка"
+
+[[string]]
+at = 0x31b10
+old = "ITEM"
+new = "ВЕЩИ"
+
+[[string]]
+at = 0x31b1a
+old = "Automatic Selection"
+new = "Автовыбор"
+
+[[string]]
+at = 0x31ae0
+old = "HP"
+new = "ЗД"
+
+[[string]]
+at = 0x31ae4
+old = "MP"
+new = "МП"
+
+[[string]]
+at = 0x31ae8
+old = "AT"
+new = "АТ"
+
+[[string]]
+at = 0x31aec
+old = "DF"
+new = "ЗЩ"
+
+[[string]]
+at = 0x31af0
+old = "MV"
+new = "ХД"
+
+[[string]]
+at = 0x31af4
+old = "LV"
+new = "УР"
+
+[[string]]
+at = 0x31b08
+old = "A+"
+new = "А+"
+
+[[string]]
+at = 0x31b16
+old = "Pts"
+new = "Оч."
+
+[[string]]
+at = 0x316a6
+old = "END"
+new = "КОН"
+
+[[string]]
+at = 0x23cd6
+old = "Data saved.\r\rContinue playing?\r\r        Yes?\r\r        No?\r\r"
+new = "Игра сохранена.\r\rПродолжить?\r\r        Да?\r\r        Нет?\r\r"
+
+[[string]]
+at = 0x33084
+old = "           can move\r\r  up to next level.\r\r"
+new = "           может\r\r  сменить класс.\r\r"
+
+[[string]]
+at = 0x330c2
+old = "         moved up to"
+new = "         теперь"
+
+[[string]]
+at = 0x330f0
+old = "        was\r\rupgraded.\r\r"
+new = "        был\r\rулучшен.\r\r"
+
+[[string]]
+at = 0xfa9e
+old = "LV"
+new = "УР"
+
+[[string]]
+at = 0xfb4c
+old = "LV"
+new = "УР"
+
+[[string]]
+at = 0x398dc
+old = "Win\r\rLose"
+new = "Ура\r\rКрах"
+
+[[string]]
+at = 0x398e6
+old = "Player"
+new = "Игрок"
+
+[[string]]
+at = 0x398ee
+old = "Enemy"
+new = "Враг"
+
+[[string]]
+at = 0x398f4
+old = "Friend"
+new = "Союз"
+
+[[string]]
+at = 0x39a60
+old = "Player"
+new = "Игрок"
+
+[[string]]
+at = 0x39a68
+old = "Killing Score"
+new = "Очки убийств"
+
+[[string]]
+at = 0x39a76
+old = "Clear Bonus"
+new = "Бонус"
+
+# Меню высоким шрифтом 8x16: блоки тайлов оригинала.
+
+[[menu]]
+at = 0x30d68
+old = ["Move", "Attack", "Magic", "Treat", "Command"]
+new = ["Ход", "Атака", "Магия", "Лечить", "Приказ"]
+
+[[menu]]
+at = 0x30db8
+old = ["Move", "Attack"]
+new = ["Ход", "Атака"]
+
+[[menu]]
+at = 0x30eee
+old = ["Move", "Defence", "Attack", "Manual"]
+new = ["Ход", "Защита", "Атака", "Вручную"]
+
+[[menu]]
+at = 0x310b4
+old = ["Slow", "Normal", "Fast"]
+new = ["Тихо", "Норма", "Быстро"]
+
+[[menu]]
+at = 0x310f6
+old = ["On", "Off"]
+new = ["Да", "Нет"]
+
+[[menu]]
+at = 0x3151a
+old = ["Soldier", "Item", "Start"]
+new = ["Солдат", "Вещи", "Старт"]
+
+[[menu]]
+at = 0x30fce
+old = ["End of Phase", "Full Size Map", "Winning Condition", "Semi-automatic", "Game Speed", "B G M", "Interruption"]
+new = ["Конец хода", "Вся карта", "Условие победы", "Полуавтомат", "Скорость игры", "Музыка", "Сохранить"]
+
+[words]
+press_start = "НАЖМИ СТАРТ"
+goals = "Цель\r\rКрах"
+# строка найма: D -> ЗЩ, M -> ХД; поправка: D+ -> ЗЩ+
+soldier_df = "ЗЩ"
+soldier_mv = "ХД"
+correction_df = "ЗЩ+"
+
+# строка статуса карты: номер слова шаблона = [буква оригинала, русская]
+[panel]
+0 = ["L", "У"]
+8 = [" ", "З"]
+9 = ["D", "Щ"]
+15 = ["H", "З"]
+16 = ["P", "Д"]
+21 = ["P", "П"]
+
+# заголовки титров (имена остаются латиницей)
+[credits]
+"STAFF" = "СОЗДАТЕЛИ"
+"PRODUCER" = "ПРОДЮСЕР"
+"ASSISTANT PRODUCER" = "АССИСТЕНТ ПРОДЮСЕРА"
+"PROGRAMMER" = "ПРОГРАММИСТ"
+"GRAPHIC DESIGNER" = "ХУДОЖНИК-ГРАФИК"
+"CHARACTER DESIGNER" = "ДИЗАЙН ПЕРСОНАЖЕЙ"
+"MUSIC COMPOSER" = "КОМПОЗИТОР"
+"THANKS TO" = "БЛАГОДАРНОСТЬ"
+"EXECUTIVE DIRECTOR" = "ИСПОЛНИТ. ДИРЕКТОР"

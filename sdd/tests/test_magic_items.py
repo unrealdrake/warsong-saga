@@ -4,7 +4,7 @@ from unittest import mock
 from .req import covers
 from . import rom as R
 from .m68k import Machine
-from sdd.build import core, items, magic, classes
+from sdd.build import core, items, magic, classes, russian
 
 UNIT, CLASS = 0xFF9000, 0xFF9100                  # a unit record and a class record made for a routine call
 
@@ -57,8 +57,8 @@ class Items(unittest.TestCase):
     @covers('ITM-04')
     def test_nine_items(self):
         a = self.b.shared['item_names']
-        names = [self.rom[a + 16 * n:a + 16 * n + 8].decode().rstrip() for n in range(1, items.N_ITEMS + 1)]
-        self.assertEqual(names, [data_items()[n]['name'] for n in range(1, 10)])
+        names = [self.rom[a + 16 * n:a + 16 * n + 8] for n in range(1, items.N_ITEMS + 1)]
+        self.assertEqual(names, [russian.encode(data_items()[n]['name_ru'].ljust(8)) for n in range(1, 10)])
         ten = core.data('items')
         ten['item']['10'] = ten['item']['9']
         with mock.patch.object(core, 'data', lambda name: ten):

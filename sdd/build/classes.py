@@ -1,6 +1,6 @@
 """Specification 01: classes, class change, hire lists (CLS-01..CLS-12).  Data: sdd/data/classes.toml etc."""
 import struct
-from . import core, art
+from . import core, art, russian
 
 N_OLD, N = 91, 128
 CLASS_TABLE, NAME_TABLE, SPRITE_TABLE = 0x2C542, 0x2B80A, 0x2C48C
@@ -44,11 +44,16 @@ def records(b):
 
 
 def names(b):
+    """128 name records, in Russian (RU-01)"""
     out = [bytes(b.orig[NAME_TABLE + 16 * c:NAME_TABLE + 16 * c + 16]) for c in range(N_OLD)]
     out += [b' ' * 15 + b'\xff'] * (N - N_OLD)
-    for cid, c in new_classes().items():
-        if cid >= N_OLD or not out[cid].strip(b' \xff'):
-            out[cid] = c['name'].ljust(15).encode('ascii')[:15] + b'\xff'
+    new = new_classes()
+    for c in range(N_OLD):
+        english = out[c].split(b'\xff')[0].decode('latin1').strip()
+        if english.strip('\x00') and c not in new:
+            out[c] = russian.name(english, 15, 'class') + b'\xff'
+    for cid, c in new.items():
+        out[cid] = russian.field(c['name_ru'], 15, 'class') + b'\xff'
     return out
 
 

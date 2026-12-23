@@ -1,9 +1,9 @@
 """CLS-13..CLS-15: names and portraits of the new characters."""
 import json, os, struct
-from . import core
+from . import core, russian
 from gfxenc import encode2
 
-CHAR_NAMES, PORTRAIT_TABLE = 0x2B33A, 0x2AC8C       # 16-byte names; (resource.w, palette.l) per character
+CHAR_NAMES, N_CHARS, PORTRAIT_TABLE = 0x2B33A, 79, 0x2AC8C   # 16-byte names; (resource.w, palette.l)
 BALDAROV, GHOST_SCENARIOS = 1, (26, 33)
 
 
@@ -25,9 +25,12 @@ def grey_blue(palette):
 
 def apply(b):
     d = core.data('characters')
-    for c, name in d['name'].items():
-        a = CHAR_NAMES + 16 * int(c)
-        b.patch(a, name.ljust(15).encode('ascii')[:15] + b'\xff', b.orig[a:a + 16], 'CLS-13')
+    new = {int(c): name for c, name in d['name'].items()}
+    for c in range(N_CHARS):
+        a = CHAR_NAMES + 16 * c
+        english = new.get(c, b.orig[a:a + 16].split(b'\xff')[0].decode('latin1').strip())
+        if english.strip('\x00'):
+            b.patch(a, russian.name(english, 15, 'character') + b'\xff', b.orig[a:a + 16], 'CLS-13')
 
     entry = {}
     for c, (tiles, palette) in approved_portraits().items():

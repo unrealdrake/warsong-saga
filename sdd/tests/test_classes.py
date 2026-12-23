@@ -2,6 +2,7 @@
 import json, os, struct, unittest
 from .req import covers
 from . import rom as R
+from sdd.build import russian
 from sdd.build import core, classes as C
 
 ORACLE = json.load(open(os.path.join(os.path.dirname(__file__), 'oracle.json')))
@@ -82,4 +83,4 @@ class Classes(unittest.TestCase):
     def test_character_names(self):
         for c, name in core.data('characters')['name'].items():
             a = 0x2B33A + 16 * int(c)
-            self.assertEqual(R.built()[1][a:a + 15].decode().rstrip(), name)
+            self.assertEqual(R.built()[1][a:a + 15], russian.encode(russian.names()[name].ljust(15)), name)

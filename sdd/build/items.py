@@ -4,7 +4,7 @@ A unit record holds its item number in byte 4.  The original hard-codes the Amul
 effects; each of those places now reads a table, as do two new ones (the bonus an item gives the troops).
 """
 import struct
-from . import core
+from . import core, russian
 
 N_ITEMS, ENTRIES = 9, 16               # ITM-04: the item window holds 9 items + END; tables are padded to 16
 NAMES, AT, DF = 0x2BDBA, 0x2BE5A, 0x2BE6E
@@ -27,7 +27,7 @@ def column(key, fmt):
 def apply(b):
     names = bytearray(b.orig[NAMES:NAMES + 16])                   # entry 0 is never shown
     for i in items():
-        names += i['name'].ljust(8).encode('ascii') + b'\xff' + b' ' * 7
+        names += russian.field(i['name_ru'], 8, 'item') + b'\xff' + b' ' * 7
     a = {k: b.add(column(k, 'h'), 'ITM-01 ' + k) for k in ('at', 'df', 'radius', 'troops_at', 'troops_df')}
     a.update({k: b.add(column(k, 'b'), 'ITM-01 ' + k) for k in ('half_mp', 'range', 'bonus')})
     a_names = b.add(bytes(names), 'ITM-01 names')

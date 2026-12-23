@@ -1,0 +1,828 @@
+# Итоговые значения классов (извлечены из одобренной сборки 2026-12-22). Норматив для CLS-01..CLS-09.
+# base - класс оригинала, чья запись берется за основу; все поля ниже записываются поверх нее.
+
+[class.8]
+name = "King"
+name_ru = "Король"
+base = 8
+lvexp = 5
+
+[class.9]
+name = "Ranger"
+name_ru = "Следопыт"
+base = 9
+cmd_at = 6
+cmd_df = 4
+lvexp = 5
+
+[class.10]
+name = "Knight"
+name_ru = "Рыцарь"
+base = 10
+df = 21
+
+[class.13]
+name = "Knight Master"
+name_ru = "Мастер-рыцарь"
+base = 13
+lvexp = 5
+
+[class.14]
+name = "Knight Master"
+name_ru = "Мастер-рыцарь"
+base = 14
+lvexp = 5
+
+[class.15]
+name = "Knight Master"
+name_ru = "Мастер-рыцарь"
+base = 15
+lvexp = 5
+
+[class.16]
+name = "Magic Knight"
+name_ru = "Маг-рыцарь"
+base = 16
+lvexp = 5
+
+[class.17]
+name = "Magic Knight"
+name_ru = "Маг-рыцарь"
+base = 17
+lvexp = 5
+
+[class.18]
+name = "Magic Knight"
+name_ru = "Маг-рыцарь"
+base = 18
+lvexp = 5
+
+[class.19]
+name = "Grand Knight"
+name_ru = "Великий рыцарь"
+base = 19
+mv = 8
+lvexp = 5
+
+[class.20]
+name = "Grand Knight"
+name_ru = "Великий рыцарь"
+base = 20
+mv = 8
+lvexp = 5
+
+[class.23]
+name = "Dragon Knight"
+name_ru = "Драконий рыц."
+base = 23
+lvexp = 5
+
+[class.24]
+name = "Dragon Knight"
+name_ru = "Драконий рыц."
+base = 24
+mp = 8
+cmd_df = 4
+lvexp = 5
+
+[class.26]
+name = "Wizard"
+name_ru = "Волшебник"
+base = 26
+df = 17
+cmd_df = 4
+
+[class.27]
+name = "Arch Mage"
+name_ru = "Архимаг"
+base = 27
+cmd_df = 4
+
+[class.28]
+name = "Bishop"
+name_ru = "Епископ"
+base = 28
+lvexp = 5
+
+[class.29]
+name = "Cleric"
+name_ru = "Клирик"
+base = 29
+mp = 10
+at = 27
+mv = 6
+cmd_at = 3
+
+[class.30]
+name = "Priestess"
+name_ru = "Жрица"
+base = 30
+cmd_at = 3
+
+[class.31]
+name = "High Priestess"
+name_ru = "Верх. жрица"
+base = 31
+lvexp = 5
+
+[class.32]
+name = "Saint"
+name_ru = "Святой"
+base = 32
+cmd_df = 6
+lvexp = 5
+
+[class.33]
+name = "Warlock"
+name_ru = "Чернокнижник"
+base = 33
+df = 17
+cmd_df = 4
+
+[class.60]
+name = "Chaos"
+name_ru = "Хаос"
+base = 60
+mp = 24
+
+[class.63]
+name = "Chaos"
+name_ru = "Хаос"
+base = 60
+type = 7
+hp = 10
+mp = 48
+at = 47
+df = 44
+mv = 8
+cost = 0
+xp = 80
+cmd = 6
+gender = 0
+cmd_at = 8
+cmd_df = 8
+lvexp = 4
+spells = [5, 10, 24, -1]
+
+[class.86]
+name = "Golem"
+name_ru = "Голем"
+base = 86
+df = 34
+
+[class.91]
+name = "Sword Saint"
+name_ru = "Святой меча"
+base = 7
+type = 0
+hp = 10
+mp = 16
+at = 34
+df = 29
+mv = 6
+cost = 0
+xp = 15
+cmd = 5
+gender = 0
+cmd_at = 5
+cmd_df = 11
+lvexp = 5
+spells = [4, 27, -1, -1]
+vs = { "5" = [4, 2] }
+
+[class.92]
+name = "High King"
+name_ru = "Верх. король"
+base = 8
+type = 0
+hp = 10
+mp = 28
+at = 37
+df = 34
+mv = 6
+cost = 0
+xp = 15
+cmd = 6
+gender = 0
+cmd_at = 9
+cmd_df = 7
+lvexp = 5
+spells = [10, 22, 25, -1]
+
+[class.93]
+name = "Rune Knight"
+name_ru = "Рунный рыцарь"
+base = 16
+type = 2
+hp = 10
+mp = 24
+at = 37
+df = 32
+mv = 8
+cost = 0
+xp = 10
+cmd = 5
+gender = 0
+cmd_at = 11
+cmd_df = 7
+lvexp = 5
+spells = [18, 4, 9, -1]
+
+[class.94]
+name = "Star Ranger"
+name_ru = "Звёздный лучн."
+base = 9
+type = 0
+hp = 10
+mp = 30
+at = 46
+df = 33
+mv = 9
+cost = 0
+xp = 20
+cmd = 5
+gender = 1
+cmd_at = 9
+cmd_df = 7
+lvexp = 5
+spells = [6, 10, 23, -1]
+
+[class.95]
+name = "Cavalier Lord"
+name_ru = "Лорд-кавалер"
+base = 13
+type = 2
+hp = 10
+mp = 8
+at = 40
+df = 30
+mv = 9
+cost = 0
+xp = 10
+cmd = 5
+gender = 0
+cmd_at = 11
+cmd_df = 5
+lvexp = 5
+spells = [4, -1, -1, -1]
+vs = { "0" = [3, 0] }
+
+[class.96]
+name = "Spellblade"
+name_ru = "Мечемаг"
+base = 16
+type = 2
+hp = 10
+mp = 28
+at = 37
+df = 30
+mv = 8
+cost = 0
+xp = 10
+cmd = 5
+gender = 0
+cmd_at = 11
+cmd_df = 7
+lvexp = 5
+spells = [21, 27, 10, -1]
+
+[class.97]
+name = "Bastion"
+name_ru = "Бастион"
+base = 19
+type = 2
+hp = 10
+mp = 0
+at = 37
+df = 34
+mv = 8
+cost = 0
+xp = 12
+cmd = 5
+gender = 0
+cmd_at = 11
+cmd_df = 7
+lvexp = 5
+spells = [-1, 0, 0, -1]
+vs = { "2" = [2, 3] }
+
+[class.98]
+name = "Tide Lord"
+name_ru = "Лорд Прилива"
+base = 22
+type = 4
+hp = 10
+mp = 12
+at = 38
+df = 30
+mv = 8
+cost = 0
+xp = 12
+cmd = 5
+gender = 0
+cmd_at = 9
+cmd_df = 5
+lvexp = 5
+spells = [3, -1, -1, -1]
+
+[class.99]
+name = "Dragon Lord"
+name_ru = "Лорд драконов"
+base = 23
+type = 3
+hp = 10
+mp = 20
+at = 41
+df = 31
+mv = 10
+cost = 0
+xp = 12
+cmd = 5
+gender = 0
+cmd_at = 7
+cmd_df = 7
+lvexp = 5
+spells = [17, 3, 23, -1]
+
+[class.100]
+name = "Archsage"
+name_ru = "Верх. мудрец"
+base = 27
+type = 0
+hp = 10
+mp = 56
+at = 35
+df = 23
+mv = 6
+cost = 0
+xp = 10
+cmd = 6
+gender = 1
+cmd_at = 11
+cmd_df = 7
+lvexp = 5
+spells = [17, 21, 24, -1]
+
+[class.101]
+name = "Hierophant"
+name_ru = "Иерофант"
+base = 28
+type = 0
+hp = 10
+mp = 40
+at = 34
+df = 28
+mv = 6
+cost = 0
+xp = 10
+cmd = 6
+gender = 1
+cmd_at = 11
+cmd_df = 9
+lvexp = 5
+spells = [19, 12, 26, -1]
+vs = { "5" = [6, 4] }
+
+[class.102]
+name = "Songkeeper"
+name_ru = "Хранит. песни"
+base = 31
+type = 0
+hp = 10
+mp = 56
+at = 31
+df = 35
+mv = 6
+cost = 0
+xp = 10
+cmd = 6
+gender = 1
+cmd_at = 7
+cmd_df = 11
+lvexp = 5
+spells = [19, 20, 25, -1]
+vs = { "5" = [6, 6] }
+
+[class.103]
+name = "Seraph"
+name_ru = "Серафим"
+base = 32
+type = 3
+hp = 10
+mp = 40
+at = 35
+df = 34
+mv = 8
+cost = 0
+xp = 10
+cmd = 5
+gender = 1
+cmd_at = 11
+cmd_df = 11
+lvexp = 5
+spells = [26, 19, 10, -1]
+
+[class.104]
+name = "Revenant"
+name_ru = "Ревенант"
+base = 60
+type = 5
+hp = 10
+mp = 36
+at = 42
+df = 40
+mv = 6
+cost = 0
+xp = 60
+cmd = 6
+gender = 0
+cmd_at = 7
+cmd_df = 7
+lvexp = 4
+spells = [6, 20, 22, -1]
+
+[class.105]
+name = "Death Knight"
+name_ru = "Рыцарь Смерти"
+base = 10
+type = 5
+hp = 10
+mp = 8
+at = 36
+df = 30
+mv = 7
+cost = 0
+xp = 18
+cmd = 4
+gender = 0
+cmd_at = 5
+cmd_df = 5
+lvexp = 3
+spells = [4, -1, -1, -1]
+
+[class.106]
+name = "Lich"
+name_ru = "Лич"
+base = 54
+type = 5
+hp = 10
+mp = 16
+at = 33
+df = 33
+mv = 5
+cost = 0
+xp = 22
+cmd = 4
+gender = 0
+cmd_at = 4
+cmd_df = 6
+lvexp = 4
+spells = [7, 18, 12, -1]
+
+[class.107]
+name = "Herald"
+name_ru = "Глашатай"
+base = 52
+type = 0
+hp = 10
+mp = 24
+at = 36
+df = 29
+mv = 7
+cost = 0
+xp = 40
+cmd = 5
+gender = 0
+cmd_at = 5
+cmd_df = 5
+lvexp = 3
+spells = [20, 13, 17, -1]
+
+[class.108]
+name = "Ash Wyrm"
+name_ru = "Пепельн. змей"
+base = 59
+type = 3
+hp = 10
+mp = 8
+at = 40
+df = 37
+mv = 6
+cost = 0
+xp = 30
+cmd = 4
+gender = 0
+cmd_at = 5
+cmd_df = 4
+lvexp = 4
+spells = [6, 2, -1, -1]
+
+[class.109]
+name = "Valkyrie"
+name_ru = "Валькирия"
+base = 23
+type = 3
+hp = 10
+mp = 16
+at = 33
+df = 26
+mv = 9
+cost = 0
+xp = 20
+cmd = 5
+gender = 1
+cmd_at = 5
+cmd_df = 5
+lvexp = 6
+spells = [9, 4, -1, -1]
+
+[class.110]
+name = "Warlord"
+name_ru = "Полководец"
+base = 37
+type = 0
+hp = 10
+mp = 0
+at = 31
+df = 22
+mv = 6
+cost = 0
+xp = 20
+cmd = 5
+gender = 0
+cmd_at = 5
+cmd_df = 3
+lvexp = 4
+spells = [-1, 0, 0, -1]
+
+[class.111]
+name = "Dark Bishop"
+name_ru = "Тёмный епископ"
+base = 46
+type = 0
+hp = 10
+mp = 32
+at = 29
+df = 26
+mv = 6
+cost = 0
+xp = 22
+cmd = 5
+gender = 0
+cmd_at = 3
+cmd_df = 6
+lvexp = 4
+spells = [19, 13, 22, -1]
+
+[class.112]
+name = "Grave Lord"
+name_ru = "Лорд Могил"
+base = 50
+type = 5
+hp = 10
+mp = 16
+at = 30
+df = 28
+mv = 6
+cost = 0
+xp = 24
+cmd = 5
+gender = 0
+cmd_at = 5
+cmd_df = 5
+lvexp = 4
+spells = [1, 18, 12, -1]
+
+[class.113]
+name = "Ghoul"
+name_ru = "Упырь"
+base = 83
+type = 5
+hp = 10
+mp = 0
+at = 27
+df = 20
+mv = 5
+cost = 10
+xp = 3
+cmd = 4
+gender = 0
+cmd_at = 1
+cmd_df = 1
+lvexp = 4
+spells = [-1, 0, 0, -1]
+
+[class.114]
+name = "Bonebow"
+name_ru = "Костелучник"
+base = 67
+type = 1
+hp = 10
+mp = 0
+at = 25
+df = 17
+mv = 7
+cost = 15
+xp = 3
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 2
+spells = [-1, 0, 0, -1]
+vs = { "3" = [4, 0] }
+
+[class.115]
+name = "Reaver"
+name_ru = "Грабитель"
+base = 76
+type = 2
+hp = 10
+mp = 0
+at = 30
+df = 21
+mv = 8
+cost = 20
+xp = 4
+cmd = 4
+gender = 0
+cmd_at = 1
+cmd_df = 0
+lvexp = 2
+spells = [-1, 0, 0, -1]
+
+[class.116]
+name = "Wraith"
+name_ru = "Призрак"
+base = 88
+type = 5
+hp = 10
+mp = 0
+at = 28
+df = 18
+mv = 8
+cost = 20
+xp = 4
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 4
+spells = [-1, 0, 0, -1]
+
+[class.117]
+name = "Pikeman"
+name_ru = "Копейщик"
+base = 65
+type = 0
+hp = 10
+mp = 0
+at = 24
+df = 21
+mv = 6
+cost = 60
+xp = 3
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 2
+spells = [-1, 0, 0, -1]
+vs = { "2" = [8, 6] }
+
+[class.118]
+name = "Paladin"
+name_ru = "Паладин"
+base = 66
+type = 2
+hp = 10
+mp = 0
+at = 29
+df = 22
+mv = 8
+cost = 90
+xp = 4
+cmd = 4
+gender = 0
+cmd_at = 1
+cmd_df = 0
+lvexp = 2
+spells = [-1, 0, 0, -1]
+vs = { "2" = [3, 2], "5" = [6, 4] }
+
+[class.119]
+name = "Arbalest"
+name_ru = "Арбалетчик"
+base = 67
+type = 1
+hp = 10
+mp = 0
+at = 27
+df = 17
+mv = 7
+cost = 70
+xp = 4
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 2
+spells = [-1, 0, 0, -1]
+vs = { "3" = [6, 2] }
+
+[class.120]
+name = "Templar"
+name_ru = "Тамплиер"
+base = 79
+type = 0
+hp = 10
+mp = 0
+at = 27
+df = 25
+mv = 6
+cost = 80
+xp = 4
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 2
+spells = [-1, 0, 0, -1]
+vs = { "2" = [3, 2], "5" = [6, 6] }
+
+[class.121]
+name = "Serpent"
+name_ru = "Змей"
+base = 87
+type = 4
+hp = 10
+mp = 0
+at = 29
+df = 18
+mv = 7
+cost = 40
+xp = 4
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 4
+spells = [-1, 0, 0, -1]
+
+[class.122]
+name = "Drake"
+name_ru = "Дрейк"
+base = 70
+type = 3
+hp = 10
+mp = 0
+at = 31
+df = 20
+mv = 8
+cost = 100
+xp = 5
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 2
+spells = [-1, 0, 0, -1]
+
+[class.123]
+name = "Moon Lord"
+name_ru = "Лунный лорд"
+base = 49
+type = 0
+hp = 10
+mp = 0
+at = 36
+df = 27
+mv = 8
+cost = 0
+xp = 24
+cmd = 5
+gender = 0
+cmd_at = 6
+cmd_df = 4
+lvexp = 3
+spells = [-1, 0, 0, -1]
+vs = { "0" = [3, 0] }
+
+[class.124]
+name = "Chimera"
+name_ru = "Химера"
+base = 82
+type = 0
+hp = 10
+mp = 0
+at = 30
+df = 20
+mv = 8
+cost = 0
+xp = 5
+cmd = 4
+gender = 0
+cmd_at = 0
+cmd_df = 0
+lvexp = 4
+spells = [-1, 0, 0, -1]

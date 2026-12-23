@@ -1,0 +1,108 @@
+# Предметы 1..9 (ITM-01..04).
+[item.1]
+name = "Warsong"
+name_ru = "Варсонг"
+at = 6
+df = 4
+radius = 1
+troops_at = 2
+troops_df = 2
+half_mp = 0
+range = 0
+bonus = 0
+
+[item.2]
+name = "G.Sword"
+name_ru = "Зол.меч"
+at = 4
+df = 1
+radius = 0
+troops_at = 1
+troops_df = 0
+half_mp = 0
+range = 0
+bonus = 0
+
+[item.3]
+name = "Lirien"
+name_ru = "Лириен"
+at = 2
+df = 4
+radius = 2
+troops_at = 0
+troops_df = 2
+half_mp = 1
+range = 0
+bonus = 1
+
+[item.4]
+name = "Evil Axe"
+name_ru = "Зл.топор"
+at = 9
+df = -8
+radius = 0
+troops_at = 3
+troops_df = -3
+half_mp = 0
+range = 0
+bonus = 0
+
+[item.5]
+name = "Shield"
+name_ru = "Щит"
+at = 0
+df = 5
+radius = 0
+troops_at = 0
+troops_df = 2
+half_mp = 0
+range = 0
+bonus = 0
+
+[item.6]
+name = "Wand"
+name_ru = "Жезл"
+at = 2
+df = 1
+radius = 0
+troops_at = 0
+troops_df = 0
+half_mp = 0
+range = 2
+bonus = 0
+
+[item.7]
+name = "Cross"
+name_ru = "Крест"
+at = 0
+df = 3
+radius = 0
+troops_at = 1
+troops_df = 1
+half_mp = 0
+range = 0
+bonus = 2
+
+[item.8]
+name = "Orb"
+name_ru = "Сфера"
+at = 0
+df = 1
+radius = 0
+troops_at = 0
+troops_df = 0
+half_mp = 1
+range = 0
+bonus = 0
+
+[item.9]
+name = "Amulet"
+name_ru = "Амулет"
+at = 0
+df = 2
+radius = 5
+troops_at = 0
+troops_df = 0
+half_mp = 0
+range = 0
+bonus = 0

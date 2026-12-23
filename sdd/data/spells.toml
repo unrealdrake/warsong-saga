@@ -1,0 +1,96 @@
+# Новые заклинания (MAG-01). base - заклинание оригинала, чью анимацию и код оно использует.
+# area: радиус = area + уровень/5; mask: урон = popcount(rand & mask) + (ур>=5) + 1.
+[spell.17]
+name = "Meteor"
+name_ru = "Метеор"
+mp = 8
+base = 2
+area = 6
+range = 6
+
+[spell.18]
+name = "Frost Nova"
+name_ru = "Ледян.нова"
+mp = 8
+base = 3
+area = 4
+range = 6
+mask = 7
+
+[spell.19]
+name = "Holy Light"
+name_ru = "Свят. свет"
+mp = 12
+base = 11
+area = 3
+range = 6
+
+[spell.20]
+name = "Requiem"
+name_ru = "Реквием"
+mp = 10
+base = 12
+area = 3
+range = 6
+
+[spell.21]
+name = "Chain Bolt"
+name_ru = "Цепн. молния"
+mp = 3
+base = 5
+area = 0
+range = 9
+
+[spell.22]
+name = "Doom"
+name_ru = "Рок"
+mp = 12
+base = 5
+area = 5
+range = 6
+
+[spell.23]
+name = "Inferno"
+name_ru = "Инферно"
+mp = 10
+base = 8
+area = 2
+range = 6
+mask = 63
+
+[spell.24]
+name = "Starfall"
+name_ru = "Звездопад"
+mp = 24
+base = 6
+area = 8
+range = 9
+mask = 31
+
+[spell.25]
+name = "Sanctuary"
+name_ru = "Святилище"
+mp = 14
+base = 11
+area = 5
+range = 6
+
+[spell.26]
+name = "Judgment"
+name_ru = "Возмездие"
+mp = 8
+base = 5
+area = 1
+range = 8
+mask = 127
+
+[spell.27]
+name = "Blade Storm"
+name_ru = "Буря клинков"
+mp = 8
+base = 7
+area = 2
+range = 2
+mask = 63
+
+# Списки заклинаний оригинальных классов не меняются; новых - в classes.toml.

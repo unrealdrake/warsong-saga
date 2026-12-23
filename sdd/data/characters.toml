@@ -1,0 +1,25 @@
+# Имена новых персонажей в свободных слотах (CLS-13) и портреты (CLS-14).
+[name]
+10 = "Odren"
+23 = "Pale King"
+24 = "Vesna"
+28 = "Masked Herald"
+29 = "Vorn"
+33 = "Hadrian"
+34 = "Abbot Crane"
+35 = "Kord"
+38 = "Hollow Guard"
+44 = "Bone Captain"
+45 = "Grave Knight"
+46 = "Ash Wyrm"
+49 = "Leviathan"
+52 = "Dread Knight"
+53 = "Dread Knight"
+54 = "Dread Knight"
+60 = "Lich"
+36 = "Seraphine"
+58 = "Brother Oswin"
+59 = "Kestrel"
+
+[portrait_copy]  # персонаж без своего портрета: копия оригинального
+29 = 60

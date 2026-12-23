@@ -1,0 +1,72 @@
+# Спецификация 04: шансы в тысячных долях и звуки боя.
+
+[chance]                     # CMB-02: основа и прибавка за уровень (не выше 9)
+critical = [45, 4]
+deadly = [12, 2]
+magic = [25, 3]              # CMB-03
+
+[sound]                      # CMB-06: звуки из оригинала
+critical = 0x3B
+deadly = 0x23
+cast = 0x39
+
+[impact]                     # кадр и звук удара магии по виду
+bolt = [4, 0x2A]
+fire = [16, 0x29]
+ice = [6, 0x29]
+holy = [4, 0x3B]
+dark = [4, 0x24]
+earth = [4, 0x24]
+wind = [6, 0x29]
+arcane = [4, 0x2A]
+flame = [6, 0x29]
+arch = [4, 0x2A]
+beam = [4, 0x2A]
+rev = [4, 0x2A]
+revy = [4, 0x2A]
+
+[spell_kind]                 # вид удара по первому заклинанию заклинателя
+1 = "arcane"
+2 = "fire"
+3 = "ice"
+4 = "bolt"
+5 = "bolt"
+6 = "earth"
+7 = "wind"
+8 = "fire"
+9 = "holy"
+10 = "holy"
+11 = "holy"
+12 = "dark"
+13 = "dark"
+16 = "dark"
+17 = "fire"
+18 = "ice"
+19 = "holy"
+20 = "dark"
+21 = "bolt"
+22 = "dark"
+23 = "fire"
+24 = "fire"
+25 = "holy"
+26 = "holy"
+27 = "wind"
+
+[class_kind]                 # классы со своим видом удара
+92 = "bolt"                  # CMB-08
+94 = "flame"
+104 = "dark"
+105 = "dark"
+106 = "ice"
+108 = "fire"
+111 = "dark"
+112 = "dark"
+
+[protect]                    # звук: [кадров, канал] - пока он звучит, движок не перебивает (CMB-06)
+0x3B = [20, 0]
+0x23 = [40, 0]
+0x39 = [12, 0]
+0x2A = [56, 0]
+0x29 = [44, 0]
+0x24 = [60, 0]
+0x22 = [54, 1]

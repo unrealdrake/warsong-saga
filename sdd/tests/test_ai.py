@@ -105,7 +105,7 @@ class Pieces(unittest.TestCase):
         self.assertEqual(self.roles(8, 99)[0], 0)             # enemies attack
         self.assertEqual(self.roles(2, 99)[0], 2)             # computer allies escort the hero
 
-    @covers('AI-02', missing={'AI-02': 'роли по сценариям Saga заданы кампанией (M7); прогон с ролями не выполнен'})
+    @covers('AI-02', missing={'AI-02': 'роли проверены тестом модели; поведение по ролям в прогоне сценариев не проверялось'})
     def test_each_role_fights_only_what_it_should(self):
         ATTACK, DEFEND, ESCORT, FOLLOW, GOTO, HOLD = range(6)
 
@@ -203,7 +203,7 @@ class Pieces(unittest.TestCase):
         self.assertEqual(rest(2, mp=0, heal_spell=9), 1)
 
     @covers('AI-10', 'BAL-08', missing={'AI-10': 'ветеранство и предметы учитывает прогноз движка; в игре не проверено',
-                                         'BAL-08': 'решение ИИ «наступать или отдыхать» на S40 в игре не проверено (M7)'})
+                                         'BAL-08': 'решение ИИ «наступать или отдыхать» на S40 проверено только тестом модели'})
     def test_a_boss_rests_only_when_really_hurt(self):
         for hp, want in ((34, 0), (12, 0), (9, 1), (2, 1)):
             f = Ground()

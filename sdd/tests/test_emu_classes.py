@@ -20,8 +20,9 @@ FLYERS = (116, 122)                                 # their troops stand elsewhe
 
 
 def troop(merc):
-    os.environ['RETRO_FAST'] = '1'
-    at = (17, 3) if merc in FLYERS else (15, 4)
+    os.environ.pop('RETRO_FAST', None)                  # without rendering the troops are placed differently
+    x, y = arena.GARETT_SLOT
+    at = (x + 2, y) if merc in FLYERS else (x, y + 1)
     return merc, arena.run(91, 91, merc, shots=os.path.join(SHOTS, 'troop', str(merc)), aim='RIGHT', at=at)
 
 

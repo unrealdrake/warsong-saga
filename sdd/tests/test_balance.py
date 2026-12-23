@@ -52,7 +52,7 @@ class Experience(unittest.TestCase):
         f.m.call(f.b.shared['xp_code']['KXP'], a0=CLASSREC, a1=units[0], a3=ACC)
         return struct.unpack('>H', f.m.read(ACC, 2))[0]
 
-    @covers('BAL-01', missing={'BAL-01': 'убийство в самой игре не проверено'})
+    @covers('BAL-01')
     def test_scenario_percent(self):
         for n, want in ((1, 10), (10, 10), (11, 11), (20, 11), (21, 13), (40, 13)):
             self.assertEqual(self.kill_xp(n, [(1, 5)]), want, n)
@@ -91,7 +91,7 @@ class NewTurn(unittest.TestCase):
         f.m.call(f.b.shared['turn_code'])
         self.assertEqual(f.m.read(0xFFAEB2, 2), struct.pack('>H', 6))       # the turn still counts
 
-    @covers('BAL-05', missing={'BAL-05': 'проверяется отдельным тестом в игре'})
+    @covers('BAL-05')
     def test_the_undead_regain_one(self):
         f = Field()
         f.scenario(1)
@@ -102,7 +102,7 @@ class NewTurn(unittest.TestCase):
         self.turn(f)
         self.assertEqual([f.hp(u) for u in (ghost, full, man, gone)], [6, 10, 5, 0])
 
-    @covers('BAL-06', missing={'BAL-06': 'в игре на S40 не проверено: сценарий появится в M7'})
+    @covers('BAL-06')
     def test_great_bosses_and_their_groups_regain_two(self):
         f = Field()
         f.scenario(40)
@@ -129,7 +129,7 @@ class BossHP(unittest.TestCase):
         troop = f.unit(8, 117, 67, hp=hp if hp <= 10 else 10)
         return f, a, troop
 
-    @covers('BAL-07', missing={'BAL-07': 'HP боссу выставляет событие сценария (M7), в игре не проверено'})
+    @covers('BAL-07')
     def test_healing_fills_up_to_the_own_maximum(self):
         L = lambda f: f.b.shared['hp_code']
         for hp, want in ((20, 23), (33, 34), (34, 34)):
@@ -153,7 +153,7 @@ class BossHP(unittest.TestCase):
             f.m.write(0xFF2000 + 0x2C, struct.pack('>H', hp))
             self.assertEqual(f.m.call(call, a6=0xFF2000)['d0'] & 0xFFFF, budget, hp)
 
-    @covers('BAL-08', missing={'BAL-08': 'решение ИИ «наступать или отдыхать» на S40 в игре не проверено (M6, M7)'})
+    @covers('BAL-08', missing={'BAL-08': 'решение ИИ «наступать или отдыхать» на S40 проверено только тестом модели'})
     def test_a_boss_is_hurt_only_at_a_third(self):
         for hp, want in ((34, 10), (26, 10), (12, 10), (11, 3), (9, 2), (1, 0)):
             f, boss, _ = self.boss(hp)
@@ -167,7 +167,7 @@ class BossHP(unittest.TestCase):
 
 
 class Veterans(unittest.TestCase):
-    @covers('BAL-04', missing={'BAL-04': 'в бою S36 не проверено: сценарии 21–40 появятся в M7'})
+    @covers('BAL-04', missing={'BAL-04': 'в эмуляторе в бою S36 не проверено, только тестом кода'})
     def test_enemy_groups_get_the_bonus_of_the_scenario(self):
         def fight(scenario, side_word):
             f = Field()

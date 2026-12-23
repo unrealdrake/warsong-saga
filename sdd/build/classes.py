@@ -158,8 +158,9 @@ rm_ok:  lsl.w   #2,d0
         rts''', 'CLS-12')
     jsr = bytes.fromhex('4eb9') + struct.pack('>I', L['REMAP'])
     # ally, enemy, troops: keep the game's read of the class into d0, replace "lsl #2 / addi #$8400" by REMAP
-    for site, read in ((0x1988C, '30290002'), (0x1990C, '30332000'), (0x19936, '3029000e')):
-        b.patch(site, bytes.fromhex(read) + jsr, read + 'e54806408400', 'CLS-12')
+    # (CAM-01: the enemy's class is read from his record, as the battle itself does in the campaign)
+    for site, read, new in ((0x1988C, '30290002', None), (0x1990C, '30332000', '30290002'), (0x19936, '3029000e', None)):
+        b.patch(site, bytes.fromhex(new or read) + jsr, read + 'e54806408400', 'CLS-12')
 
 
 def mercenary_checks(b, a_spr):

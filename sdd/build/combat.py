@@ -288,11 +288,13 @@ tk_x:   movem.l (sp)+,d0-d2/a0-a1
 
 def sounds(b, d):
     """CMB-06: our effects through the Z80 mailbox, not cut off by the engine's clash and death cries"""
-    b.reserve_ram(SOUND, 12, 'sound windows')       # +0 window A, +2 waiting command, +4 last, +6 age, +8 window B
+    # +0 window A, +2 waiting command, +4 last, +6 age, +8 window B, +10 frames until the main theme
+    b.reserve_ram(SOUND, 12, 'sound windows')
     windows = b''.join(struct.pack('>HHH', int(s, 0), frames, 8 * channel)
                        for s, (frames, channel) in d['protect'].items())
     a_win = b.add(windows + bytes(2), 'CMB-06')
-    A, QUEUE, LAST, AGE = (SOUND + k for k in (0, 2, 4, 6))
+    A, QUEUE, LAST, AGE, LATE = (SOUND + k for k in (0, 2, 4, 6, 10))
+    MAIN_THEME = 0x10
     L = b.code(f'''
 ; d0 = effect: not twice within 20 frames, not over a longer one on its channel, never lost
 SFX:    movem.l d0-d1/a0,-(sp)
@@ -326,6 +328,17 @@ sx_put: bsr.w   PUT
         move.w  d0,${QUEUE:x}.l
 sx_x:   movem.l (sp)+,d0-d1/a0
         rts
+; d0 = music track (story events, CAM-02): only while the music is on ($AEAA)
+MUS:    movem.l d0,-(sp)
+        tst.w   $ffff8008.l
+        beq.w   mu_x
+        tst.w   $ffffaeaa.l
+        beq.w   mu_x
+        bsr.w   PUT
+        bne.w   mu_x
+        move.w  d0,${QUEUE:x}.l
+mu_x:   movem.l (sp)+,d0
+        rts
 ; d0 = a command for the Z80 driver, written when it has taken the previous one; Z=1: the mailbox stayed busy
 PUT:    movem.l d1-d2,-(sp)
         move.w  #200,d2
@@ -355,7 +368,13 @@ TICK:   movem.l d0,-(sp)
 tk_1:   tst.w   ${A + 8:x}.l
         beq.w   tk_2
         subq.w  #1,${A + 8:x}.l
-tk_2:   tst.w   ${AGE:x}.l
+tk_2:   tst.w   ${LATE:x}.l
+        beq.w   tk_l
+        subq.w  #1,${LATE:x}.l
+        bne.w   tk_l
+        moveq   #{MAIN_THEME},d0
+        bsr.w   MUS
+tk_l:   tst.w   ${AGE:x}.l
         beq.w   tk_3
         subq.w  #1,${AGE:x}.l
 tk_3:   move.w  ${QUEUE:x}.l,d0
@@ -399,7 +418,7 @@ en_x:   rts''', 'CMB-06')
         if b.orig[site:site + 6] != bytes.fromhex('4a79ffff8008'):
             raise core.BuildError(f'CMB-06: no sound call at ${site:X}')
         b.patch(site, code + bytes.fromhex('4e71') * ((end - site - len(code)) // 2), b.orig[site:end], 'CMB-06')
-    return L
+    return dict(L, late=LATE)
 
 
 def strikes(b, d, pop, flash, sound):

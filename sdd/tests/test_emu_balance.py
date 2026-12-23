@@ -1,5 +1,4 @@
-"""Specification 03 in the game itself.  The original has 20 scenarios, so the checks that need S21 or S36 wait
-for the campaign (M7); here the same code runs with what exists."""
+"""Specification 03 in the game itself."""
 import os, struct, unittest
 from concurrent.futures import ProcessPoolExecutor
 from .req import covers
@@ -53,12 +52,13 @@ def enemy_hp_after_the_turn_change():
 
 
 class InGame(unittest.TestCase):
-    @covers('BAL-01', missing={'BAL-01': 'в игре проверены 100% и 110%; 130% в S21 — после M7 (в оригинале 20 сценариев)'})
+    @covers('BAL-01')
     def test_scenario_percent_in_battle(self):
-        with ProcessPoolExecutor(2) as ex:
-            first, eleventh = ex.map(kill_commander, (0, 10))
+        with ProcessPoolExecutor(3) as ex:
+            first, eleventh, part_two = ex.map(kill_commander, (0, 10, 20))
         self.assertEqual(first, (10, 0, False))
         self.assertEqual(eleventh, (11, 0, False))
+        self.assertEqual(part_two, (13, 0, False))
 
     @covers('BAL-05')
     def test_the_undead_regain_one_each_turn(self):

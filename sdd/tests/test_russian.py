@@ -36,7 +36,7 @@ class Russian(unittest.TestCase):
         ze = {(x, y) for y, row in enumerate(russian.art()['small']['З']) for x, p in enumerate(row) if p == '#'}
         self.assertGreaterEqual(len(digit ^ ze), 6)
 
-    @covers('RU-01', missing={'RU-01': 'сюжет, цели и эпилоги появятся с кампанией (M7); ' + SCREEN})
+    @covers('RU-01', missing={'RU-01': SCREEN})
     def test_names_in_the_tables(self):
         names = russian.names()
         orig = self.b.orig
@@ -61,7 +61,7 @@ class Russian(unittest.TestCase):
             self.assertEqual(record(self.b.shared['spell_names'] + 16 * int(k), 12),
                              russian.encode(s['name_ru'].ljust(12)))
 
-    @covers('RU-03', missing={'RU-03': 'реплики 22×4 проверит кампания (M7)'})
+    @covers('RU-03')
     def test_too_long_names_stop_the_build(self):
         for width in (15, 8, 12):
             russian.field('ы' * width, width, 'x')
@@ -96,7 +96,7 @@ class Russian(unittest.TestCase):
                         self.assertEqual(bottom, top + 16, (word, ch))
                         self.assertEqual(letter.setdefault(top, ch), ch, 'one tile, one letter')
 
-    @covers('RU-05', missing={'RU-05': 'тексты оригинальных сцен заменит кампания (M7)'})
+    @covers('RU-05', missing={'RU-05': 'что на экранах не осталось английского, тестом не проверяется'})
     def test_logo_and_copyright_stay(self):
         a, b = russian.PRESS_START + 11, russian.PRESS_START + 64
         self.assertEqual(self.rom[0x21500:russian.PRESS_START], self.b.orig[0x21500:russian.PRESS_START])

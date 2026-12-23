@@ -3,7 +3,7 @@
 Experience: scenario percent and catch-up for lagging heroes (BAL-01..03), veterancy of Part II enemies (BAL-04),
 regeneration of the undead and of the great bosses (BAL-05, 06), bosses with more than 10 HP (BAL-07, 08).
 """
-import struct
+import base64, json, os, struct
 from . import core, classes, magic
 
 CHANGE_ENTRIES = 34
@@ -369,9 +369,129 @@ hc_full:movem.l (sp)+,d1/a0
         b.patch(block, new + bytes.fromhex('4e71') * ((end - block - len(new)) // 2), was, 'BAL-07')
 
 
+# VRAM $FC20.. is free: in combat ten numerals of three tiles, on the map one label tile per commander's group
+HP_VRAM = 0xFC20
+
+
+def vram_write(address):
+    return (((address & 0x3FFF) | 0x4000) << 16) | (address >> 14)
+
+
+def hp_numbers(b):
+    """BAL-07: HP above 10 is shown as digits, on the map label and in the battle panel (the original has only the
+    pictures 0..10)"""
+    with open(os.path.join(core.ROOT, 'sdd', 'assets', 'hp_digits.json')) as f:
+        art = {k: base64.b64decode(v) for k, v in json.load(f).items()}
+    a_battle, a_map = b.add(art['battle'], 'BAL-07 numerals'), b.add(art['map'], 'BAL-07 labels')
+
+    # the map: "addi.w #$ff,d1 / add.w d2,d1" turns the HP (d1) of the unit a0 into its label tile
+    L = b.code(f'''
+LABEL:  cmpi.w  #10,d1
+        bhi.w   big
+        addi.w  #$ff,d1
+        add.w   d2,d1
+        rts
+big:    movem.l d0/d3/a1,-(sp)
+        subi.w  #11,d1
+        lsl.w   #5,d1                   ; one tile per value from 11 on
+        lea     ${a_map:x}.l,a1
+        adda.w  d1,a1
+        moveq   #0,d1
+        move.b  9(a0),d1                ; the group has its own VRAM tile
+        move.l  d1,d0
+        lsl.l   #8,d0
+        lsl.l   #8,d0
+        lsl.l   #5,d0                   ; group * 32 bytes, in the address field of the control word
+        addi.l  #${vram_write(HP_VRAM):x},d0
+        dc.w    $40e7,$46fc,$2700       ; interrupts off around the VRAM write
+        move.l  d0,$c00004.l
+        moveq   #7,d3
+copy:   move.l  (a1)+,$c00000.l
+        dbra    d3,copy
+        dc.w    $46df
+        addi.w  #${HP_VRAM // 32:x},d1
+        movem.l (sp)+,d0/d3/a1
+        rts''', 'BAL-07')
+    b.hook(0x9DE4, L['LABEL'], '064100ffd242', 'BAL-07')
+
+    # the battle panel: $F90C draws the picture of HP d4 at column d1; loss marks ($5EB0) are kept in the panel
+    P = b.code(f'''
+INIT:   movem.l d0/a0,-(sp)             ; the first panel of a battle: upload the numerals
+        lea     ${a_battle:x}.l,a0
+        move.w  #{len(art['battle']) // 4 - 1},d0
+        dc.w    $40e7,$46fc,$2700
+        move.l  #${vram_write(HP_VRAM):x},$c00004.l
+in_up:  move.l  (a0)+,$c00000.l
+        dbra    d0,in_up
+        dc.w    $46df
+        movem.l (sp)+,d0/a0
+DRAW:   cmpi.w  #10,d4
+        bhi.w   dr_big
+        jmp     $f90c.l
+dr_big: movem.l d1-d7/a1,-(sp)
+        moveq   #0,d1
+        move.w  d4,d1
+        jsr     $6672.l                 ; decimal digits, packed
+        move.w  d0,d4
+        movem.l (sp),d1                 ; the caller's column again
+        jsr     $665e.l
+        move.w  d0,d1                   ; tile position
+        jsr     $4a6c.l                 ; a0 = the engine's buffer of tile writes
+        movea.l a0,a1
+        bsr.w   DIGIT
+        move.w  d0,d7
+        bsr.w   DIGIT
+        move.w  d0,d6
+        moveq   #1,d3
+        tst.w   d4
+        bne.w   dr_three
+        move.w  d6,d5                   ; two digits: the third column stays blank
+        move.w  d7,d6
+        move.w  #$84d7,d7
+        moveq   #0,d3
+        bra.w   dr_rows
+dr_three: bsr.w DIGIT
+        move.w  d0,d5
+dr_rows: moveq  #2,d2
+dr_row: move.w  d1,(a1)+
+        move.w  d5,(a1)+
+        addq.w  #2,d1
+        move.w  d1,(a1)+
+        move.w  d6,(a1)+
+        addq.w  #2,d1
+        move.w  d1,(a1)+
+        move.w  d7,(a1)+
+        addi.w  #124,d1                 ; next row of the plane
+        addq.w  #1,d5
+        addq.w  #1,d6
+        add.w   d3,d7
+        dbra    d2,dr_row
+        jsr     $4a74.l
+        movem.l (sp)+,d1-d7/a1
+        move.w  d4,d0
+        rts
+DIGIT:  move.w  d4,d0                   ; the lowest digit of d4 -> its first tile; d4 moves on
+        andi.w  #15,d0
+        mulu.w  #3,d0
+        addi.w  #${0x8000 | (HP_VRAM // 32):x},d0
+        lsr.w   #4,d4
+        rts
+LEFT:   cmpi.w  #11,d1                  ; ten marks in columns 2..11
+        bhi.w   no_mark
+        jmp     $5eb0.l
+RIGHT:  cmpi.w  #28,d1                  ; ten marks in columns 37..28
+        blt.w   no_mark
+        jmp     $5eb0.l
+no_mark: rts''', 'BAL-07')
+    for site, label, old in ((0xD674, 'INIT', 0xF90C), (0xD68C, 'DRAW', 0xF90C), (0xD70C, 'DRAW', 0xF90C),
+                             (0xD724, 'DRAW', 0xF90C), (0xEFE2, 'LEFT', 0x5EB0), (0xF076, 'RIGHT', 0x5EB0)):
+        b.repoint([site], old, P[label], 'BAL-07')
+
+
 def apply(b):
     d = balance()
     experience(b, d)
     veterans(b, d)
     regeneration(b, d)
     boss_hp(b, d)
+    hp_numbers(b)

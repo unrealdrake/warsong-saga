@@ -1,30 +1,47 @@
-"""Specification 05 in the real emulator: enemy phases of the original scenarios with the new tactician."""
+"""Specification 05 in the real emulator: enemy phases of the campaign's scenarios with the new tactician."""
 import multiprocessing, os, struct, tempfile, unittest
 from .req import covers
+from . import arena
 from .emu import debug_build, rom_path, start, shot
 
 
 MAP_CURSOR = bytes.fromhex('00006bea')
 HIRE_SCREEN = bytes.fromhex('000139f8')
+LEADER_MENU = bytes.fromhex('000130e2')
+
+
+def toughen(h):
+    """every commander of the player's side gets 99 HP (a signed byte): no defeat ends the phases we want to watch"""
+    for g in range(8):
+        q = h.l(0xFF517C + 64 * g) & 0xFFFF
+        if q and not h.ram()[q + 2] & 2: h.r.poke(0xFF0000 + q + 3, bytes([99]))
+
+
+def state(h):
+    return bytes(h.ram()[0x8010:0x8014])
+
+
+def fallen(h):
+    """the battle is lost: the preparation screen is back and Garett is marked gone"""
+    return state(h) == HIRE_SCREEN and any(u['char'] == 0 and u['g'] < 8 and u['flags'] & 2 for u in h.units())
 
 
 def phase(h, keep_alive=False, probe=None):
-    """end the player's turn and wait for it to come back; True if it did.  keep_alive: the player's heroes
-    are healed all the time (a lost battle would put the game back on the preparation screen)"""
-    t0 = h.turn()
+    """end the player's turn and wait for it to come back; True if it did (a won or lost battle never does)"""
+    t0, n0 = h.turn(), h.scenario()
     h.tokens('B w40 B w40 START w60 C w60 C w60')
     for k in range(1, 1200):
         h.r.run(30)
-        if keep_alive: h.protect()
+        if keep_alive: toughen(h)
         if probe and probe(): break                         # seen enough
-        if h.exception() or h.turn() != t0: break
-        if bytes(h.ram()[0x8010:0x8014]) == HIRE_SCREEN:         # a hero joins mid-battle (S12): finish hiring
+        if h.exception() or h.turn() != t0 or h.scenario() != n0 or fallen(h): break
+        if state(h) in (HIRE_SCREEN, LEADER_MENU):          # a hero joins mid-battle: finish hiring
             h.tokens('START w60')
-        elif h.in_dialog(): h.finish_dialogs()
+        elif h.in_dialog(): h.finish_dialogs(40)
         if k % 80 == 0:                                     # a stray key opened a screen of the player's: leave it
             h.tokens('B w40 B w40 B w40')
-            if bytes(h.ram()[0x8010:0x8014]) == MAP_CURSOR: h.tokens('START w60 C w60 C w60')
-    h.finish_dialogs()
+            if state(h) == MAP_CURSOR: h.tokens('START w60 C w60 C w60')
+    if state(h) not in (HIRE_SCREEN, LEADER_MENU): h.finish_dialogs(40)
     return h.turn() != t0 and not h.exception()
 
 
@@ -85,8 +102,8 @@ def next_to_the_hero(path):
 class MonsterCommander:
     """test patch: the first enemy group of scenario 1 is led by a monster (character 80)"""
     def apply(self, b):
-        old = b.orig[0x31C6A:0x31C6C]
-        b.patch(0x31C6A, struct.pack('>H', 80), old, 'TEST monster')
+        a = arena.enemy_record(b)
+        b.rom[a:a + 2] = struct.pack('>H', 80)
 
 
 def monster_side(path):
@@ -104,14 +121,16 @@ def some_phases(path, scenario):
     h = start(path, scenario)
     h.finish_dialogs()
     start_at = {u['g']: (u['x'], u['y']) for u in h.units() if u['g'] >= 8}
-    h.protect_heroes = True
-    done = 0
+    done, over = 0, False
     for _ in range(3):
-        h.protect()
-        if not phase(h, keep_alive=True): break
+        toughen(h)
+        ok = phase(h, keep_alive=True)
+        # a battle decided by the computer's turn (the hero it found without troops fell) also ends the run
+        over = h.scenario() != scenario - 1 or fallen(h)
+        if over or not ok: break
         done += 1
     moved = sum(1 for u in h.units() if u['g'] >= 8 and (u['x'], u['y']) != start_at.get(u['g'], (u['x'], u['y'])))
-    return dict(scenario=scenario, done=done, moved=moved, exception=h.exception())
+    return dict(scenario=scenario, done=done, over=over, moved=moved, exception=h.exception())
 
 
 def job(args):
@@ -120,7 +139,7 @@ def job(args):
 
 
 class Phases(unittest.TestCase):
-    SCENARIOS = (1, 2, 3, 5, 7, 9, 12, 16)
+    SCENARIOS = range(1, 41)
 
     @classmethod
     def setUpClass(cls):
@@ -131,11 +150,11 @@ class Phases(unittest.TestCase):
             out = pool.map(job, jobs)
         cls.wounded, cls.near, cls.monster, cls.phases = out[0], out[1], out[2], out[3:]
 
-    @covers('AI-09', missing={'AI-09': '40 сценариев кампании (M7) не прогонялись: 8 оригинальных по 3 хода'})
+    @covers('AI-09')
     def test_enemy_phases_run_without_crash(self):
-        for r in self.phases:
-            self.assertEqual((r['done'], r['exception']), (3, False), r)
-        self.assertGreater(sum(r['moved'] for r in self.phases), 8)
+        stuck = [r for r in self.phases if r['exception'] or not (r['over'] or r['done'] == 3)]
+        self.assertEqual(stuck, [])
+        self.assertGreater(sum(r['moved'] for r in self.phases), 40)
 
     @covers('AI-01')
     def test_monsters_are_on_the_enemy_side(self):

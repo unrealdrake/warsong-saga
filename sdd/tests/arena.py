@@ -6,10 +6,10 @@ class, and it starts right below Garett, who gets another new class.
     python -m sdd.tests.arena CLASS HERO_CLASS MERC [shots_dir]
 """
 import os, sys, json, struct, tempfile
-from .emu import debug_build, start, core
+from .emu import debug_build, start
+from sdd.build import campaign
 
-ENEMY_S1 = 0x31C6A             # scenario 1 enemy records, 15 words: char, class, level, item, x, y, count, 8 x troop class
-GARETT_SLOT = (15, 3)
+GARETT_SLOT = tuple(campaign.content()['scenarios'][0]['deploy'][1])      # Garett takes the second place (Calais the first)
 
 
 class NearEnemy:
@@ -17,12 +17,16 @@ class NearEnemy:
         self.cls, self.merc, self.at = cls, merc, at
 
     def apply(self, b):
-        b.patch(0x147EE, bytes.fromhex('32290002'), '32361000', 'TEST enemy class from record')
-        rec = bytearray(b.orig[ENEMY_S1:ENEMY_S1 + 30])
-        struct.pack_into('>H', rec, 2, self.cls)
-        struct.pack_into('>HH', rec, 8, *self.at)
-        struct.pack_into('>H8H', rec, 12, 6, *[self.merc] * 8)
-        b.patch(ENEMY_S1, bytes(rec), b.orig[ENEMY_S1:ENEMY_S1 + 30], 'TEST arena')
+        a = enemy_record(b)                             # 15 words: char, class, level, item, x, y, count, 8 x troop class
+        struct.pack_into('>H', b.rom, a + 2, self.cls)
+        struct.pack_into('>HH', b.rom, a + 8, *self.at)
+        struct.pack_into('>H8H', b.rom, a + 12, 6, *[self.merc] * 8)
+
+
+def enemy_record(b):
+    """the first enemy group of scenario 1 in the campaign's tables"""
+    table = b.shared['campaign']['tables']['enemy']
+    return int.from_bytes(b.rom[table:table + 4], 'big')
 
 
 def in_combat(path):

@@ -52,7 +52,7 @@ ROLE = {'attack': R_ATTACK, 'defend': R_DEFEND, 'escort': R_ESCORT, 'follow': R_
 V = 0xFF7E80          # scratch RAM: $FF6400-$FF7FFF is never used by the game ($FF0F00-$FF0F4F is the debug trap's)
 NAMES = ('AG AI AX AY ROL RAD HX HY GX GY GOK BEST BX BY CX CY CHP PR DST ADJ CTX SPL MOV PTF AMD APG ATX ATY ATOL '
          'CDM NTR THP MHP SPA SPS AFAC GLX GLY AMODE TOL BTX BTY BESTS AKEY CREC CREC2 NH TMP AMP BHP BW1 BH1 TTX TTY TTD GHP TSLOT '
-         'ACR ACR2 CFL').split()
+         'ACR ACR2 CFL EX EY').split()
 SYM = {n: V + 2 * k for k, n in enumerate(NAMES)}
 assert SYM['CREC'] % 2 == 0 and V + 2 * len(NAMES) <= 0xFF7F00
 SYM['SLIST'] = 0xFF7F00       # 16 x (x, y) soldiers of the actor
@@ -1880,7 +1880,14 @@ APPR:   movem.l d0-d7/a0/a2-a6,-(sp)
         move.b  3(a0),d0
         cmp.w   @DHPV,d0
         bhi.w   ap_nt
-        bsr.w   TETHR
+        tst.w   d4                      ; 2026-12-24: the player's soldiers keep to their order, wounded or not
+        beq.w   ap_th
+        move.w  d3,d0
+        add.w   d0,d0
+        lea     $ff5e7c.l,a2
+        tst.w   (a2,d0.w)
+        beq.w   ap_nt
+ap_th:  bsr.w   TETHR
 ap_nt:
         move.w  d3,d0
         lsl.w   #4,d0
@@ -2174,6 +2181,9 @@ TPOS:   movem.l d0/d3-d7/a0/a5,-(sp)
         bcs.w   tp_x
         cmpi.l  #$1a4a0,d0
         bcc.w   tp_x
+        bsr.w   PFOL                    ; 2026-12-24: the player's soldier following his hero keeps the chosen tile
+        tst.w   d0
+        bne.w   tp_x
         cmp.w   $fffff028.l,d1
         bne.w   tp_go
         cmp.w   $fffff02a.l,d2
@@ -2326,6 +2336,178 @@ tp_x:   movem.l (sp)+,d0/d3-d7/a0/a5
 tp_bd:  movem.l d0-d7/a1-a4/a6,-(sp)    ; the two instructions replaced at $1AF7C
         movem.w d1-d3,-(sp)
         jmp     $1af84.l
+; d0 = 1: the actor is a soldier of the player in the Move order, and either healthy (HP > 3) or away from his hero
+PFOL:   movem.l d1-d7/a0-a2,-(sp)
+        move.w  $fffff028.l,d1
+        move.w  $fffff02a.l,d2
+        jsr     $b550.l
+        beq.w   pf_no
+        tst.w   d4
+        beq.w   pf_no
+        move.w  d3,d0
+        add.w   d0,d0
+        lea     $ff5e7c.l,a2
+        tst.w   (a2,d0.w)
+        bne.w   pf_no
+        tst.b   5(a0)
+        bne.w   pf_no
+        cmpi.b  #3,3(a0)
+        bhi.w   pf_y
+        moveq   #0,d4
+        jsr     $b5c8.l                 ; the hero
+        beq.w   pf_no
+        moveq   #0,d3
+        moveq   #0,d4
+        move.b  $b(a0),d3
+        move.b  $c(a0),d4
+        move.w  $fffff028.l,d1
+        move.w  $fffff02a.l,d2
+        jsr     $1aa0e.l
+        cmpi.w  #2,d0
+        bls.w   pf_no                   ; badly hurt and already by him: may stay and treat
+pf_y:   movem.l (sp)+,d1-d7/a0-a2
+        moveq   #1,d0
+        rts
+pf_no:  movem.l (sp)+,d1-d7/a0-a2
+        moveq   #0,d0
+        rts
+; ---------------------------------------- 2026-12-24: where a following soldier goes ($1BC2E). The engine takes the
+; FIRST free reachable tile of its ring table within the command radius, and the tiles next to the hero come there
+; after the far ones: the soldiers stayed behind. For the player's soldiers every tile is now looked at and the
+; closest to the hero wins, the ground only breaks ties.
+; $1BC94: d3,d4 = the tile, d6,d7 = the hero -> d0, higher is better
+FSC:    move.w  d3,d1
+        move.w  d4,d2
+        jsr     $1bdc4.l
+        bsr.w   PSIDE
+        bne.w   fs_x
+        movem.l d1-d5,-(sp)
+        move.w  d0,d5
+        move.w  d3,d1
+        move.w  d4,d2
+        move.w  d6,d3
+        move.w  d7,d4
+        jsr     $1aa0e.l
+        mulu.w  #200,d0
+        addi.w  #10000,d5
+        sub.w   d0,d5
+        move.w  d5,d0
+        movem.l (sp)+,d1-d5
+fs_x:   rts
+; $1BCB0: a tile was kept; the player's soldiers go on through the table
+FNEXT:  move.w  d0,$fffff11c.l
+        bsr.w   PSIDE
+        bne.w   fn_x
+        move.l  #$1bc64,(sp)
+fn_x:   rts
+; Z set when the unit at $FFF028 belongs to the player
+PSIDE:  movem.l d0-d4/a0,-(sp)
+        move.w  $fffff028.l,d1
+        move.w  $fffff02a.l,d2
+        jsr     $b550.l
+        beq.w   ps_no
+        add.w   d3,d3
+        lea     $ff5e7c.l,a0
+        tst.w   (a0,d3.w)
+        bra.w   ps_x
+ps_no:  moveq   #1,d0
+ps_x:   movem.l (sp)+,d0-d4/a0          ; flags unchanged
+        rts
+; ---------------------------------------- 2026-12-24: nobody stands doing nothing. The engine leaves out every
+; attack its forecast calls unfavourable, so a surrounded commander just stood. $CC7E first asks the AI what the
+; unit would do and SKIPS it when the answer is empty (so AIEND below never saw it); the real decision is asked
+; again ($A74A, $A9EA). CORNER is applied to both answers.
+; The probe: move list, $FFFF, attack list (x, y)*, $FFFF at a1.
+EPH:    move.w  d1,@EX
+        move.w  d2,@EY
+        jsr     $19d62.l
+        movem.l d0-d2/a1/a3,-(sp)
+        movea.l a1,a3
+ep_m:   cmpi.w  #$ffff,(a3)             ; did it really go somewhere?
+        beq.w   ep_m2
+        move.w  (a3)+,d1
+        move.w  (a3)+,d2
+        cmpi.w  #$ffff,(a3)
+        bne.w   ep_m
+        cmp.w   @EX,d1
+        bne.w   ep_x
+        cmp.w   @EY,d2
+        bne.w   ep_x
+ep_m2:  lea     2(a3),a1                ; its attack list
+        cmpi.w  #$ffff,(a1)
+        bne.w   ep_x                    ; it attacks
+        move.w  @EX,d1
+        move.w  @EY,d2
+        bsr.w   CORNER
+ep_x:   movem.l (sp)+,d0-d2/a1/a3
+        rts
+; d1,d2 = a unit that stays and attacks nobody, a1 = its (empty) attack list. A computer unit that has no spell
+; and no treat either would do nothing at all: an enemy next to it and HP >= 5 (of 10, bosses scaled) -> attack
+; the weakest one; otherwise a hurt one treats. A treat the AI chose itself stays.
+CORNER: movem.l d0-d7/a0/a2-a3,-(sp)
+        btst    #2,$ffffef25.l
+        bne.w   co_x                    ; a spell or a treat
+        move.w  d1,@CX
+        move.w  d2,@CY
+        jsr     $b550.l
+        beq.w   co_x
+        btst    #4,2(a0)
+        bne.w   co_x                    ; confused
+        move.w  d3,d0
+        add.w   d0,d0
+        lea     $ff5e7c.l,a2
+        tst.w   (a2,d0.w)
+        beq.w   co_x                    ; the player's own soldiers keep their order
+        movem.l d3-d4/a0,-(sp)          ; the HP scaling does not keep every register
+        jsr     @EHR0
+        movem.l (sp)+,d5-d6/a2          ; the actor: group, index, record
+        cmpi.w  #5,@EHPV
+        bcs.w   co_rest
+        move.w  #$7fff,d7               ; the best HP * 2 (+1 for a soldier) of a neighbour
+        moveq   #3,d0
+co_n:   move.w  d0,-(sp)
+        add.w   d0,d0
+        add.w   d0,d0
+        move.w  @CX,d1
+        move.w  @CY,d2
+        lea     co_d,a3
+        add.w   (a3,d0.w),d1
+        add.w   2(a3,d0.w),d2
+        jsr     $b550.l
+        beq.w   co_nx
+        movem.l d5-d6,-(sp)             ; $1A914 doubles d5 and keeps it (as HOSTQ does)
+        jsr     $1a914.l
+        movem.l (sp)+,d5-d6             ; flags unchanged
+        bne.w   co_nx
+        moveq   #0,d0
+        move.b  3(a0),d0
+        beq.w   co_nx
+        add.w   d0,d0
+        tst.w   d4
+        beq.w   co_c
+        addq.w  #1,d0
+co_c:   cmp.w   d7,d0
+        bcc.w   co_nx
+        move.w  d0,d7
+        move.w  d1,@TBX
+        move.w  d2,@TBY
+co_nx:  move.w  (sp)+,d0
+        dbra    d0,co_n
+        cmpi.w  #$7fff,d7
+        beq.w   co_rest
+        move.w  @TBX,(a1)
+        move.w  @TBY,2(a1)
+        move.w  #$ffff,4(a1)
+        bra.w   co_x
+co_rest:
+        movea.l a2,a0
+        jsr     @EHR0                   ; raw HP/max (a boss at 8/18 standing idle treats)
+        cmpi.w  #10,@EHPV
+        bcc.w   co_x
+        bsr.w   HCMD
+co_x:   movem.l (sp)+,d0-d7/a0/a2-a3
+        rts
+co_d:   dc.w    0,1,0,$ffff,1,0,$ffff,0
 ; ============================================================ move evaluation (an attack is planned from @CX,@CY)
 ; Every free tile reachable this turn next to the target or the enemies around it is scored by the engine's own
 ; combat forecast ($1B258, once per enemy): damage dealt (more for a commander, a bonus for a kill), my HP lost,
@@ -2821,8 +3003,7 @@ AIDEC:  jsr     $19d62.l
         bpl.w   ad_x
         move.w  #1,@NOMV
 ad_x:   rts
-; $A9EA: the attack list from the final tile ($1AF7C). A hurt commander (HP < 10) who stayed, attacks nobody and
-; has no spell or command set treats: whatever branch of the AI declined everything, he never just stands there.
+; $A9EA: the attack list from the final tile ($1AF7C). A computer unit that stayed and attacks nobody: CORNER.
 AIEND:  jsr     $1af7c.l
 {LG('LOGE')}        movem.l d0-d4/a0,-(sp)
         tst.w   @NOMV
@@ -2830,18 +3011,7 @@ AIEND:  jsr     $1af7c.l
         clr.w   @NOMV
         cmpi.w  #$ffff,(a1)
         bne.w   ae_x                    ; he attacks
-        btst    #2,$ffffef25.l
-        bne.w   ae_x                    ; a spell or a command is set
-        move.w  $fffff028.l,d1
-        move.w  $fffff02a.l,d2
-        jsr     $b550.l
-        beq.w   ae_x
-        btst    #4,2(a0)                ; 2026-12-09 (2): soldiers too (an AI soldier at 1 HP just stood there)
-        bne.w   ae_x                    ; confused
-        jsr     @EHR0                   ; 2026-12-19: raw HP/max (a boss at 8/18 standing idle treats; EHP0 calls him healthy)
-        cmpi.w  #10,@EHPV
-        bcc.w   ae_x
-        bsr.w   HCMD
+        bsr.w   CORNER                  ; d1,d2 = the unit's tile, as passed to $1AF7C ($FFF028 may hold another)
 ae_x:   movem.l (sp)+,d0-d4/a0
         rts
 {LOGSRC if LOG else ''}'''
@@ -2871,4 +3041,7 @@ ae_x:   movem.l (sp)+,d0-d4/a0
     r.patch(0x1B76E, bytes.fromhex('0c430008'), bytes.fromhex('0c430006'), 'AI: heal a friend at HP <= 8')
     if not os.environ.get('SAGA_NOAIEND'): r.patch(0xA74A, JS('AIDEC'), bytes.fromhex('4eb900019d62'), 'AI: remember a unit that stays (p9)')
     if not os.environ.get('SAGA_NOAIEND'): r.patch(0xA9EA, JS('AIEND'), bytes.fromhex('4eb90001af7c'), 'AI: a hurt commander who does nothing treats (p9)')
+    r.patch(0xCC7E, JS('EPH'), bytes.fromhex('4eb900019d62'), 'AI: a cornered unit fights (2026-12-24)')
+    r.patch(0x1BC94, JS('FSC') + bytes.fromhex('4e71'), r.orig[0x1BC94:0x1BC9C], 'Move order: soldiers keep close to their hero')
+    r.patch(0x1BCB0, JS('FNEXT'), bytes.fromhex('33c0fffff11c'), 'Move order: look at every tile around the hero')
     if not os.environ.get('SAGA_NOTPOS'): r.patch(0x1AF7C, J('TPOS') + bytes.fromhex('4e71'), bytes.fromhex('48e7ff7a48a77000'), 'AI: good ground')

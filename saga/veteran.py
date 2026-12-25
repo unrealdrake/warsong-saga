@@ -9,6 +9,8 @@ Engine sites (battle set-up $D8A4): side A base AT/DF $FFE3BE/$FFE3C0 (group $FF
 (group $FFE428), both after the item bonus:
   $DA54  move.w $FFE422,d1          (6 bytes)  -> jsr VETA
   $DAB2  move.w $FFE3C4,d0 / bne    (6 bytes)  -> jsr VETB (sets the flags for the bne)
+A boss (story2.BOSS_STAT) and every unit of his group also get his own (+AT, +DF) while he lives (2026-12-25).
+
 The unit status window still shows the class + item values: the veterancy is hidden, like the commander bonus.
 """
 import struct
@@ -28,7 +30,10 @@ def apply(b):
     assert len(VET) == 40
     tab = b''.join(struct.pack('>hh', a, d) for a, d in VET) + bytes(4 * 8)
     a_tab = r.add(tab)
-    a = r.alloc(0x100)
+    import story2
+    boss = b''.join(struct.pack('>hhhh', n - 1, c, a, d) for (n, c), (a, d) in sorted(story2.BOSS_STAT.items()))
+    a_boss = r.add(boss + b'\xff\xff')
+    a = r.alloc(0x180)
     code, L = assemble(f'''
 ; d0 = group, a1 -> AT word (DF follows): add the veterancy if the group is on the enemy side
 VADD:   movem.l d0-d1/a0,-(sp)
@@ -47,6 +52,32 @@ va_1:   lsl.w   #2,d0
         add.w   d1,(a1)
         move.w  2(a0,d0.w),d1
         add.w   d1,2(a1)
+        move.l  (sp),d0         ; d0 = group
+        lsl.w   #6,d0
+        lea     $ff517c.l,a0
+        move.l  0(a0,d0.w),d0   ; its commander
+        beq.w   va_x
+        movea.l d0,a0
+        move.b  2(a0),d0
+        andi.b  #2,d0
+        bne.w   va_x            ; dead
+        moveq   #0,d1
+        move.b  1(a0),d1        ; character
+        move.w  $ffffaeac.w,d0
+        lea     ${a_boss:x}.l,a0
+va_b:   tst.w   (a0)
+        bmi.w   va_x
+        cmp.w   (a0),d0
+        bne.w   va_n
+        cmp.w   2(a0),d1
+        bne.w   va_n
+        move.w  4(a0),d1
+        add.w   d1,(a1)
+        move.w  6(a0),d1
+        add.w   d1,2(a1)
+        bra.w   va_x
+va_n:   addq.l  #8,a0
+        bra.w   va_b
 va_x:   movem.l (sp)+,d0-d1/a0
         rts
 VETA:   movem.l d0/a1,-(sp)
@@ -63,7 +94,7 @@ VETB:   movem.l d1/a1,-(sp)
         movem.l (sp)+,d1/a1
         move.w  $ffffe3c4.l,d0
         rts''', a)
-    assert len(code) <= 0x100, len(code)
+    assert len(code) <= 0x180, len(code)
     r.put(a, code)
     r.patch(0xDA54, bytes.fromhex('4eb9') + L['VETA'].to_bytes(4, 'big'), bytes.fromhex('3239ffffe422'), 'veterans: side A')
     r.patch(0xDAB2, bytes.fromhex('4eb9') + L['VETB'].to_bytes(4, 'big'), bytes.fromhex('3039ffffe3c4'), 'veterans: side B')

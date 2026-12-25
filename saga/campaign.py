@@ -382,6 +382,10 @@ def apply(b):
         su[n] = dict(en=info['enemies'], rg=rg, ev=ev, fatal=len(fatal), press=spec.get('press', 1.0),
                      pinned=set(spec.get('pinned', ())))
     b.BALANCE = balance.tune(b, r, b.CLASS_REC, su)
+    for info in b.SCEN_INFO:      # 2026-12-25: every boss of Part II leads 8 troops, one level up (after the tuning)
+        for u in info['enemies'] + [x for g in info['groups'].values() for x in reinf[g]]:
+            if (info['n'], u[0]) in story2.BOSS_HP:
+                u[2], u[6] = min(9, u[2] + 1), 8
     for info in b.SCEN_INFO:
         for u in info['enemies'] + [x for g in info['groups'].values() for x in reinf[g]]:
             del u[15:]

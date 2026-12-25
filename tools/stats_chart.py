@@ -143,7 +143,7 @@ def table(title, lst, troop):
     y += 44
 table('Командиры', rows_c, False)
 table('Отряды врагов', troops, True)
-g.text((30, y), 'Боссы Части II: HP на старте (событие sethp), пассивное лечение +2 HP за ход', font=f_h, fill=FG); y += 30
+g.text((30, y), 'Боссы Части II: HP на старте (событие sethp), пассивное лечение +2 HP за ход; 8 отрядов, +AT/+DF всему отряду', font=f_h, fill=FG); y += 30
 regen = set(content.BOSS_REGEN)
 names = dict(content.CHAR_NAMES); names.update({1: 'Baldarov', 2: 'Calais', 23: 'Pale King', 67: 'Chaos'})
 items = sorted(story2.BOSS_HP.items())
@@ -151,9 +151,9 @@ for i, ((n, c), hp) in enumerate(items):
     x = 30 + (i % 3) * 480; yy = y + (i // 3) * RH
     cls = [u[1] for s in d['scen'] if s['n'] == n for u in s['en'] + [u for g_ in s['groups'].values() for u in g_] if u[0] == c]
     cn = NM[cls[0]] if cls else ''
-    g.text((x, yy), 'S%d %s (%s): %d HP%s' % (n, names.get(c, c), cn, hp, '  +2/ход' if (n, c) in regen else ''), font=f_r, fill=FG)
+    g.text((x, yy), 'S%d %s (%s): %d HP, бой +%d/+%d%s' % (n, names.get(c, c), cn, hp, *story2.BOSS_STAT[n, c], '  +2/ход' if (n, c) in regen else ''), font=f_r, fill=FG)
 y += RH * ((len(items) + 2) // 3) + 20
-g.text((30, y), 'Хаос S20 — класс 60: 35/35, MP 24 (Earthquake). Хаос S40 — класс 63: 47/44, MP 48 (2× Starfall), аура +8/+8, 34 HP.', font=f_r, fill=DIM)
+g.text((30, y), 'Хаос S20 — класс 60: 35/35, MP 24 (Earthquake). Хаос S40 — класс 63: 47/44, MP 48 (2× Starfall), аура +8/+8, 44 HP.', font=f_r, fill=DIM)
 img2 = img2.crop((0, 0, 1500, y + 40))
 img2.save('out/stats/enemies.png')
 print(img.size, img2.size)

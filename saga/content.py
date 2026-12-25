@@ -149,7 +149,8 @@ DK_BALDAROV = (26, 33)
 # 2026-12-17 (user: passive healing for the five strongest bosses and their troops, every turn, no action spent):
 # (scenario, character of the boss commander); the boss and every living unit of his group regain BOSS_HEAL HP
 # (of 10) at the start of every new turn while the boss lives
-BOSS_REGEN = [(31, 2),      # 2026-12-18: the Herald in Sulras
+BOSS_REGEN = [(24, 29), (25, 49), (26, 1), (28, 45), (30, 34), (34, 33),     # 2026-12-25: every boss of Part II
+              (31, 2),      # 2026-12-18: the Herald in Sulras
               (33, 1),      # Baldarov, Death Knight of the Pale King
               (35, 46),     # 2026-12-18: the Ash Wyrm
               (36, 60),     # 2026-12-18: the Lich of the labyrinth

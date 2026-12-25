@@ -878,10 +878,15 @@ S(n=40, title='Song of Ashes', map=19, music=(16, 8), cfg=2, money=0, maxdep=8,
 # show it, the attack budget stays 10, see content.boss_max_hp).  An existing 'sethp' of the boss is raised,
 # otherwise a turn-1 event is added.
 BOSS_HP = {
-    (24, VORN): 12, (25, LEVIATHAN): 14, (26, BALDAROV): 12, (28, GRAVEK): 14, (30, CRANE): 14,
-    (31, CALAIS): 16, (33, BALDAROV): 18, (34, HADRIAN): 16, (35, ASHWYRM): 20, (36, LICH): 20,
-    (37, CALAIS): 24, (38, PALE): 22, (39, GRAVEK): 18, (40, PALE): 26, (40, CHAOS): 34,
+    # 2026-12-25: all bigger (the user: the party reaches the last tier by S19)
+    (24, VORN): 16, (25, LEVIATHAN): 18, (26, BALDAROV): 18, (28, GRAVEK): 20, (30, CRANE): 20,
+    (31, CALAIS): 22, (33, BALDAROV): 24, (34, HADRIAN): 24, (35, ASHWYRM): 28, (36, LICH): 28,
+    (37, CALAIS): 32, (38, PALE): 32, (39, GRAVEK): 28, (40, PALE): 36, (40, CHAOS): 44,
 }
+# extra (AT, DF) of a boss and his group in battle while he lives (saga/veteran.py), on top of the veterancy;
+# the finale's DF stays near what the party's blades can still break (docs/balance.md)
+BOSS_STAT = {k: (3, 3) if k[0] <= 34 else (3, 2) if k[0] <= 39 else (3, 1) if k[1] == PALE else (3, 0)
+             for k in BOSS_HP}
 
 
 def _boss_hp():

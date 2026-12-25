@@ -382,10 +382,19 @@ def apply(b):
         su[n] = dict(en=info['enemies'], rg=rg, ev=ev, fatal=len(fatal), press=spec.get('press', 1.0),
                      pinned=set(spec.get('pinned', ())))
     b.BALANCE = balance.tune(b, r, b.CLASS_REC, su)
-    for info in b.SCEN_INFO:      # 2026-12-25: every boss of Part II leads 8 troops, one level up (after the tuning)
-        for u in info['enemies'] + [x for g in info['groups'].values() for x in reinf[g]]:
-            if (info['n'], u[0]) in story2.BOSS_HP:
-                u[2], u[6] = min(9, u[2] + 1), 8
+    # 2026-12-25 (after the tuning): every boss of Part II leads 8 troops, every other enemy commander one troop
+    # more; both one level up.  b.GENERALS: the battle bonus of those other commanders (saga/veteran.py)
+    b.GENERALS = {}
+    for info in b.SCEN_INFO:
+        n = info['n']
+        if n <= 20: continue
+        for u in info['enemies'] + [x for g in info['groups'].values() if reinf[g][0][0] >= 15 for x in reinf[g]]:
+            boss = (n, u[0]) in story2.BOSS_HP
+            u[2] = min(9, u[2] + 1)
+            if boss: u[6] = 8
+            else:
+                if u[6]: u[6] = min(8, u[6] + 1)
+                b.GENERALS[n, u[0]] = (2, 1) if n <= 35 else (1, 1)
     for info in b.SCEN_INFO:
         for u in info['enemies'] + [x for g in info['groups'].values() for x in reinf[g]]:
             del u[15:]

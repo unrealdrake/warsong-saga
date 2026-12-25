@@ -9,7 +9,8 @@ Engine sites (battle set-up $D8A4): side A base AT/DF $FFE3BE/$FFE3C0 (group $FF
 (group $FFE428), both after the item bonus:
   $DA54  move.w $FFE422,d1          (6 bytes)  -> jsr VETA
   $DAB2  move.w $FFE3C4,d0 / bne    (6 bytes)  -> jsr VETB (sets the flags for the bne)
-A boss (story2.BOSS_STAT) and every unit of his group also get his own (+AT, +DF) while he lives (2026-12-25).
+A boss (story2.BOSS_STAT) and every unit of his group also get his own (+AT, +DF) while he lives (2026-12-25);
+so does every other enemy commander of Part II, with a smaller one (b.GENERALS, campaign.py).
 
 The unit status window still shows the class + item values: the veterancy is hidden, like the commander bonus.
 """
@@ -31,7 +32,7 @@ def apply(b):
     tab = b''.join(struct.pack('>hh', a, d) for a, d in VET) + bytes(4 * 8)
     a_tab = r.add(tab)
     import story2
-    boss = b''.join(struct.pack('>hhhh', n - 1, c, a, d) for (n, c), (a, d) in sorted(story2.BOSS_STAT.items()))
+    boss = b''.join(struct.pack('>hhhh', n - 1, c, a, d) for (n, c), (a, d) in sorted({**b.GENERALS, **story2.BOSS_STAT}.items()))
     a_boss = r.add(boss + b'\xff\xff')
     a = r.alloc(0x180)
     code, L = assemble(f'''

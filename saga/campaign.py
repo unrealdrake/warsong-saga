@@ -273,6 +273,10 @@ def apply(b):
             import skymaps, snow_art, desert_art, ember_art, harbour_art, crystal_art, marble_art, chaos_art, stone_art, cinder_art, deadwood_art, crypt_art, autumn_art, summer_art
             ts, grid, _ = (skymaps if n in skymaps.BUILD else mapsP1 if n <= 20 else mapsP2).build(r, n)
             mi = GridInfo(r, ts, grid)
+            import passages                # 2026-12-26: no room a rider or a unit cannot leave
+            units = [(u[3], u[4]) for u in list(spec['enemies']) + list(spec.get('allies', []))
+                     + [u for g in spec.get('reinf', {}).values() for u in g]]
+            passages.open_ways(b.CLASS_REC, mi, spec['deploy'], units)
             t['map'][idx] = r.add(encode_map(mi.W, mi.H, mi.g)).to_bytes(4, 'big')
             t['tileset'][idx] = struct.pack('>H', skymaps.THEME[n] if n in skymaps.THEME else snow_art.THEME[n] if n in snow_art.THEME else desert_art.THEME[n] if n in desert_art.THEME else ember_art.THEME[n] if n in ember_art.THEME else harbour_art.THEME[n] if n in harbour_art.THEME else crystal_art.THEME[n] if n in crystal_art.THEME else marble_art.THEME[n] if n in marble_art.THEME else chaos_art.THEME[n] if n in chaos_art.THEME else stone_art.THEME[n] if n in stone_art.THEME else cinder_art.THEME[n] if n in cinder_art.THEME else deadwood_art.THEME[n] if n in deadwood_art.THEME else crypt_art.THEME[n] if n in crypt_art.THEME else autumn_art.THEME[n] if n in autumn_art.THEME else summer_art.THEME[n] if n in summer_art.THEME else mapsP2.THEME.get(n, ts) if n > 20 else ts)
             t['ai16'][idx] = no_ai16
@@ -388,6 +392,8 @@ def apply(b):
     for info in b.SCEN_INFO:
         n = info['n']
         if n <= 20: continue
+        for u in info['enemies'] + info['allies'] + [x for g in info['groups'].values() for x in reinf[g]]:
+            if u[0] >= 10: u[1] = P2_LEADER.get(u[1], u[1])      # 2026-12-26: no commander with a feeble aura
         for u in info['enemies'] + [x for g in info['groups'].values() if reinf[g][0][0] >= 15 for x in reinf[g]]:
             boss = (n, u[0]) in story2.BOSS_HP
             u[2] = min(9, u[2] + 1)
@@ -434,6 +440,9 @@ def apply(b):
 
 # Part II: the enemy is a veteran army
 P2_CMD = {34: 42, 36: 110}
+# Part II: the officers of the original classes with a feeble aura are led by a stronger class of their kind
+# (Fighter -> Grand Knight, Wizard -> Bishop, Necromancer -> Grave Lord, Sorcerer -> Dark Bishop, Shaman -> Warlord)
+P2_LEADER = {34: 42, 44: 46, 50: 112, 52: 111, 61: 110}
 P2_MERC = {88: 122, 78: 121, 83: 113, 89: 77, 75: 79}
 WAVE_LINES = ["Enemy reinforcements from the {d}!", "More of them, coming from the {d}!",
               "Scouts report a fresh column in the {d}!", "Banners in the {d}! They're not finished with us!"]

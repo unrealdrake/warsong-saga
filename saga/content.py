@@ -53,6 +53,8 @@ NEW_CLASSES = {
 
 # B9/B3: changes to original classes {class: {field: value}}
 OLD_CLASS_TWEAKS = {
+    47: dict(cmd_at=4, cmd_df=3), 55: dict(cmd_at=4, cmd_df=4), 56: dict(cmd_at=5, cmd_df=4),   # 2026-12-26: monster
+    57: dict(cmd_at=5, cmd_df=4), 58: dict(cmd_at=5, cmd_df=4),                                # leaders' auras
     86: dict(df=34),        # Golem: DF 40 was nearly invulnerable under a Living Armor
     60: dict(mp=24),        # Chaos of S20: one Earthquake per battle instead of two
 }

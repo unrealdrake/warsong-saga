@@ -68,6 +68,7 @@ def apply(b):
     title_prompt(b)
     goal_words(b)
     hire_stats(b)
+    aura_digits(b)
 
 
 def title_prompt(b):
@@ -108,6 +109,35 @@ def goal_words(b):
     b.rom.put(ref, at.to_bytes(4, 'big'))
 
 
+def aura_digits(b):
+    """2026-12-26: the last tier's aura bonus is 10 or 11; both windows that show it had room for one digit only
+    (the unit window wrote the tile after '9', the soldier list cut the number)"""
+    from asm68k import assemble
+    for site, off in ((0xC5FA, 0x78), (0xC67C, 0x7A)):      # the unit window: one tile per digit
+        code, _ = assemble(f'''
+        move.w  ${off:x}(a0),d1
+        cmpi.w  #10,d1
+        bcs.w   ad_1
+        move.w  #$8011,(a2)+
+        subi.w  #10,d1
+ad_1:   addi.w  #$8010,d1
+        move.w  d1,(a2)+
+        rts''', 0)
+        at = b.rom.add(code)
+        b.rom.patch(site, bytes.fromhex('4eb9') + at.to_bytes(4, 'big') + bytes.fromhex('4e714e71'),
+                    bytes.fromhex(f'3228{off:04x}0641801034c1'), 'two-digit aura in the unit window')
+    code, _ = assemble('''
+        moveq   #1,d6
+        cmpi.w  #$10,d7         ; d7: the number in BCD
+        bcs.w   dg_1
+        moveq   #2,d6
+dg_1:   jmp     $6156.l''', 0)
+    at = b.rom.add(code)
+    for site in (0x12A76, 0x12A94):                         # the soldier list's 'А+n ЗЩ+n'
+        b.rom.patch(site, bytes.fromhex('4eb9') + at.to_bytes(4, 'big'), bytes.fromhex('4eb900006156'),
+                    'two-digit aura in the soldier list')
+
+
 def hire_stats(b):
     """the soldier list prints 'A20 D14 M 6' letter by letter ($5EFE, d1 = column): D -> ЗЩ, M -> ХД,
     each pair pushes the rest of the line one column right"""
@@ -122,7 +152,7 @@ def hire_stats(b):
         assert bytes(b.rom.orig[at:at + 4]) == call[:4]
     # the 'Correction' line under it: 'A+2 D+2' -> 'А+2 ЗЩ+2': the A half moves one column left ($5F7C keeps d1)
     at = b.rom.add(ru_font.encode('ЗЩ+').encode('latin1') + b'\xff')
-    for where, new, old in ((0x12A00, '4e71', '5241'),                        # 'A+' at +7, not +8
+    for where, new, old in ((0x12A00, '5341', '5241'),                        # 'A+' at +6: room for two-digit bonuses
                             (0x12A14, f'{at:08x}', '00031b0c'),               # lea 'D+',a1
                             (0x12A1E, '5f41', '5141'),                        # back by 7, not 8
                             (0x12A5A, '5a41', '5c41'),                        # A bonus one column left

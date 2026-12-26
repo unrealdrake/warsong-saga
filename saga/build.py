@@ -108,6 +108,8 @@ def main():
     ru_font.apply(b)                              # Cyrillic glyphs + char table (the translations: saga/rutr, text.py)
     import ru_names
     ru_names.apply(b)
+    import unitwin
+    unitwin.apply(b)                              # unit window: real class / stats / aura of enemies and allies
     import castnote
     castnote.apply(b)                             # AI casts: the panel names the caster and the spell
     import ru_ui, ru_tall

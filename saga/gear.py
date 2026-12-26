@@ -68,6 +68,7 @@ def apply(b):
     a_names, a_at, a_df = r.add(bytes(names)), r.add(at), r.add(df)
     b.A_ITEM_NAMES, b.N_ITEM_NAMES = a_names, len(names) // 16
     a_rad, a_lat, a_ldf = r.add(rad), r.add(lat), r.add(ldf)
+    b.ITEM_T = dict(at=a_at, df=a_df, rad=a_rad, lat=a_lat, ldf=a_ldf)       # for the windows (ru_ui, unitwin)
     a_mph, a_rng, a_spb = r.add(mph), r.add(rng), r.add(spb)
     r.repoint([0x135F2], 0x2BDBA, a_names, 'item names')
     r.repoint([0xC5A4, 0xDA36, 0xDA94], 0x2BE5A, a_at, 'item AT')

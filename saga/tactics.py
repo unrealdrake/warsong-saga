@@ -18,7 +18,7 @@ to aim attack spells): the nearest hostile commander. They are replaced by one t
                ('hold', r) with r > 0: once no enemy is within 6 of the post, a healthy holder leaves it to
                help a friendly commander attacked within r of it (acts as 'defend' r until back at the post)
                ('hold', r, char): help only that character (p9: S1 Calais -> the King)
-  'attack'     default for enemies
+  'attack'     default for enemies; an enemy whose death wins the battle defends his post (boss_posts)
   a commander without soldiers at HP <= 5 retreats and rests when safe, except when holding or going to a goal
 * score of a target = 8 * effective distance + 3 * hp - 10 * friends near it (at most 2): the effective distance is
   the path cost to a free tile next to it (the unit's reach map, like the original $1AAE8), +4 when it cannot be
@@ -94,13 +94,27 @@ def parse_role(r):
     return ROLE[name], rad, None
 
 
+BOSS_POST = 5            # radius of the post of a boss without a role
+BOSS_ROAMS = {3, 15}     # S3 Malvese storms the church, S15 the dragon comes for the heroes
+
+
+def boss_posts(spec):
+    """2026-12-26 (the user: bosses who should stand and guard run into the attack): every enemy commander whose
+    death wins the battle keeps his post, unless the scenario gives him another role"""
+    if spec['n'] in BOSS_ROAMS: return {}
+    enemies = list(spec['enemies']) + [u for g in spec.get('reinf', {}).values() for u in g]
+    own = {u[0] for u in enemies if u[0] >= 10 or u in spec['enemies']}
+    return {c[1]: ('defend', BOSS_POST) for c, acts in spec.get('events', [])
+            if c[0] == 'dead' and c[1] in own and any(a[0] in ('win', 'reinf') and (a[0] == 'win' or a[1] == 'chaos') for a in acts)}
+
+
 def tables(b):
     """per scenario: (key, role, radius, home x, home y) words, -1 terminated.
     key = char + 256 * rank among the earlier groups of its side with that char + $4000 on the enemy side"""
     ptrs = []
     for info in sorted(b.SCEN_INFO, key=lambda i: i['n']):
         spec, d = info['spec'], b''
-        roles = spec.get('roles', {})
+        roles = {**boss_posts(spec), **spec.get('roles', {})}
         allies = [(u[0], u[4], u[5], 0) for u in info['allies']]
         enemies = [(u[0], u[4], u[5], 0) for u in info['enemies']]
         for _, grp, raw in info.get('rgroups', []):
@@ -1174,7 +1188,20 @@ hq_x:   movem.l (sp)+,d3-d5/a0-a1
         rts
 ; ---------------------------------------- d0 = 1 if CX,CY is within 3 of the actor or one of its soldiers
 NEARG:  movem.l d1-d4/d6/a0,-(sp)
-        moveq   #1,d0
+        cmpi.w  #1,@CDM
+        bls.w   ng_1
+        move.w  @CX,d1                  ; 2026-12-26: never further than 2 tiles out of his post - his soldiers' fights
+        move.w  @CY,d2                  ; led a boss across the whole map
+        move.w  @HX,d3
+        move.w  @HY,d4
+        jsr     $1aa0e.l
+        subq.w  #2,d0
+        bcs.w   ng_1
+        cmp.w   @RAD,d0
+        bls.w   ng_1
+        moveq   #0,d0
+        bra.w   ng_x
+ng_1:   moveq   #1,d0
         cmpi.w  #6,@CDM                 ; keep contact instead of walking home mid-fight
         bls.w   ng_x
         lea     @SLIST,a0
@@ -2400,6 +2427,95 @@ FNEXT:  move.w  d0,$fffff11c.l
         bne.w   fn_x
         move.l  #$1bc64,(sp)
 fn_x:   rts
+; $CB9A: the order in which the units of a group act ($1B39C: the commander, then the soldiers 8..1 -> (x, y) pairs at a1).
+; 2026-12-26 (2): the rear ones went first and ran into those in front who had not left yet.  The player's soldiers go
+; by their way to the hero, the nearest first; the last ones who are still far get a second turn at the end of the list
+; (a unit that has acted is skipped there), for the way may be free by then.  The list has room for 16 pairs.
+FORD:   jsr     $1b39c.l
+        movem.l d0-d7/a0-a4,-(sp)
+        move.w  d3,d0
+        add.w   d0,d0
+        lea     $ff5e7c.l,a2
+        tst.w   (a2,d0.w)
+        bne.w   fo_x
+        movea.l a1,a4
+        move.w  (a4),d0
+        bmi.w   fo_x
+        move.w  d0,@GLX
+        move.w  2(a4),@GLY
+        move.w  4(a4),d1
+        bmi.w   fo_x                    ; no soldiers
+        move.w  6(a4),d2
+        jsr     $b550.l
+        beq.w   fo_x
+        moveq   #0,d1
+        move.b  (a0),d1
+        jsr     $b61e.l
+        move.l  a0,@CREC
+        bsr.w   BFS
+        lea     4(a4),a3
+        lea     @SLIST,a2               ; their keys
+        moveq   #0,d7
+fo_k:   move.w  (a3),d1
+        bmi.w   fo_s
+        move.w  2(a3),d2
+        lsl.w   #6,d2
+        add.w   d1,d2
+        lea     @DMAP,a0
+        moveq   #0,d0
+        move.b  (a0,d2.w),d0
+        bne.w   fo_k1
+        move.w  #255,d0                 ; no way
+fo_k1:  move.w  d0,(a2)+
+        addq.l  #4,a3
+        addq.w  #1,d7
+        bra.w   fo_k
+fo_s:   move.w  d7,d6                   ; bubble sort of at most 8
+fo_o:   subq.w  #1,d6
+        ble.w   fo_2
+        lea     4(a4),a3
+        lea     @SLIST,a2
+        move.w  d6,d5
+        subq.w  #1,d5
+fo_i:   move.w  (a2),d0
+        move.w  2(a2),d1
+        cmp.w   d1,d0
+        bls.w   fo_n
+        move.w  d1,(a2)
+        move.w  d0,2(a2)
+        move.l  (a3),d0
+        move.l  4(a3),(a3)
+        move.l  d0,4(a3)
+fo_n:   addq.l  #2,a2
+        addq.l  #4,a3
+        dbra    d5,fo_i
+        bra.w   fo_o
+fo_2:   move.w  d7,d0
+        lsl.w   #2,d0
+        lea     4(a4),a3
+        adda.w  d0,a3                   ; the end of the list
+        moveq   #15,d5
+        sub.w   d7,d5                   ; room
+        lea     4(a4),a0
+        lea     @SLIST,a2
+        cmp.w   d5,d7
+        bls.w   fo_a
+        move.w  d7,d0                   ; the farthest ones
+        sub.w   d5,d0
+        move.w  d5,d7
+        add.w   d0,d0
+        adda.w  d0,a2
+        add.w   d0,d0
+        adda.w  d0,a0
+fo_a:   subq.w  #1,d7
+fo_c:   move.l  (a0)+,d0
+        cmpi.w  #4,(a2)+
+        bls.w   fo_c1
+        move.l  d0,(a3)+
+fo_c1:  dbra    d7,fo_c
+        move.w  #$ffff,(a3)
+fo_x:   movem.l (sp)+,d0-d7/a0-a4
+        rts
 ; Z set when the unit at $FFF028 belongs to the player
 PSIDE:  movem.l d0-d4/a0,-(sp)
         move.w  $fffff028.l,d1
@@ -3042,6 +3158,7 @@ ae_x:   movem.l (sp)+,d0-d4/a0
     if not os.environ.get('SAGA_NOAIEND'): r.patch(0xA74A, JS('AIDEC'), bytes.fromhex('4eb900019d62'), 'AI: remember a unit that stays (p9)')
     if not os.environ.get('SAGA_NOAIEND'): r.patch(0xA9EA, JS('AIEND'), bytes.fromhex('4eb90001af7c'), 'AI: a hurt commander who does nothing treats (p9)')
     r.patch(0xCC7E, JS('EPH'), bytes.fromhex('4eb900019d62'), 'AI: a cornered unit fights (2026-12-24)')
+    r.patch(0xCB9A, JS('FORD'), bytes.fromhex('4eb90001b39c'), 'orders: the soldiers nearest to the hero go first')
     r.patch(0x1BC94, JS('FSC') + bytes.fromhex('4e71'), r.orig[0x1BC94:0x1BC9C], 'Move order: soldiers keep close to their hero')
     r.patch(0x1BCB0, JS('FNEXT'), bytes.fromhex('33c0fffff11c'), 'Move order: look at every tile around the hero')
     if not os.environ.get('SAGA_NOTPOS'): r.patch(0x1AF7C, J('TPOS') + bytes.fromhex('4e71'), bytes.fromhex('48e7ff7a48a77000'), 'AI: good ground')

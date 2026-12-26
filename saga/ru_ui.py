@@ -113,6 +113,7 @@ def aura_digits(b):
     """2026-12-26: the aura in both places that show it.  The last tier gives +10 / +11 and the original lines had room
     for one digit: 'A+11' ran into the next letter ('А+113Щ+7', 'А20+53Щ14').  Both lines are laid out anew with
     spaces, and the numbers are the ones of the battle ($EDA8C, $EDA54): class bonus + bonus of the commander's item."""
+    import unitwin
     from asm68k import assemble
     r = b.rom
     minus = r.add(b'-\xff')
@@ -189,23 +190,23 @@ BONUS:  move.w  $70(a2),d4
         move.b  4(a3),d7
         add.w   d7,d7
         movem.l a0,-(sp)
-        lea     $ed9c4.l,a0
+        lea     ${b.ITEM_T['rad']:x}.l,a0
         add.w   0(a0,d7.w),d4
-        lea     $ed9e4.l,a0
+        lea     ${b.ITEM_T['lat']:x}.l,a0
         add.w   0(a0,d7.w),d5
-        lea     $eda04.l,a0
+        lea     ${b.ITEM_T['ldf']:x}.l,a0
         add.w   0(a0,d7.w),d6
         movem.l (sp)+,a0
 bn_x:   rts
 ; ---- unit window: the numbers of 'Даль 5 А+11 ЗЩ+7'; d4 = character, (sp) = column (long), d2 = row, d3 = plane
 WINDOW: move.l  a3,-(sp)
-        lea     $ff3004.l,a1
         move.w  d4,d1
-        add.w   d1,d1
-        move.w  0(a1,d1.w),d1
+        jsr     ${b.CLS:x}.l
         jsr     $b61e.l
         movea.l a0,a2
-        lea     $ff517c.l,a1             ; the commander with that character (none before he is picked: no item)
+{unitwin.wval('d4', 'wn_t')}        movea.l a0,a3
+        bra.w   wn_f
+wn_t:   lea     $ff517c.l,a1             ; the commander with that character (none before he is picked: no item)
         moveq   #15,d7
 wn_g:   move.l  (a1),d0
         beq.w   wn_n

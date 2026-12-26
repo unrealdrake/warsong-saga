@@ -12,7 +12,7 @@ Engine sites (battle set-up $D8A4): side A base AT/DF $FFE3BE/$FFE3C0 (group $FF
 A boss (story2.BOSS_STAT) and every unit of his group also get his own (+AT, +DF) while he lives (2026-12-25);
 so does every other enemy commander of Part II, with a smaller one (b.GENERALS, campaign.py).
 
-The unit status window still shows the class + item values: the veterancy is hidden, like the commander bonus.
+2026-12-26: the unit window and the bottom panel show AT / DF with all of it (unitwin.stats).
 """
 import struct
 from asm68k import assemble
@@ -97,5 +97,6 @@ VETB:   movem.l d1/a1,-(sp)
         rts''', a)
     assert len(code) <= 0x180, len(code)
     r.put(a, code)
+    b.VADD = L['VADD']                                             # the windows show it too (unitwin.stats)
     r.patch(0xDA54, bytes.fromhex('4eb9') + L['VETA'].to_bytes(4, 'big'), bytes.fromhex('3239ffffe422'), 'veterans: side A')
     r.patch(0xDAB2, bytes.fromhex('4eb9') + L['VETB'].to_bytes(4, 'big'), bytes.fromhex('3039ffffe3c4'), 'veterans: side B')

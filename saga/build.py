@@ -120,6 +120,7 @@ def main():
     ru_plates.apply(b)                            # labels drawn as pictures (plates, GAMEOVER, status line)
     import veteran
     veteran.apply(b)
+    unitwin.stats(b)                              # AT / DF of the windows with the hidden bonuses
     b.RES.finish()
     import lint
     b.LINT = lint.check(b) + lint.check_reach(b) + lint.check_deploy(b) + lint.check_text(b) + lint.check_enemy_terrain(b)

@@ -821,10 +821,13 @@ es_x:   rts
     STARL = D + 0x5A + 4 * len(PY) + 12 * len(CY)
     FL1, FL2 = STARL + 4, STARL + 8
     CAP96 = LC[-96]
+    A_PC = FL2 + 4                                      # trampoline of the pieces' handler
+    SWON, RWT = 0xFF0EB0, 0xFF0EB2                      # his column is on the field; frames he has waited
     import pixelart
     assert pixelart.STAR_HANDLER == A_INIT
     i_flame = fx.KINDS.index('flame')
-    SIZE[0] = 0x600; a = r.alloc(0x600)
+    SIZE[0] = 0x900; a = r.alloc(0x900)
+    RMAX, RNEAR, RBURN = 150, 56, 200      # longest wait; 'upon him' (px); longest fire at the edge (frames)
     blk0 = bytes(r.orig[0x23F4:0x2546])
     fire = bytearray(blk0)
     def sub(buf, old, new):
@@ -836,9 +839,8 @@ es_x:   rts
     sub(fire, bytes.fromhex('337c271a0004'), bytes.fromhex('337c') + w(CAP96) + bytes.fromhex('0004'))
     sub(fire, bytes.fromhex('337c271e0002'), bytes.fromhex('337c') + w(LOW) + bytes.fromhex('0002'))
     sub(fire, bytes.fromhex('363c0002'), bytes.fromhex('363c0001'))                     # two more pieces, not three
-    hitl = bytearray(r.orig[0x2564:0x2654])                                              # the hitter's loop
-    sub(hitl, bytes.fromhex('32bc1954'), bytes.fromhex('32bc') + w(A_FLO))               # tongues of fire behind
-    hend = hitl.find(bytes.fromhex('08e900040022')); assert hend >= 0
+    assert fire.count(bytes.fromhex('32bc2654')) == 2
+    fire = bytearray(bytes(fire).replace(bytes.fromhex('32bc2654'), bytes.fromhex('32bc') + w(A_PC)))
     init = bytearray(r.orig[0x1DAA:0x1E58])                                              # big class, table T94
     sub(init, bytes.fromhex('337c20940036'), bytes.fromhex('337c') + w(T94) + bytes.fromhex('0036'))
     sub(init, budget, budget_call)
@@ -851,6 +853,7 @@ sw_s:   cmpi.w  #94,(a0)
         beq.w   sw_f
         bra.w   ORIG
 sw_f:   bset.b  #7,$20(a6)
+        move.w  #1,${SWON:x}.l
         moveq   #{i_flame},d0
         jsr     ${LF['FXUP']:x}.l
         jmp     ${fire_at:x}.l
@@ -864,8 +867,8 @@ ft_go:  movem.l d1-d2/a0,-(sp)
         move.w  #${FT + 31:x},d0
         tst.w   d1
         bmi.w   ft_x
-        move.w  $e(a6),d0
-        lsr.w   #3,d0
+        move.w  $20(a6),d0              ; by its age: it also burns standing at the edge
+        lsr.w   #1,d0
         move.w  $1e(a6),d1
         lsr.w   #2,d1
         add.w   d1,d0
@@ -913,9 +916,184 @@ SRFI:   moveq   #$a,d0
         bpl.w   si_x
         moveq   #$13,d0
 si_x:   rts
-; the column has run out: the commander's strike is over and a new star is in his hand
-HEND:   bset.b  #4,$22(a1)
+; ---- 2026-12-26 (2), the user: he strikes too early and never kills all ten.  The squad runs in one by one, and
+; every roll a soldier dodged was taken from the ten of the strike.  Now he waits until the squad is on the field
+; (or close to him, WAITQ), only a kill is taken from the ten when he fights soldiers, and the column stops at the
+; far edge and burns there while others are still to come in.
+; d0 = living fighters of the other side on the field, d1 = distance of the nearest one (x), d2 = HP of the other
+; side (its soldiers alive), d3 = 1: a commander is among them.  Keeps the other registers
+SCAN:   movem.l d4-d6/a0,-(sp)
+        moveq   #0,d0
+        move.w  #$7fff,d1
+        moveq   #0,d3
+        move.b  $22(a6),d6
+        andi.b  #1,d6
+        move.w  $ffffe414.l,d2
+        tst.b   d6
+        beq.w   sc_a
+        move.w  $ffffe3cc.l,d2
+sc_a:   movea.w #$9d12,a0
+        moveq   #$3b,d4
+sc_l:   tst.w   (a0)
+        beq.w   sc_n
+        tst.w   $36(a0)
+        beq.w   sc_n
+        move.b  $22(a0),d5
+        btst    #2,d5
+        bne.w   sc_n                    ; falling
+        btst    #5,d5
+        bne.w   sc_n                    ; a missile
+        andi.b  #1,d5
+        cmp.b   d6,d5
+        beq.w   sc_n
+        btst.b  #4,$23(a0)
+        beq.w   sc_s
+        moveq   #1,d3
+sc_s:   addq.w  #1,d0
+        move.w  $e(a0),d5
+        sub.w   $e(a6),d5
+        bpl.w   sc_p
+        neg.w   d5
+sc_p:   cmp.w   d1,d5
+        bcc.w   sc_n
+        move.w  d5,d1
+sc_n:   adda.w  #$4a,a0
+        dbra    d4,sc_l
+        movem.l (sp)+,d4-d6/a0
+        rts
+; the wait of the attack state ($23B4): Z = strike now.  Class 94 stops at 9 frames to go until the squad is there
+WAITQ:  tst.w   $1e(a6)
+        beq.w   wq_x
+        cmpi.w  #9,$1e(a6)
+        bne.w   wq_d
+        lea     $ffffe3da.l,a0
+        btst.b  #0,$22(a6)
+        beq.w   wq_s
+        lea     $ffffe422.l,a0
+wq_s:   cmpi.w  #94,(a0)
+        bne.w   wq_d
+        cmpi.w  #{RMAX},${RWT:x}.l
+        bcc.w   wq_d
+        movem.l d0-d3,-(sp)
+        bsr.w   SCAN
+        tst.w   d3
+        bne.w   wq_go                   ; a commander alone
+        cmpi.w  #{RNEAR},d1
+        bcs.w   wq_go                   ; they are upon him
+        cmp.w   d2,d0
+        bcc.w   wq_go                   ; everybody is here
+        movem.l (sp)+,d0-d3
+        addq.w  #1,${RWT:x}.l
+        bra.w   wq_n
+wq_go:  movem.l (sp)+,d0-d3
+wq_d:   subq.w  #1,$1e(a6)
+wq_n:   cmpi.w  #$ffff,$1e(a6)          ; NE
+wq_x:   rts
+; his hitter: 3 px a frame, everyone it touches is rolled for; $1e = frames it has burned at the far edge
+HITL:   movem.l d1-d7/a1-a6,-(sp)
+        cmpi.w  #1,${SWON:x}.l
+        bne.w   hi_go
+        move.w  #2,${SWON:x}.l          ; its first frame: these fields come from an old object
+        clr.w   $1e(a6)
+        clr.w   $20(a6)
+hi_go:  addq.w  #1,$20(a6)
+        move.w  $e(a6),$a(a6)
+        move.w  $12(a6),$c(a6)
+        tst.w   $1e(a6)
+        bne.w   hi_st
+hi_mv:  move.l  $16(a6),d0
+        add.l   d0,$e(a6)
+        move.w  $e(a6),d1
+        jsr     $ea7a.l
+        tst.w   d0
+        beq.w   hi_mv
+hi_st:  btst.b  #0,$ffff8005.w
+        beq.w   hi_f
+        lea     $ffffe6e0.l,a1
+        jsr     $e7cc.l
+        lea     $ffffe6e0.l,a2
+hi_t:   movea.w (a2)+,a1
+        cmpa.l  #$ffffffff,a1
+        beq.w   hi_f
+        tst.w   $2e(a6)
+        beq.w   hi_f
+        move.w  a1,$28(a6)
+        jsr     $e87a.l
+        beq.w   hi_t
+        movem.l a2,-(sp)
+        jsr     $ed54.l                 ; the roll
+        movem.l (sp)+,a2
+        movea.w $28(a6),a1
+        btst.b  #4,$23(a1)
+        bne.w   hi_c
+        tst.w   d2
+        beq.w   hi_t                    ; a soldier dodged: nothing is spent
+hi_c:   subq.w  #1,$2e(a6)
+        tst.w   d2
+        beq.w   hi_f
+        movea.w $36(a1),a0
+        move.w  $18(a0),(a1)
+        exg.l   a1,a6
+        jsr     $f4d4.l
+        exg.l   a1,a6
+        move.w  $30(a6),$32(a1)
+hi_f:   move.w  $20(a6),d0
+        andi.w  #3,d0
+        bne.w   hi_e
+        jsr     $6544.l
+        tst.w   d0
+        bne.w   hi_e                    ; no free object
+        movea.l a0,a1
+        move.w  #${A_FLO:x},(a1)
+        move.w  $e(a6),$e(a1)
+        move.w  $12(a6),$12(a1)
+        clr.w   $20(a1)
+        clr.w   $22(a1)
+        bset.b  #5,$22(a1)
+        bset.b  #3,$23(a1)
+        move.b  $22(a6),d0
+        andi.b  #1,d0
+        or.b    d0,$22(a1)
+hi_e:   tst.w   $1e(a6)
+        bne.w   hi_l
+        cmpi.w  #$20,$e(a6)
+        blt.w   hi_l
+        cmpi.w  #$120,$e(a6)
+        ble.w   hi_x
+hi_l:   addq.w  #1,$1e(a6)              ; at the far edge
+        cmpi.w  #{RBURN},$1e(a6)
+        bcc.w   hi_z
+        tst.w   $2e(a6)
+        beq.w   hi_z
+        bsr.w   SCAN
+        tst.w   d3
+        bne.w   hi_z                    ; a commander: one pass, as before
+        cmp.w   d2,d0
+        bcs.w   hi_x                    ; somebody is still to come
+        cmpi.w  #24,$1e(a6)
+        bcs.w   hi_x                    ; the last ones walk out of the fire or fall in it
+hi_z:   movea.w $34(a6),a1              ; the strike is over and a new star is in his hand
+        bset.b  #4,$22(a1)
         bclr.b  #7,$20(a1)
+        clr.w   ${SWON:x}.l
+        clr.w   (a6)
+hi_x:   movem.l (sp)+,d1-d7/a1-a6
+        rts
+; a piece of the column: runs with the hitter, stands at the edge while he burns there
+PIECE:  tst.w   ${SWON:x}.l
+        beq.w   pc_z
+        cmpi.w  #$20,$e(a6)
+        blt.w   pc_d
+        cmpi.w  #$120,$e(a6)
+        bgt.w   pc_d
+pc_mv:  move.l  $16(a6),d0
+        add.l   d0,$e(a6)
+        move.w  $e(a6),d1
+        jsr     $ea7a.l
+        tst.w   d0
+        beq.w   pc_mv
+pc_d:   jmp     $ebd6.l
+pc_z:   clr.w   (a6)
         rts
 ; a tongue of fire left on the ground (object handler): 28 frames like the engine's puffs, then gone. ONE sprite
 ; each: more would pass the VDP's 20 sprites on a line and cut the fighters standing on those lines
@@ -952,10 +1130,8 @@ ORIG:
     code, LS = assemble(src(LS['ORIG'] + len(blk0) + 2), a)
     k = fire.find(bytes.fromhex('45f90000255a')); assert k >= 0
     fire[k + 2:k + 6] = LS['PLIST'].to_bytes(4, 'big')
-    a_hit = LS['ORIG'] + 2 * len(blk0) + 4
-    a_init = a_hit + len(hitl)
-    hitl[hend:hend + 6] = bytes.fromhex('4eb9') + LS['HEND'].to_bytes(4, 'big')        # ... and the hand fills
-    code = code + blk0 + bytes.fromhex('4e75') + bytes(fire) + bytes.fromhex('4e75') + bytes(hitl) + bytes(init)
+    a_init = LS['ORIG'] + 2 * len(blk0) + 4
+    code = code + blk0 + bytes.fromhex('4e75') + bytes(fire) + bytes.fromhex('4e75') + bytes(init)
     r.put(a, code); assert len(code) <= SIZE[0], len(code)
     jmp = lambda t: bytes.fromhex('4ef9') + t.to_bytes(4, 'big')
     r.patch(LOW, jmp(LS['FTILE']) + bytes([0xE0, 0x0F, 0xF0, 0, 0xC0, 0x0F, 0xF0, 0, 0xA0, 0x0F, 0xF0, 0]) +
@@ -964,30 +1140,23 @@ ORIG:
     t94[2:4] = w(A_SRI); t94[8:10] = w(A_SRA)                                          # his own frames
     def lst(*e): return b''.join(bytes([y & 255, s, x & 255, 1]) for y, s, x in e)[:-1] + b'\0'
     cap = lambda top: lst((top + 16, 1, -16), (top, 7, -8), (top + 16, 1, 8))
-    low2 = (bytes(t94) + jmp(a_init) + jmp(a_hit) + jmp(LS['FLOBJ']) + jmp(LS['FLF']) + jmp(LS['SRFI']) +
+    low2 = (bytes(t94) + jmp(a_init) + jmp(LS['HITL']) + jmp(LS['FLOBJ']) + jmp(LS['FLF']) + jmp(LS['SRFI']) +
             jmp(LS['SRFA']) + b''.join(lst((y, 15, -16)) for y in PY) + b''.join(cap(y) for y in CY) +
-            lst((-22, 0, -4)) + lst((-16, 1, -4)) + lst((-8, 0, -4)))
-    assert D + len(low2) == FL2 + 4 <= 0x2546, hex(D + len(low2))
+            lst((-22, 0, -4)) + lst((-16, 1, -4)) + lst((-8, 0, -4)) + jmp(LS['PIECE']))
+    assert D + len(low2) == A_PC + 6 <= 0x2510, hex(D + len(low2))
     r.patch(D, low2, r.orig[D:D + len(low2)], 'Star Ranger: big-class table with Ganelon attack, trampolines, lists')
     r.patch(0x23F4, bytes.fromhex('4eb9') + LS['SWEEP'].to_bytes(4, 'big') + bytes.fromhex('6000') +
             (0x2546 - 0x23FA - 2).to_bytes(2, 'big'), r.orig[0x23F4:0x23FE], 'sweeping column: fire for the Star Ranger')
 
-    # 2026-12-26: the Ranger threw before the enemy squad was on the field and the last soldiers lived: he holds
-    # the star RWAIT frames longer (Ganelon's attack state $2392 sets 16 frames; only class 94 waits more)
-    RWAIT = 20
+    # the attack state $2392: 16 frames of wait, class 94 holds them at 9 (WAITQ)
     code, _ = assemble(f'''
         move.w  #16,$1e(a6)
-        lea     $ffffe3da.l,a0
-        btst.b  #0,$22(a6)
-        beq.w   rw_s
-        lea     $ffffe422.l,a0
-rw_s:   cmpi.w  #94,(a0)
-        bne.w   rw_x
-        move.w  #{16 + RWAIT},$1e(a6)
-rw_x:   movea.w $36(a6),a0
+        clr.w   ${RWT:x}.l
         rts''', 0)
     rw = r.add(code)
-    r.patch(0x23A2, bytes.fromhex('4eb9') + rw.to_bytes(4, 'big'), bytes.fromhex('3d7c0010001e'), 'Star Ranger waits for the squad')
+    r.patch(0x23A2, bytes.fromhex('4eb9') + rw.to_bytes(4, 'big'), bytes.fromhex('3d7c0010001e'), 'Star Ranger: a new wait')
+    r.patch(0x23B4, bytes.fromhex('4eb9') + LS['WAITQ'].to_bytes(4, 'big') + bytes.fromhex('6706') + bytes.fromhex('60000190') +
+            bytes.fromhex('4e71'), bytes.fromhex('4a6e001e6708536e001e6000018e'), 'Star Ranger waits for the squad')
 
     # ---- 2026-12-10 Archsage (100): a charge with a siren, then ten bolts, each into its own target ----
     # A big class like the Star Ranger: INIT100 is the riders' handler $1DAA with a table T100 (= $2094 with his own

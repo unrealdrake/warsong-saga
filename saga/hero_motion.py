@@ -54,6 +54,20 @@ def resource(cid, original):
     return base + battle + tail
 
 
+SWING = 11        # ticks of one attack (+ the end tick = 12, the original commanders' pace)
+
+
+def pace(ticks):
+    """2026-12-26: the scripted attacks ran 18-24 ticks a swing against the original 12 - the same phases in SWING"""
+    out = [max(1, t * SWING // sum(ticks)) for t in ticks]
+    while sum(out) < SWING:
+        k = max(range(len(out)), key=lambda i: ticks[i] / (out[i] + 1))
+        out[k] += 1
+    while sum(out) > SWING and max(out) > 1:
+        out[out.index(max(out))] -= 1
+    return out
+
+
 def scripts():
     """Tables shared by the existing ATKX interpreter."""
     ids = sorted(cid for cid in art() if scripted(cid))
@@ -65,8 +79,8 @@ def scripts():
         x, y = unit['socket']
         left, top = (4, 7) if len(unit['battle'][0]) == 16 else (0, 0)
         sockets.extend(struct.pack('bb', x-12+left+event['x'], y-24+top+event['y']))
-        for phase in unit['timeline']:
-            for tick in range(phase['ticks']):
+        for phase, ticks in zip(unit['timeline'], pace([q['ticks'] for q in unit['timeline']])):
+            for tick in range(ticks):
                 flag = int(tick == 0 and phase.get('release', False))
                 steps.extend(struct.pack('BbbB', TILE[phase['pose']], phase['x'], phase['y'], flag))
         steps.extend(bytes((TILE[STAND], 0, 0, 2)))

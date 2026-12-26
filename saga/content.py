@@ -397,6 +397,110 @@ SPRRES: movem.l a0,-(sp)                ; d1 = class -> d1 = its sprite resource
     # new mechanic: at every new turn undead units (troop type 5) regain one soldier / hit point
     boss_tab = r.add(b''.join((n - 1).to_bytes(2, 'big') + c.to_bytes(2, 'big') + boss_max_hp(n, c).to_bytes(2, 'big')
                               for n, c in BOSS_REGEN) + b'\xff\xff')
+    # 2026-12-26 (user: "the golem stepped onto Thorne and he vanished"): at every new turn each living unit is put
+    # back into the occupancy grid ($FF317C: group, index); of two units on one tile the one the grid does not hold
+    # steps to the nearest free tile its class can stand on
+    ring = sorted(((dx, dy) for dx in range(-3, 4) for dy in range(-3, 4) if dx or dy),
+                  key=lambda c: (abs(c[0]) + abs(c[1]), c))
+    a_ring = r.add(bytes(v & 0xFF for c in ring for v in c))
+    a_occ = r.alloc(0x180)
+    code_occ, _ = assemble(f'''
+        movem.l d0-d7/a0-a4,-(sp)
+        moveq   #0,d6                   ; group * 256 + index
+oc_lp:  move.w  d6,d0
+        lsr.w   #2,d0
+        andi.w  #$3c0,d0                ; group * 64
+        move.w  d6,d1
+        andi.w  #15,d1
+        lsl.w   #2,d1
+        add.w   d1,d0
+        lea     $ff517c.l,a1
+        move.l  (a1,d0.w),d0
+        beq.w   oc_nx
+        movea.l d0,a2
+        btst.b  #1,2(a2)
+        bne.w   oc_nx
+        tst.b   3(a2)
+        beq.w   oc_nx
+        moveq   #0,d1
+        move.b  $b(a2),d1
+        moveq   #0,d2
+        move.b  $c(a2),d2
+        bsr.w   oc_cell
+        cmp.w   (a3),d6
+        beq.w   oc_nx
+        move.w  (a3),d0
+        cmpi.w  #$ffff,d0
+        beq.w   oc_put
+        move.w  d0,d3                   ; the tile holds another: is that one alive and really here?
+        lsr.w   #2,d0
+        andi.w  #$3c0,d0
+        andi.w  #15,d3
+        lsl.w   #2,d3
+        add.w   d3,d0
+        move.l  (a1,d0.w),d0
+        beq.w   oc_put
+        movea.l d0,a4
+        btst.b  #1,2(a4)
+        bne.w   oc_put
+        cmp.b   $b(a4),d1
+        bne.w   oc_put
+        cmp.b   $c(a4),d2
+        bne.w   oc_put
+        lea     ${a_ring:x}.l,a4
+        moveq   #{len(ring) - 1},d7
+oc_rg:  move.b  (a4)+,d0
+        ext.w   d0
+        moveq   #0,d1
+        move.b  $b(a2),d1
+        add.w   d0,d1
+        move.b  (a4)+,d0
+        ext.w   d0
+        moveq   #0,d2
+        move.b  $c(a2),d2
+        add.w   d0,d2
+        movem.l d1-d2/d6-d7/a2/a4,-(sp)
+        jsr     $14e2e.l                ; on the map and free: d0 >= 0
+        movem.l (sp)+,d1-d2/d6-d7/a2/a4
+        tst.w   d0
+        bmi.w   oc_no
+        movem.l d1-d2/d6-d7/a2/a4,-(sp)
+        jsr     $8ed8.l                 ; terrain -> the class's move cost
+        move.w  d0,d3
+        add.w   d3,d3
+        moveq   #0,d1
+        move.b  (a2),d1
+        jsr     $b61e.l
+        move.w  $28(a0,d3.w),d3
+        movem.l (sp)+,d1-d2/d6-d7/a2/a4
+        tst.w   d3
+        bmi.w   oc_no
+        move.b  d1,$b(a2)
+        move.b  d2,$c(a2)
+        bsr.w   oc_cell
+        bra.w   oc_put
+oc_no:  dbra    d7,oc_rg
+        bra.w   oc_nx
+oc_put: move.w  d6,(a3)
+oc_nx:  addq.w  #1,d6
+        move.w  d6,d0
+        andi.w  #$f0,d0
+        beq.w   oc_c
+        andi.w  #$ff00,d6               ; past index 15: the next group
+        addi.w  #$100,d6
+oc_c:   cmpi.w  #$1000,d6
+        bcs.w   oc_lp
+        movem.l (sp)+,d0-d7/a0-a4
+        rts
+oc_cell:move.w  d2,d0
+        lsl.w   #6,d0
+        add.w   d1,d0
+        add.w   d0,d0
+        lea     $ff317c.l,a3
+        adda.w  d0,a3
+        rts''', a_occ)
+    assert len(code_occ) <= 0x180, len(code_occ)
+    r.put(a_occ, code_occ)
     a3 = r.alloc(0x100)
     code3, _ = assemble(f'''
         addq.w  #1,$ffffaeb2.w
@@ -466,6 +570,7 @@ bs_ng:  lea     64(a1),a1
         dbra    d3,bs_g
         bra.w   bs_t
 bs_end: movem.l (sp)+,d0-d5/a0-a3
+        jsr     ${a_occ:x}.l
         rts''', a3)
     r.put(a3, code3)
     t = 0x30 + 6 * 6

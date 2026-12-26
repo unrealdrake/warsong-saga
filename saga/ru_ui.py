@@ -110,32 +110,161 @@ def goal_words(b):
 
 
 def aura_digits(b):
-    """2026-12-26: the last tier's aura bonus is 10 or 11; both windows that show it had room for one digit only
-    (the unit window wrote the tile after '9', the soldier list cut the number)"""
+    """2026-12-26: the aura in both places that show it.  The last tier gives +10 / +11 and the original lines had room
+    for one digit: 'A+11' ran into the next letter ('А+113Щ+7', 'А20+53Щ14').  Both lines are laid out anew with
+    spaces, and the numbers are the ones of the battle ($EDA8C, $EDA54): class bonus + bonus of the commander's item."""
     from asm68k import assemble
-    for site, off in ((0xC5FA, 0x78), (0xC67C, 0x7A)):      # the unit window: one tile per digit
-        code, _ = assemble(f'''
-        move.w  ${off:x}(a0),d1
-        cmpi.w  #10,d1
-        bcs.w   ad_1
-        move.w  #$8011,(a2)+
-        subi.w  #10,d1
-ad_1:   addi.w  #$8010,d1
-        move.w  d1,(a2)+
-        rts''', 0)
-        at = b.rom.add(code)
-        b.rom.patch(site, bytes.fromhex('4eb9') + at.to_bytes(4, 'big') + bytes.fromhex('4e714e71'),
-                    bytes.fromhex(f'3228{off:04x}0641801034c1'), 'two-digit aura in the unit window')
-    code, _ = assemble('''
-        moveq   #1,d6
-        cmpi.w  #$10,d7         ; d7: the number in BCD
-        bcs.w   dg_1
+    r = b.rom
+    minus = r.add(b'-\xff')
+    code, L = assemble(f'''
+; ---- status line of a soldier in the aura: 'У9 А20+11 ЗЩ14+11 ЗД10' (24 tiles at $FFE21A)
+PANEL:  tst.w   $ffffe386.l
+        beq.w   pn_x                     ; a commander: the line as it was
+        tst.w   $ffffe388.l
+        beq.w   pn_x                     ; out of the aura
+        movem.l d0-d7/a0-a4,-(sp)
+        move.w  $ffffe384.l,d3
+        moveq   #0,d4
+        jsr     $b5c8.l                  ; the commander
+        movea.l a0,a3
+        moveq   #0,d1
+        move.b  (a3),d1
+        jsr     $b61e.l
+        movea.l a0,a2
+        bsr.w   BONUS                    ; d5 = AT, d6 = DF
+        lea     $ffffe21a.l,a1
+        move.w  34(a1),d2                ; HP
+        move.w  36(a1),d3
+        move.w  20(a1),d0                ; DF
+        move.w  22(a1),d1
+        lea     12(a1),a0
+        move.l  30(a1),-(sp)             ; 'ЗД'
+        subq.l  #2,sp
+        lea     $c74a.l,a4
+        move.w  16(a4),d7                ; 'ЗЩ' from the template
+        move.w  18(a4),(sp)
+        move.w  #$8065,4(a1)
+        move.w  d5,d4
+        bsr.w   PUTB
+        move.w  #$8065,(a0)+
+        move.w  d7,(a0)+
+        move.w  (sp)+,(a0)+
+        move.w  d0,(a0)+
+        move.w  d1,(a0)+
+        move.w  d6,d4
+        bsr.w   PUTB
+        move.w  #$8065,(a0)+
+        move.l  (sp)+,(a0)+
+        move.w  d2,(a0)+
+        move.w  d3,(a0)+
+        move.w  #$8065,(a0)+
+        move.w  #$8065,(a0)+
+        movem.l (sp)+,d0-d7/a0-a4
+pn_x:   move.w  $ffffe392.l,d1           ; original instruction
+        rts
+; d4 = bonus -> three tiles at (a0)+: sign, number, blank
+PUTB:   move.w  #$800b,(a0)+
+        tst.w   d4
+        bpl.w   pb_p
+        neg.w   d4
+        move.w  #$800d,-2(a0)
+pb_p:   cmpi.w  #10,d4
+        bcs.w   pb_1
+        move.w  #$8011,(a0)+
+        subi.w  #10,d4
+        addi.w  #$8010,d4
+        move.w  d4,(a0)+
+        rts
+pb_1:   addi.w  #$8010,d4
+        move.w  d4,(a0)+
+        move.w  #$8065,(a0)+
+        rts
+; a2 = class, a3 = commander's record or 0 -> d4 = range, d5 = AT, d6 = DF
+BONUS:  move.w  $70(a2),d4
+        move.w  $78(a2),d5
+        move.w  $7a(a2),d6
+        move.l  a3,d7
+        beq.w   bn_x
+        moveq   #0,d7
+        move.b  4(a3),d7
+        add.w   d7,d7
+        movem.l a0,-(sp)
+        lea     $ed9c4.l,a0
+        add.w   0(a0,d7.w),d4
+        lea     $ed9e4.l,a0
+        add.w   0(a0,d7.w),d5
+        lea     $eda04.l,a0
+        add.w   0(a0,d7.w),d6
+        movem.l (sp)+,a0
+bn_x:   rts
+; ---- unit window: the numbers of 'Даль 5 А+11 ЗЩ+7'; d4 = character, (sp) = column (long), d2 = row, d3 = plane
+WINDOW: move.l  a3,-(sp)
+        lea     $ff3004.l,a1
+        move.w  d4,d1
+        add.w   d1,d1
+        move.w  0(a1,d1.w),d1
+        jsr     $b61e.l
+        movea.l a0,a2
+        lea     $ff517c.l,a1             ; the commander with that character (none before he is picked: no item)
+        moveq   #15,d7
+wn_g:   move.l  (a1),d0
+        beq.w   wn_n
+        movea.l d0,a3
+        cmp.b   1(a3),d4
+        beq.w   wn_f
+wn_n:   lea     64(a1),a1
+        dbra    d7,wn_g
+        suba.l  a3,a3
+wn_f:   move.w  d5,-(sp)
+        bsr.w   BONUS
+        move.w  d6,-(sp)
+        move.w  d5,-(sp)
+        move.w  4(sp),d5
+        move.l  10(sp),d1
+        move.w  d4,d0
         moveq   #2,d6
-dg_1:   jmp     $6156.l''', 0)
-    at = b.rom.add(code)
-    for site in (0x12A76, 0x12A94):                         # the soldier list's 'А+n ЗЩ+n'
-        b.rom.patch(site, bytes.fromhex('4eb9') + at.to_bytes(4, 'big'), bytes.fromhex('4eb900006156'),
-                    'two-digit aura in the soldier list')
+        bsr.w   NUM                      ; range, two places, to the right
+        addq.w  #5,d1
+        move.w  (sp)+,d0
+        bsr.w   SGN
+        addq.w  #6,d1
+        move.w  (sp)+,d0
+        bsr.w   SGN
+        addq.l  #2,sp
+        movea.l (sp)+,a3
+        addq.l  #4,sp
+        movem.l (sp)+,d1-d7/a1-a2        ; the end of the original routine
+        rts
+SGN:    tst.w   d0
+        bpl.w   sg_p
+        neg.w   d0
+        subq.w  #1,d1
+        movem.l d0-d7/a1,-(sp)
+        move.w  #$8000,d4
+        lea     ${minus:x}.l,a1
+        jsr     $5f7c.l                  ; over the '+'
+        movem.l (sp)+,d0-d7/a1
+        addq.w  #1,d1
+sg_p:   moveq   #1,d6
+        cmpi.w  #10,d0
+        bcs.w   NUM
+        moveq   #2,d6
+NUM:    movem.l d0-d7/a1,-(sp)
+        moveq   #0,d1
+        move.w  d0,d1
+        jsr     $6672.l                  ; BCD
+        move.w  d0,d7
+        move.l  4(sp),d1
+        move.w  #$8010,d4
+        jsr     $6156.l
+        movem.l (sp)+,d0-d7/a1
+        rts
+''', 0)
+    at = r.add(code)
+    r.patch(0xC70A, bytes.fromhex('4eb9') + (at + L['PANEL']).to_bytes(4, 'big'), bytes.fromhex('3239ffffe392'),
+            'soldier line with the aura: spaces, two digits, items')
+    r.patch(0x12A24, bytes.fromhex('4ef9') + (at + L['WINDOW']).to_bytes(4, 'big'), bytes.fromhex('32043e0443f9'),
+            'aura in the unit window: spaces, two digits, items')
 
 
 def hire_stats(b):
@@ -152,9 +281,7 @@ def hire_stats(b):
         assert bytes(b.rom.orig[at:at + 4]) == call[:4]
     # the 'Correction' line under it: 'A+2 D+2' -> 'А+2 ЗЩ+2': the A half moves one column left ($5F7C keeps d1)
     at = b.rom.add(ru_font.encode('ЗЩ+').encode('latin1') + b'\xff')
-    for where, new, old in ((0x12A00, '5341', '5241'),                        # 'A+' at +6: room for two-digit bonuses
-                            (0x12A14, f'{at:08x}', '00031b0c'),               # lea 'D+',a1
-                            (0x12A1E, '5f41', '5141'),                        # back by 7, not 8
-                            (0x12A5A, '5a41', '5c41'),                        # A bonus one column left
-                            (0x12A7C, '5a41', '5841')):                       # D bonus stays
+    for where, new, old in ((0x12A00, '5541', '5241'),                        # 'A+' at +5: room for two-digit bonuses
+                            (0x12A10, '5a41', '5841'),                        # 'ЗЩ+' at +10
+                            (0x12A14, f'{at:08x}', '00031b0c')):              # lea 'D+',a1; the numbers: aura_digits
         b.rom.patch(where, bytes.fromhex(new), bytes.fromhex(old), 'correction line in Russian')

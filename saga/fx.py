@@ -287,6 +287,24 @@ def smallflame(h, seed):
 STAR8 = ["...r....", "...y....", "..ryr...", "ryywyyr.", ".rywyr..", "..yyy...", ".ry.yr..", ".r...r.."]
 
 
+def orb_set():
+    """2026-12-26 Archsage (100): the white ball that grows between his palms while he charges, four sizes -
+    tile 0 = 8x8, 1-4 = 16x16, 5-13 = 24x24, 14-29 = 32x32 (30-31 empty)"""
+    out = b''
+    for size in (8, 16, 24, 32):
+        c = canvas(size, size)
+        mid, rad = (size - 1) / 2, size / 2
+        for y in range(size):
+            for x in range(size):
+                f = math.hypot(x - mid, y - mid) / rad
+                if f < 0.55: c[y][x] = W_
+                elif f < 0.75: c[y][x] = W_ if (x + y) & 1 else LBLUE
+                elif f < 0.92: c[y][x] = LBLUE
+                elif f <= 1.02 and (x + y) & 1: c[y][x] = BLUE
+        out += tiles(c)
+    return out + bytes(64)
+
+
 def flame_set():
     """the Star Ranger's 32 tiles: 0-15 the 32x32 pillar; 16-27 the 32x32 top without its empty upper corners
     (col 0 rows 2-3, cols 1-2, col 3 rows 2-3 - three sprites, mechanics.py); 28-29 a tongue of fire (8x16, the
@@ -425,11 +443,12 @@ SETS = {   # 32 tiles: 0-15 the piece (column piece or a quarter of the ball), 1
     'arcane': lambda: tiles(bolt32(9, W_, MAG, PURP)) + tiles(star_q((W_, MAG, MAG, PURP), 12, 23)),
     'flame': flame_set,                      # Star Ranger's column (its magic strike's burst shows these bits)     # 2026-12-10
     'arch': archbolt_set,                    # Archsage's bolts                                                       # 2026-12-10
+    'orb': orb_set,                          # Archsage's charge
     'beam': beam_set,                        # Hierophant's beam                                                      # 2026-12-11
     'rev': lambda: __import__('giant104').rev_set(),     # Revenant giant's purple storm (saga/giant104.py)       # 2026-12-11
     'revy': lambda: __import__('giant104').revy_set(),   # Revenant giant's gold bolt                              # 2026-12-11
 }
-KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame', 'arch', 'beam', 'rev', 'revy']
+KINDS = ['bolt', 'fire', 'ice', 'holy', 'dark', 'earth', 'wind', 'arcane', 'flame', 'arch', 'beam', 'rev', 'revy', 'orb']
 # the strike looks like the caster's first spell (UI-13: Earthquake -> rocks, Tornado -> wind, Magic Arrows -> purple
 # bolts, Doom -> darkness), unless the class has its own look in CLASS_KIND
 SPELL_KIND = {4: 'bolt', 5: 'bolt', 21: 'bolt', 22: 'dark', 2: 'fire', 8: 'fire', 17: 'fire', 3: 'ice', 18: 'ice',

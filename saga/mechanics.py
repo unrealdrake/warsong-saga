@@ -343,7 +343,7 @@ tp_no:  movem.l (sp)+,d0-d3
     IMPACT = {'bolt': (4, 0x2A), 'fire': (16, 0x29), 'ice': (6, 0x29), 'holy': (4, 0x3B), 'dark': (4, 0x24),
               'earth': (4, 0x24), 'wind': (6, 0x29), 'arcane': (4, 0x2A), 'flame': (6, 0x29), 'arch': (4, 0x2A),
               'beam': (4, 0x2A),
-              'rev': (4, 0x2A), 'revy': (4, 0x2A)}
+              'rev': (4, 0x2A), 'revy': (4, 0x2A), 'orb': (4, 0x2A)}
     a_snd = r.add(b''.join(struct.pack('>HH', *IMPACT[k]) for k in fx.KINDS))
     # A1: while one of our sounds plays, the engine's clash / death cries on the same driver channel are skipped
     # (dc.w sound, frames, window offset: 0 channel A, 8 channel B = the class cries $21 $22 $25 $34 $35)
@@ -972,6 +972,23 @@ ORIG:
     r.patch(0x23F4, bytes.fromhex('4eb9') + LS['SWEEP'].to_bytes(4, 'big') + bytes.fromhex('6000') +
             (0x2546 - 0x23FA - 2).to_bytes(2, 'big'), r.orig[0x23F4:0x23FE], 'sweeping column: fire for the Star Ranger')
 
+    # 2026-12-26: the Ranger threw before the enemy squad was on the field and the last soldiers lived: he holds
+    # the star RWAIT frames longer (Ganelon's attack state $2392 sets 16 frames; only class 94 waits more)
+    RWAIT = 20
+    code, _ = assemble(f'''
+        move.w  #16,$1e(a6)
+        lea     $ffffe3da.l,a0
+        btst.b  #0,$22(a6)
+        beq.w   rw_s
+        lea     $ffffe422.l,a0
+rw_s:   cmpi.w  #94,(a0)
+        bne.w   rw_x
+        move.w  #{16 + RWAIT},$1e(a6)
+rw_x:   movea.w $36(a6),a0
+        rts''', 0)
+    rw = r.add(code)
+    r.patch(0x23A2, bytes.fromhex('4eb9') + rw.to_bytes(4, 'big'), bytes.fromhex('3d7c0010001e'), 'Star Ranger waits for the squad')
+
     # ---- 2026-12-10 Archsage (100): a charge with a siren, then ten bolts, each into its own target ----
     # A big class like the Star Ranger: INIT100 is the riders' handler $1DAA with a table T100 (= $2094 with his own
     # attack state and frames). The attack (ATK100) holds the rear frame CHG frames: the rumble $24 starts and the
@@ -989,7 +1006,9 @@ ORIG:
                                                                D2 + 0x4E, D2 + 0x54)
     assert pixelart.ARCH_HANDLER == A_INIT100 and A_ARFI + 6 <= 0x2546
     i_arch = fx.KINDS.index('arch')
-    CHG, PER, HITF, NB = 54, 13, 2, 10
+    CHG, PER, HITF, NB = 72, 6, 2, 10         # 2026-12-26: the first ticks pass on the black screen
+    ORB = 44                                  # the ticks the ball grows (its tiles go up then: the screen is set)
+    CHGP, i_orb = 0xFF0EA6, fx.KINDS.index('orb')
     PALMX, PALMY = 10, 14
     sir = b''
     for i in range(CHG):
@@ -999,6 +1018,7 @@ ORIG:
                       0xB0 | min(15, att + 2), 0])
     a_sir = r.add(sir)
     a_l16 = r.add(bytes([0, 0x05, 0, 0]))
+    a_orbl = r.add(bytes([252, 0, 252, 0, 248, 5, 248, 0, 244, 10, 244, 0, 240, 15, 240, 0]))     # the charge ball
     # 2026-12-11 Hierophant (101) shares this handler, table and trampolines (his frames are laid out the same: stand,
     # strike = the shot, rear = the charge); ATK100 / ATKST / CAST / BDRAW tell him apart by the class of the
     # combatant on his side ($FFE3DA side 0, $FFE422 side 1 - the words $E27A spawns the two commanders from).
@@ -2049,10 +2069,18 @@ ATKST:  cmpi.w  #${T104:x},$36(a6)
         bsr.w   IS101
         beq.w   at_bz
         bsr.w   SIREN
-        jmp     $23ac.l
+        move.w  a6,${CHGP:x}.l
+        cmpi.w  #{ORB},$1e(a6)
+        bne.w   at_nu
+        move.w  d0,-(sp)
+        moveq   #{i_orb},d0
+        jsr     ${LF['FXUP']:x}.l
+        move.w  (sp)+,d0
+at_nu:  jmp     $23ac.l
 at_bz:  bsr.w   BUZZ
         jmp     $23ac.l
-at_go:  movem.l d1-d7/a1-a6,-(sp)
+at_go:  clr.w   ${CHGP:x}.l
+        movem.l d1-d7/a1-a6,-(sp)
         addq.w  #1,$20(a6)
         bsr.w   IS101
         beq.w   at_bm
@@ -2204,8 +2232,8 @@ CAST:   cmpi.w  #${T104:x},$36(a6)
         swap    d0
         move.w  d0,$44(a6)
         bne.w   cs_hit
-        tst.w   $2e(a6)
-        beq.w   cs_end
+        cmpi.w  #-4,$2e(a6)             ; up to 4 more bolts for soldiers a roll left standing
+        ble.w   cs_end
         movea.w $34(a6),a0
         exg     a0,a6
         jsr     $f4c2.l
@@ -2235,7 +2263,11 @@ cs_n:   tst.w   d1
         add.w   d0,d0
         lea     $ffffe6e0.l,a2
         movea.w 0(a2,d0.w),a1
-        move.w  a1,$28(a6)
+        tst.w   $2e(a6)
+        bpl.w   cs_go
+        btst.b  #4,$23(a1)              ; a commander gets his ten and no more
+        bne.w   cs_end
+cs_go:  move.w  a1,$28(a6)
         move.w  $e(a1),$3c(a6)
         move.w  $12(a1),d0
         subq.w  #8,d0
@@ -2404,6 +2436,7 @@ bw_2:   movem.l d4/d7,-(sp)
         bra.w   bd_x
 ; the end of the battle draw: the current bolt, last of all sprites (phases 0-4: growing, full, flickering out)
 BDRAW:  bsr.w   GDRAW
+        bsr.w   ORBDR
         move.w  ${CASTP:x}.l,d0
         beq.w   bd_x
         movea.w d0,a6
@@ -2505,6 +2538,46 @@ bd_s:   add.w   d0,d0
         bne.w   bd_lp
 bd_x:   movem.l (sp)+,d1-d7/a1-a6
         rts
+; the Archsage charging: the white ball at his palms, a size bigger every quarter of the charge, pulsing
+ORBDR:  move.w  ${CHGP:x}.l,d0
+        beq.w   ob_x
+        movea.w d0,a6
+        cmpi.w  #${A_ATKST:x},(a6)
+        bne.w   ob_x
+        tst.w   $1e(a6)
+        beq.w   ob_x
+        moveq   #0,d5
+        move.w  #{ORB - 1},d5
+        sub.w   $1e(a6),d5
+        bmi.w   ob_x
+        divu.w  #{ORB // 4},d5
+        cmpi.w  #3,d5
+        bls.w   ob_1
+        moveq   #3,d5
+ob_1:   btst.b  #2,$1f(a6)              ; the pulse: every 4 frames a size smaller
+        beq.w   ob_2
+        tst.w   d5
+        beq.w   ob_2
+        subq.w  #1,d5
+ob_2:   jsr     $f4c2.l
+        muls.w  #-{PALMX},d0
+        move.w  d0,d1
+        add.w   $e(a6),d1
+        move.w  $12(a6),d2
+        subi.w  #{PALMY},d2
+        jsr     $ea7a.l                 ; the ground under him
+        add.w   d0,d2
+        add.w   d5,d5
+        lea     OBT,a0
+        move.w  #${FT:x},d3
+        add.w   0(a0,d5.w),d3
+        add.w   d5,d5
+        lea     ${a_orbl:x}.l,a1
+        adda.w  d5,a1
+        moveq   #0,d4
+        jsr     $50ca.l
+ob_x:   rts
+OBT:    dc.w    0,1,5,14
 ; his frames: the attack state is the charge (rear); once the bolts fly his arms stay out (strike) until they end
 ARFA:   bsr.w   ISX
         bls.w   af_x

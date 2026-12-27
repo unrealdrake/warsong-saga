@@ -141,16 +141,35 @@ RNG:    moveq   #0,d3
         add.w   d4,d1
         movea.l (sp)+,a1
         rts
+; $1E6A6: d1 = the target's resistance ($74), the caster's roll must reach it. 2026-12-27: the bonus was added to it,
+; so the Cross and the harp made their owner's magic weaker
 SPB:    moveq   #0,d3
         move.b  4(a0),d3
         move.l  a1,-(sp)
         lea     ${a_spb:x}.l,a1
         move.b  (a1,d3.w),d4
         ext.w   d4
-        add.w   d4,d1
+        sub.w   d4,d1
         movea.l (sp)+,a1
         rts
+; $1C546: d1 = the damage roll -> + the level bonus, + 1 when the caster (group $F12A) carries the harp or the Cross
+SPD:    jsr     $1be96.l
+        add.w   d0,d1
+        movem.l d3-d4/a0-a1,-(sp)
+        move.w  $fffff12a.l,d3
+        moveq   #0,d4
+        jsr     $b5c8.l
+        beq.w   spd_x
+        moveq   #0,d3
+        move.b  4(a0),d3
+        lea     ${a_spb:x}.l,a1
+        tst.b   0(a1,d3.w)
+        beq.w   spd_x
+        addq.w  #1,d1
+spd_x:  movem.l (sp)+,d3-d4/a0-a1
+        rts
 ''', a)
+    assert len(code) <= 0x200
     r.put(a, code)
     J = lambda lab: bytes.fromhex('4eb9') + L[lab].to_bytes(4, 'big')
     NOP2 = bytes.fromhex('4e714e71')
@@ -163,6 +182,7 @@ SPB:    moveq   #0,d3
     r.patch(0x1E666, J('MPH') + bytes.fromhex('4e714e71'), bytes.fromhex('0c28000800046602e249'), 'half MP cost')
     r.patch(0x1E686, J('RNG') + bytes.fromhex('4e714e71'), bytes.fromhex('0c280006000466025441'), 'spell range')
     r.patch(0x1E6A6, J('SPB') + bytes.fromhex('4e714e71'), bytes.fromhex('0c280007000466025441'), 'spell bonus')
+    r.patch(0x1C546, J('SPD'), bytes.fromhex('6100f94ed240'), 'spell damage +1 (harp, Cross)')
 
     # ---------------------------------------------------------------- spells
     names = bytearray(r.orig[0x2BE82:0x2BE82 + 16 * 14])

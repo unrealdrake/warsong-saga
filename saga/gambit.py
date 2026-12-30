@@ -18,14 +18,75 @@ Passport:
   5 the east quarters         - the canal with three bridges, the guild halls and the cathedral (NE); the heroes
                                 (42,18), (47,22), (47,45), (51,43)
   6 the barracks (S)          - the city guard's yard and stables by the south gate, a burned block"""
+import os
 import random
 from mapgen import Sketch
 from castlekit import Kit, post_ts1, YARD, HALL, CARPET, TORCH, WELL, PILLAR, RUB1, RUB2, STONE, BR_NS, BR_EW, \
-    STAIR, RSTAIR
+    STAIR, RSTAIR, BANNER
 
 W = H = 64
 UNITS = {(17, 19), (18, 46), (14, 23), (47, 45), (42, 18), (51, 43), (47, 22), (15, 44), (31, 32), (22, 25),
          (37, 24), (39, 40), (20, 38), (31, 29), (31, 2), (2, 30)}
+
+DRAFT = '34' in os.environ.get('SAGA_DRAFT', '').split(',')      # waits for the user's word (2026-12-30)
+
+
+def quarters(m, k, wet):
+    """the draft: every quarter has its own buildings instead of rows of the same small house"""
+    def green(x0, y0, x1, y1, tree=lambda x, y: (x + y) % 2 == 0):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                m.fixed.pop((x, y), None); m.cls[y][x] = 'trees' if tree(x, y) else 'grass'
+    path = lambda x0, y0, x1, y1: m.fill('road', x0, y0, x1, y1)
+    # NW: the merchant's house round its garden; the great inn round its yard; the pond of the north gate
+    k.block([(2, 2, 10, 5), (2, 5, 5, 10)], doors=[(8, 5), (5, 8)])
+    green(7, 7, 10, 10, lambda x, y: (x, y) in ((7, 10), (10, 7), (10, 10))); k.put(8, 8, WELL)
+    path(11, 8, 11, 8); path(9, 8, 10, 8)
+    k.block([(14, 2, 28, 5), (14, 5, 17, 10), (25, 5, 28, 10)], doors=[(20, 5), (21, 5), (22, 5), (17, 8), (25, 8)])
+    k.rect(18, 6, 24, 10, YARD); k.put(19, 9, WELL); k.put(18, 6, TORCH); k.put(24, 6, TORCH)
+    path(20, 11, 22, 11)
+    for x in (16, 26): k.put(x, 3, PILLAR)
+    k.block([(35, 2, 41, 5)], doors=[(38, 5)]); path(33, 6, 38, 6)
+    for y in range(8, 11):
+        for x in range(35, 42):
+            if not (y == 10 and x in (35, 41)): wet.add((x, y))
+    # W: a tall house, a long terrace, a burned plot; the tanners' pond and their yard
+    k.block([(2, 14, 6, 18)], doors=[(6, 16)]); path(7, 16, 11, 16)
+    k.block([(2, 20, 10, 23)], doors=[(4, 23), (8, 23)]); path(4, 24, 11, 24)
+    k.yard(2, 26, 9, 29, gaps={(9, 27)})
+    for (x, y, t) in ((3, 27, RUB1), (4, 28, RUB2), (6, 27, RUB2), (7, 28, RUB1)): k.put(x, y, t)
+    path(10, 27, 11, 27)
+    for y in range(34, 39):
+        for x in range(3, 9):
+            if not (y in (34, 38) and x in (3, 8)): wet.add((x, y))
+    k.block([(7, 42, 10, 50), (3, 46, 10, 50)], doors=[(10, 44), (5, 46)])
+    path(11, 44, 11, 44); green(2, 41, 5, 44, lambda x, y: (x * 2 + y) % 3 == 0)
+    # the lane houses west of the terrace, the guild hall and the lime square north of it
+    k.block([(14, 26, 19, 29)], doors=[(16, 29), (17, 29)])
+    k.block([(14, 33, 18, 37)], doors=[(14, 35)]); path(13, 35, 13, 35)
+    k.block([(23, 14, 29, 17), (25, 17, 27, 19)], doors=[(26, 19)]); path(26, 20, 26, 20)
+    k.put(25, 19, PILLAR); k.put(27, 19, PILLAR)
+    k.put(24, 15, BANNER); k.put(28, 15, BANNER)
+    k.yard(34, 14, 40, 20, gaps={(34, 17), (37, 20)})
+    green(35, 15, 39, 19, lambda x, y: x in (35, 39) and y != 17); k.put(37, 17, WELL); path(33, 17, 33, 17)
+    # S: the bath house, the weavers' hall with its bend, the granary and its keeper's cottage
+    k.block([(23, 45, 29, 50)], doors=[(29, 47), (29, 48)]); path(30, 47, 30, 48)
+    k.rect(25, 47, 27, 48, YARD); k.put(26, 47, WELL)
+    k.block([(34, 45, 40, 48), (37, 48, 44, 50)], doors=[(36, 48), (40, 50), (41, 50)]); path(36, 49, 36, 51); path(40, 51, 41, 51)
+    k.block([(20, 54, 29, 60)], doors=[(29, 56), (29, 57)]); path(30, 56, 30, 57)
+    for x in (22, 25, 28):
+        for y in (56, 58): k.put(x, y, PILLAR)
+    k.block([(14, 56, 17, 60)], doors=[(14, 58)]); path(13, 58, 13, 58)
+    # E: the canal quarter - a house with a wing, the ferryman, the quays, the boat basin
+    k.block([(44, 14, 53, 17), (50, 17, 53, 21)], doors=[(47, 17), (50, 19)])
+    k.block([(44, 25, 48, 29)], doors=[(46, 29)]); path(46, 30, 46, 30)
+    k.rect(54, 13, 55, 29, YARD); k.rect(53, 34, 54, 50, YARD); k.put(54, 14, TORCH); k.put(54, 28, TORCH)
+    k.block([(44, 34, 50, 37), (47, 37, 50, 41)], doors=[(46, 37), (47, 39)])
+    for y in range(37, 46):
+        wet.add((55, y))
+    for y in range(17, 25): wet.add((58, y))
+    k.yard(59, 34, 62, 48, gaps={(59, 41)})
+    green(60, 35, 61, 47, lambda x, y: y % 3 == 0)
 
 
 def design(R):
@@ -68,7 +129,8 @@ def design(R):
     k.put(17, 47, WELL)
     # 5 the cathedral (NE) and the guild halls
     k.hall(44, 2, 54, 10)
-    k.house(44, 15, 51, 19); k.house(44, 24, 50, 28)
+    if DRAFT: quarters(m, k, wet)
+    else: k.house(44, 15, 51, 19); k.house(44, 24, 50, 28)
     # 6 the barracks by the south gate, a burned block
     k.yard(34, 54, 50, 61, gaps={(34, 57), (42, 54)})
     k.house(36, 56, 42, 60); k.house(44, 56, 49, 60)
@@ -84,7 +146,7 @@ def design(R):
     for (x0, y0, x1, y1) in ((1, 1, 11, 11), (13, 1, 30, 11), (33, 1, 43, 11), (1, 13, 11, 29), (22, 13, 30, 20),
                              (33, 13, 40, 20), (1, 32, 11, 51), (22, 44, 30, 51), (33, 44, 51, 51), (13, 53, 30, 62),
                              (43, 33, 51, 43), (58, 1, 62, 62), (13, 25, 20, 29), (13, 32, 20, 39),
-                             (52, 13, 55, 30), (53, 33, 55, 51), (1, 62, 11, 62), (43, 13, 55, 23)):
+                             (52, 13, 55, 30), (53, 33, 55, 51), (1, 62, 11, 62), (43, 13, 55, 23)) if not DRAFT else ():
         y = y0 + 1
         while y + 3 <= y1:
             x = x0 + 1
@@ -100,14 +162,14 @@ def design(R):
                     if (dx, y + 4) not in taken and m.cls[y + 4][dx] != 'water': m.fill('road', dx, y + 4, dx, y + 4)
                 x += w + 2
             y += 6
-    for (x, y) in ((6, 37), (26, 15), (36, 47), (47, 38), (8, 20), (27, 47), (6, 8)):
+    for (x, y) in ((6, 37), (26, 15), (36, 47), (47, 38), (8, 20), (27, 47), (6, 8)) if not DRAFT else ():
         if (x, y) not in taken and m.cls[y][x] != 'road': k.put(x, y, WELL if (x + y) % 2 else TORCH)
     for y in range(2, 62):                                                   # the lindens beyond the canal
         for x in range(59, 63):
             if (x, y) not in m.fixed and m.cls[y][x] == 'grass' and (x * 3 + y) % 4 == 0: m.cls[y][x] = 'trees'
     for y in range(1, 63):
         for x in range(1, 63):
-            if (x, y) not in m.fixed and m.cls[y][x] == 'grass' and rnd.random() < 0.06: m.cls[y][x] = 'trees'
+            if (x, y) not in m.fixed and m.cls[y][x] == 'grass' and rnd.random() < (0.12 if DRAFT else 0.06): m.cls[y][x] = 'trees'
     for (x, y) in UNITS:
         if (x, y) not in m.fixed and m.cls[y][x] not in ('road',): m.cls[y][x] = 'grass'
         elif (x, y) in m.fixed and m.fixed[(x, y)] not in (YARD, HALL, CARPET, STAIR, RSTAIR, 34, 43, 14):

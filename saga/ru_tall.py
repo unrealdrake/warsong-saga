@@ -20,12 +20,17 @@ RECORDS = [
     (0x30d68, ['Move', 'Attack', 'Magic', 'Treat', 'Command'], ['Ход', 'Атака', 'Магия', 'Лечить', 'Приказ']),
     (0x30db8, ['Move', 'Attack'], ['Ход', 'Атака']),
     (0x30eee, ['Move', 'Defence', 'Attack', 'Manual'], ['Ход', 'Защита', 'Атака', 'Вручную']),
-    (0x310b4, ['Slow', 'Normal', 'Fast'], ['Тихо', 'Норма', 'Быстро']),
+    (0x310b4, ['Slow', 'Normal', 'Fast'], ['Медленно', 'Норма', 'Быстро']),     # wider than the original: WIDER
     (0x310f6, ['On', 'Off'], ['Да', 'Нет']),
     (0x3151a, ['Soldier', 'Item', 'Start'], ['Солдат', 'Вещи', 'Старт']),
     (0x30fce, ['End of Phase', 'Full Size Map', 'Winning Condition', 'Semi-automatic', 'Game Speed', 'B G M', 'Interruption'],
      ['Конец хода', 'Вся карта', 'Условие победы', 'Полуавтомат', 'Скорость игры', 'Музыка', 'Сохранить']),
 ]
+
+
+# 2026-12-30: records that are moved and get more columns: record header -> (new width, address of the window header
+# (word 0 = width of the frame), address of the pointer to the block; the block starts 8 bytes before the record)
+WIDER = {0x310b4: (8, 0x3109E, 0x310A6)}
 
 
 def top_of(g):
@@ -112,6 +117,8 @@ def apply(b):
     for a, old, new in RECORDS:
         typ, w, h = r.o16(a), r.o16(a + 2), r.o16(a + 4)
         assert typ == 2 and h == 2 * len(old), (hex(a), typ, w, h)
+        w0 = w
+        w = WIDER[a][0] if a in WIDER else w
         p = a + 6
         assert r.orig[p] == 0xFA
         end = p
@@ -131,6 +138,13 @@ def apply(b):
             for i in range(len(new)):
                 tiles += [grid[i][c][0], grid[i][c][1]]
         data = bytes([0xFA]) + encode_block(tiles) + bytes([0xFF])
+        if a in WIDER:
+            _, frame, ptr = WIDER[a]
+            assert r.o16(frame) == w0 + 4 and r.orig[ptr:ptr + 4] == (a - 8).to_bytes(4, 'big'), hex(a)
+            new_block = r.add(bytes(r.orig[a - 8:a + 2]) + w.to_bytes(2, 'big') + h.to_bytes(2, 'big') + data)
+            r.put(frame, (w + 4).to_bytes(2, 'big'))
+            r.put(ptr, new_block.to_bytes(4, 'big'))
+            continue
         room = end + 1 - p
         if len(data) > room:
             raise ValueError(f'tall record {hex(a)}: {len(data)} > {room} bytes {new}')

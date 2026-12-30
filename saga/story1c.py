@@ -129,10 +129,10 @@ S(n=3, music=(6, 8), cfg=3, money=750, maxdep=2,
 # ====================================================================== 4  Wood of Dead Souls
 S4_ARRIVAL = [(H(THORNE), "Charge! For Sulras!"), (H(MINA), "Garett! I brought the Duke's guard!"),
               (G, "Mina?! I told you to stay in Sulras!"),
-              (H(MINA), "I saw the trap. I chose to ride back and get you out.")]
+              (H(MINA), "The scouts saw a trap. I begged the Duke for riders and came myself.")]
 S4_VICTORY = [(0x5B, "They're falling back into the swamp!"),
               (G, "I saw a figure in a white mask on the hill... then nothing."),
-              (H(THORNE), "The Duke sent us after you, Prince. Sulras pays its debts."),
+              (H(THORNE), "She woke the Duke at midnight, Prince. Sulras pays its debts."),
               (G, "You came at the right moment, Thorne."),
               (H(THORNE), "The Duke also sent this Cross. Blessed by the old abbey."),
               (H(MINA), "Garett... the slimes moved toward me every time I hummed."),
@@ -160,7 +160,7 @@ S(n=4, music=(7, 12), cfg=1, money=800, maxdep=3, fixed=(HERALD,), press=1.3,   
     (('alldead', 0, 4), [('say', [
         (0x5B, "Riders from Sulras!"),
         (G, "You found us!"),
-        (H(MINA), "I followed your tracks. Next time, let me choose."),
+        (H(MINA), "I begged the Duke for riders. I won't sit in Sulras while you fight."),
         (H(THORNE), "The Duke also sent this Cross. Blessed by the old abbey."),
         (G, "You both ride with us."),
     ]), ('item', 1 << 6), ('setclass', MINA, CLERIC), ('setclass', THORNE, 2), ('win',)]),
@@ -459,7 +459,7 @@ S(n=17, music=(7, 8), cfg=2, money=1800, maxdep=8,       # sky level: floating i
     ])]),
     (('turn', 5), [('script', 0x3870C)]),
     (('alldead',), [('script', 0x3874E), ('win',)]),
-    (('dead', VORN), [('say', [(H(VORN), "Death is a door that swings both ways, Garett...")])]),
+    (('dead', VORN), [('say', [(H(VORN), "You close the door. I know where the window is, Garett...")])]),
   ])
 
 # ====================================================================== 18  Seneferia

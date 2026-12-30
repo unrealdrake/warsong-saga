@@ -123,6 +123,9 @@ def main():
     unitwin.stats(b)                              # AT / DF of the windows with the hidden bonuses
     import map_hp
     map_hp.outline_labels(b)                      # map HP digits with a dark rim
+    map_hp.status_icons(b.rom)                    # Z over the sleeping, ? over the confused
+    import hints
+    hints.apply(b)                                # battle forecast, item descriptions, goal window, staff roll
     b.RES.finish()
     import lint
     b.LINT = lint.check(b) + lint.check_reach(b) + lint.check_deploy(b) + lint.check_text(b) + lint.check_enemy_terrain(b)
@@ -153,6 +156,7 @@ def main():
         for k in b.t:
             b.t[k][0], b.t[k][first - 1] = b.t[k][first - 1], b.t[k][0]
     b.relocate_tables()
+    hints.goal_window(b)                          # two ways to win (scenario 2) get room
     if os.environ.get('SAGA_PREVIEW'):
         import preview; preview.run(b)
     if os.environ.get('SAGA_DUMP_TEXT'):          # worksheets for the translators: every English text the build met

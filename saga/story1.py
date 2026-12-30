@@ -192,7 +192,7 @@ SCRIPTS = {
     (G, "The Shrine? Speak plainly!"),
     (0x008, "Ask Alfador... who paid... for his victory... Hail Dalsis!"),
     (G, "Search the castle. Free every prisoner!"),
-    (0x55, "Prince! They kept us in the cellars. I am ashamed."),
+    (0x55, "Prince... I lost the castle and sat in its cellar. I am ashamed."),
     (G, "Never be ashamed of surviving, Tiberon."),
     (0x52, "Garett!"),
     (G, "Calais! You're alive!"),

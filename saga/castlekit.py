@@ -59,6 +59,18 @@ class Kit:
                 self.put(x, y, t)
         return ((x0 + x1) // 2, y1 + 1)
 
+    def block(self, rects, doors=(), floor=HALL):
+        """a building of any outline (L, U, T): the union of rects; corners, walls and doors as in house()"""
+        cells = {(x, y) for (x0, y0, x1, y1) in rects for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
+        wall = {(x, y) for (x, y) in cells
+                if any((x + dx, y + dy) not in cells for dx in (-1, 0, 1) for dy in (-1, 0, 1))}
+        for (x, y) in cells - wall: self.put(x, y, floor)
+        for (x, y) in wall:
+            h, v = ((x - 1, y) in wall) + ((x + 1, y) in wall), ((x, y - 1) in wall) + ((x, y + 1) in wall)
+            self.put(x, y, KTOP if h and v else CAP if h else KSIDE)
+        for (x, y) in doors:
+            self.put(x, y, 34 if (x - 1, y) in wall or (x + 1, y) in wall else floor)
+
     def hall(self, x0, y0, x1, y1):
         door = self.house(x0, y0, x1, y1)
         cx = (x0 + x1) // 2

@@ -16,9 +16,13 @@ Passport:
   6 the vestibule and the throne (N)   - the keeper's throne before the long corridor between grates; LARMOR (32,24)
   7 the sanctum (N, original)          - the seal under the altar, Ganelon (32,12); Chaos rises at (32,6)"""
 
+import os
+
+DRAFT = '20' in os.environ.get('SAGA_DRAFT', '').split(',')      # waits for the user's word (2026-12-30)
 W = H = 64
 VOID, FLOOR, DARK, BLUE, RUG, STAIRS, STEP, CARPET_TOP, CARPET = 3, 13, 23, 29, 18, 11, 34, 36, 41
 COLUMN, BRAZIER, NICHE_W, NICHE_E, STATUE, SHELF, CHEST, TABLE, BANNER_W, BANNER, THRONE = 49, 37, 1, 6, 4, 9, 8, 24, 16, 26, 48
+SARC = CHEST
 CORNER, H_WALL, V_WALL, CAP = 0, 43, 33, 38
 
 
@@ -100,6 +104,29 @@ def layout(R):
     # 5 the side ways: a brazier at each bend, a fallen guard, a niche
     put(BRAZIER, (5, 58), (59, 58)); put(27, (12, 57), (50, 56)); put(32, (6, 52))
     put(NICHE_W, (5, 50)); put(NICHE_E, (59, 50))
+
+    if DRAFT:
+        # 8 the keepers' crypt (NW): behind the archive, the old keepers lie in two rows round a sealed font
+        room(DARK, 2, 8, 14, 27); room(FLOOR, 4, 10, 12, 25); room(BLUE, 7, 8, 9, 28)
+        wall(1, 28, 13, 28); room(BLUE, 7, 28, 8, 28)
+        for y in (11, 14, 17, 20, 23): put(SARC, (4, y), (12, y))
+        for y in (10, 16, 22): put(COLUMN, (6, y), (10, y))
+        put(STATUE, (8, 9)); put(BRAZIER, (2, 8), (14, 8), (2, 27), (14, 27)); put(27, (11, 18)); put(32, (5, 24))
+        # 9 the forge of the armours (NE): where the guardians were made, half of them never finished
+        room(DARK, 48, 8, 61, 27); room(FLOOR, 50, 10, 59, 17); room(FLOOR, 50, 20, 59, 25); room(BLUE, 55, 18, 57, 28)
+        wall(51, 28, 62, 28); room(BLUE, 55, 28, 56, 28)
+        wall(48, 18, 53, 18); wall(59, 18, 61, 18)
+        put(BRAZIER, (53, 9), (54, 9), (55, 9), (48, 8), (61, 8), (48, 27), (61, 27))
+        for x in (51, 54, 58): put(STATUE, (x, 13)); put(TABLE, (x, 16))
+        put(CHEST, (49, 21), (49, 23)); put(SHELF, (52, 19), (53, 19), (60, 19)); put(27, (52, 22), (59, 14)); put(32, (57, 23))
+        # 10 the two burial vaults (SW, SE), off the side ways
+        for x0, x1, door in ((9, 20, 8), (44, 55, 56)):
+            room(DARK, x0, 49, x1, 54); room(FLOOR, x0 + 2, 50, x1 - 2, 53)
+            wall(x0, 48, x1, 48); wall(x0, 55, x1, 55)
+            wall(door, 49, door, 54); room(DARK, door, 51, door, 52)
+            for x in range(x0 + 2, x1 - 1, 3): put(SARC, (x, 49), (x, 54))
+            put(COLUMN, (x0 + 4, 52), (x1 - 4, 52)); put(STATUE, (x1 if door < x0 else x0, 51))
+            put(BRAZIER, (x0, 49), (x1, 49), (x0, 54), (x1, 54)); put(27, (x0 + 7, 51))
 
     # walls round every floor, then each wall cell takes its tile from its wall neighbours
     for y in range(H):

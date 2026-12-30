@@ -229,4 +229,18 @@ T = {
     'He did not finish the true story of the pact. Mina wrote the last page and signed it with his name.': 'Он не успел дописать правду о договоре. Мина закончила её и поставила его имя.',
     "The sea took him. The first rescue boats of Valk bear two names: his and his brother's.": 'Море забрало его. Первые спасательные лодки Валка носят два имени: его и его брата.',
     'She did not come back from the war. Garett had her favourite words cut into the stone.': 'Она не вернулась с войны. На камне Гаретт велел высечь её любимые слова.',
+    # 2026-12-30: story threads that did not meet (S4 who sent the riders, S6 Tiberon, S21-S22) and dying lines said 3-4 times
+    "The scouts saw a trap. I begged the Duke for riders and came myself.": 'Разведчики заметили засаду. Я упросила герцога дать всадников и поехала сама.',
+    "She woke the Duke at midnight, Prince. Sulras pays its debts.": 'Она подняла герцога среди ночи, принц. Сулрас платит долги.',
+    "I begged the Duke for riders. I won't sit in Sulras while you fight.": 'Я упросила герцога дать всадников. Не буду я сидеть в Сулрасе, пока вы бьётесь.',
+    "Prince... I lost the castle and sat in its cellar. I am ashamed.": 'Принц... Я не удержал замок и отсиживался в подвале. Мне стыдно.',
+    "My father is dead!": 'Мой отец мёртв!',
+    "He is. And he sits on the throne of Dalsis. The dead knew their king.": 'Мёртв. И сидит на троне Дальсиса. Мертвецы узнали своего короля.',
+    "Dalsis... So the Herald did not lie.": 'Дальсис... Значит, Герольд не солгал.',
+    "I am. When Pythion fell, he tried to warn me. I wish I'd listened.": 'Да. Умирая, Пифион пытался меня предостеречь. Жаль, я не послушал.',
+    "Again... Sew me up again, master. There is less of me each time.": 'Опять... Зашей меня снова, господин. С каждым разом меня всё меньше.',
+    "I felt that one. Strange. I had forgotten pain.": 'А это я почувствовал. Странно. Я и забыл, что такое боль.',
+    "Pythion... why do I hear your voice, my old friend?": 'Пифион... почему я слышу твой голос, старый друг?',
+    "You close the door. I know where the window is, Garett...": 'Дверь ты закрыл. Но я знаю, где окно, Гаретт...',
+    "Third time, Garett. Aren't you tired of burying me?": 'Третий раз, Гаретт. Не устал меня хоронить?',
 }

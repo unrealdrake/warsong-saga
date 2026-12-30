@@ -22,6 +22,23 @@ from terrain_art import h
 UNITS = {(12, 43), (18, 43), (15, 46), (12, 49), (13, 52), (16, 53), (20, 52), (16, 8), (18, 47), (28, 4), (7, 39),
          (23, 28), (2, 30), (30, 20), (10, 20), (28, 1)}   # deploy, Mina, Seraphine, the enemies, the wyrm (story2 S32)
 WOMAN, MAN, GUARD, CHILD = 26, 27, 30, 32
+import os
+DRAFT = '32' in os.environ.get('SAGA_DRAFT', '').split(',')      # waits for the user's word (2026-12-30)
+
+
+def laid(x, y):
+    """the squares' flagstones: a border and the two crossing walks in brick, plain slabs between"""
+    if y <= 10: return x in (9, 21) or y in (1, 10) or x in (15, 16)
+    return x in (5, 27) or y in (40, 57) or x in (15, 16, 17) or y in (48, 49, 50)
+
+
+def patch(x, y, seed):
+    """smooth noise: patches four or five cells wide"""
+    s = lambda a, b: h(a, b, seed)
+    X, Y, u, v = x // 5, y // 5, x % 5 / 5, y % 5 / 5
+    return (s(X, Y) * (1 - u) + s(X + 1, Y) * u) * (1 - v) + (s(X, Y + 1) * (1 - u) + s(X + 1, Y + 1) * u) * v
+
+
 BROKEN, LANTERN, WALL = 33, SA.WELL, 19
 STALL = (25, 40, 40, 35)
 FOUNT = ((0, 1, 2), (3, 4, 5), (6, 7, 8))
@@ -124,7 +141,7 @@ def design(R0):
                 if m.cls[y][x] == 'road' and T(x, y) not in (0, 3): grid[y][x] = 14
                 if (x, y) in sq and T(x, y) in (0, 3):
                     r = h(x, y, 329)
-                    grid[y][x] = SA.CRACK if r > 0.975 else SA.FLAGS2 if r > 0.55 else SA.FLAGS
+                    grid[y][x] = SA.CRACK if r > 0.975 else SA.FLAGS2 if (laid(x, y) if DRAFT else r > 0.55) else SA.FLAGS
                 elif m.cls[y][x] == 'road' and T(x, y) == 3 and h(x, y, 330) > 0.98: grid[y][x] = SA.CRACK
         for y in range(1, H - 1):                # a path of setts to every door
             for x in range(W):
@@ -133,7 +150,7 @@ def design(R0):
                     if (x, q) not in m.fixed and T(x, q) == 2: grid[q][x] = 14
         for y in range(H):                       # the two grasses mixed, then each takes the edges the originals show
             for x in range(W):
-                if (x, y) not in m.fixed and grid[y][x] in (13, 43): grid[y][x] = 43 if h(x, y, 327) > 0.55 else 13
+                if (x, y) not in m.fixed and grid[y][x] in (13, 43): grid[y][x] = 43 if (patch(x, y, 327) if DRAFT else h(x, y, 327)) > (0.6 if DRAFT else 0.55) else 13
         import tilefit
         tilefit.settle(R, grid, (13, 43), [(x, y) for y in range(H) for x in range(W) if (x, y) not in m.fixed and grid[y][x] in (13, 43)])
         for _ in range(6):                       # no street ends in the turf

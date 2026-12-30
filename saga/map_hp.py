@@ -64,7 +64,54 @@ def outline_labels(b):
                 assert not any(row[7] for row in face) and not any(face[7]), hp
                 new = outlined([[0] * 8] + [[0] + row[:7] for row in face[:7]])
             data[at:at + 32] = pack(new)
+    for t in (*range(10, 16), *range(26, 32)):                       # the marks beside the digits: E, movement, ally
+        at = 32 * t
+        old = [[data[at + 4 * y + x // 2] >> (0 if x & 1 else 4) & 15 for x in range(8)] for y in range(8)]
+        data[at:at + 32] = pack(outlined(old))
     b.RES.ptr[3] = b.rom.add(encode2(bytes(data)))
+
+
+SLEEP = ('........', '.######.', '....##..', '...##...', '..##....', '.######.', '........', '........')
+CONFUSED = ('........', '..####..', '.##..##.', '....##..', '...##...', '........', '...##...', '........')
+MARKS = 0x1100                                # VRAM of the two tiles: never used (700 savestates of a full game)
+
+
+def status_icons(rom):
+    """2026-12-30: the original marks a sleeping or confused unit with the same E as one that has already acted"""
+    art = rom.add(b''.join(pack(outlined([[15 if c == '#' else 0 for c in row] for row in g])) for g in (SLEEP, CONFUSED)))
+    word = (((MARKS & 0x3FFF) | 0x4000) << 16) | (MARKS >> 14)
+    code, _ = assemble(f'''
+            btst    #5,2(a0)                 ; asleep (bit 2 = turned to stone: keeps the E)
+            bne.w   sleep
+            btst    #4,2(a0)
+            bne.w   confused
+            move.w  #$10a,d1                 ; original: E, faction variant
+            add.w   d2,d1
+            rts
+sleep:      moveq   #0,d1
+            bra.w   mark
+confused:   moveq   #1,d1
+mark:       movem.l d0/d3/a1,-(sp)
+            lsl.w   #5,d1
+            lea     ${art:x}.l,a1
+            adda.w  d1,a1
+            move.w  d1,d0
+            swap    d0
+            clr.w   d0
+            addi.l  #${word:x},d0
+            dc.w    $40e7,$46fc,$2700
+            move.l  d0,$c00004.l
+            moveq   #7,d3
+copy:       move.l  (a1)+,$c00000.l
+            dbra    d3,copy
+            dc.w    $46df
+            lsr.w   #5,d1
+            addi.w  #${MARKS // 32:x},d1
+            movem.l (sp)+,d0/d3/a1
+            rts
+    ''', 0)
+    at = rom.add(code)
+    rom.patch(0x9E36, bytes.fromhex('4eb9') + at.to_bytes(4, 'big'), bytes.fromhex('323c010ad242'), 'Z and ? marks')
 
 
 def apply(rom):

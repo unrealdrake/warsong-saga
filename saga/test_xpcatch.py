@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools'))
 from emu import Emu
-from unicorn.m68k_const import UC_M68K_REG_A0, UC_M68K_REG_A1, UC_M68K_REG_A3
+from unicorn.m68k_const import UC_M68K_REG_A0, UC_M68K_REG_A1, UC_M68K_REG_A3, UC_M68K_REG_D1
 
 HERO_A, HERO_B, ENEMY = 0xFF7000, 0xFF7040, 0xFF7080
 XP = 0xFF8000
@@ -46,6 +46,24 @@ class CatchUp(unittest.TestCase):
         e = self.party(1, 92, 5)                     # High King (tier 4) far ahead -> x2
         self.assertEqual(self.kill(e, HERO_A, 34), base * 2)
         self.assertEqual(self.kill(e, ENEMY, 1), struct.unpack_from('>H', self.rom, self.classes + 128 + 0x66)[0])
+
+    def over(self, e, unit, group, xp, limit=80):
+        """a unit at the last level gets more than the limit"""
+        e.uc.mem_write(unit + 7, bytes([xp])); e.uc.mem_write(unit + 9, bytes([group]))
+        e.setw(0xFFAEAE, 100)
+        e.call(0xD46C, until=0xD476, regs={UC_M68K_REG_A1: unit, UC_M68K_REG_D1: limit})
+        return e.rd(unit + 7, 1)[0], e.w(0xFFAEAE)
+
+    def test_experience_over_the_limit(self):
+        e = self.party(5, 92, 9)                     # High King at the last level: half of the rest goes to Garett
+        self.assertEqual(self.over(e, HERO_B, 1, 91), (80, 100))
+        self.assertEqual(e.rd(HERO_A + 7, 1)[0], 6)
+        e = self.party(5, 92, 9)
+        e.uc.mem_write(HERO_A, bytes([92])); e.uc.mem_write(HERO_A + 8, bytes([9]))
+        self.assertEqual(self.over(e, HERO_B, 1, 91), (80, 111))         # nobody can grow: gold
+        e = self.party(5, 92, 9)
+        self.assertEqual(self.over(e, ENEMY, 2, 91), (80, 100))          # not for the enemy
+        self.assertEqual(e.rd(HERO_A + 7, 1)[0], 0)
 
     def test_heal_experience(self):
         e = self.party(5, 1, 5)

@@ -6,9 +6,14 @@
 * A healing spell cast by a hero (char 0..9) gives HEAL_XP extra points for every unit in the spell area (on top of the engine's own spell
   experience, the sum of the targets' class xp).
 
+* 2026-12-30: experience over the limit of a hero at the last level of a class that has no next one (Baldarov in
+  S1-S5, everybody at the end) is not lost: half of it goes to the hero of the smallest rank on the map who can
+  still grow; when nobody can, all of it becomes gold (one coin per point).
+
 Engine sites:
   $F104  kill experience: moveq #0,d1 / move.w $66(a0),d1 / add.w d1,(a3)   (a1 = striker, a0 = victim class,
          a3 = striker's experience accumulator)
+  $D46C  a unit at the limit: move.b d1,7(a1) / jsr $4878 (d1 = experience of the limit)
   $D430  spell experience: move.w $FFE36E,d1 / add.b d1,7(a1)   (a1 = caster, $F120 = spell id,
          $F326 = list of target (x, y) words ended by a negative word)
 """
@@ -50,7 +55,8 @@ def apply(b):
     cat = list(b.SPELL_CAT)
     heal = bytes([1 if c == 2 else 0 for c in cat] + [0] * (64 - len(cat)))
     a_h = r.add(heal)
-    SIZE = 0x200
+    a_chg = r.u32(0xD420 + 2)            # class change table: long -1 = no next class
+    SIZE = 0x300
     a = r.alloc(SIZE)
     src = f'''
 ; d0 = experience percent for unit a1 (100 / 150 / 200)
@@ -169,6 +175,81 @@ sx_1:   bsr.w   CATCH
 sx_2:   move.b  d0,7(a1)
         movem.l (sp)+,d0/d2/a0
         rts
+
+; experience over the limit (replaces $D46C..$D475): a1 = the hero, d1 = the limit
+OVER:   movem.l d0-d7/a0-a5,-(sp)
+        moveq   #0,d2
+        move.b  7(a1),d2
+        move.b  d1,7(a1)
+        andi.w  #$ff,d1
+        sub.w   d1,d2                   ; d2 = what is over
+        ble.w   ov_x
+        cmpi.b  #10,1(a1)
+        bcc.w   ov_x
+        moveq   #0,d0
+        move.b  9(a1),d0
+        add.w   d0,d0
+        lea     $ff5e7c.l,a2
+        tst.w   0(a2,d0.w)
+        bne.w   ov_x                    ; not the player's side
+        moveq   #127,d3                 ; the smallest rank
+        suba.l  a5,a5
+        lea     $ff517c.l,a0
+        moveq   #15,d4
+ov_l:   move.l  (a0),d0
+        beq.w   ov_n
+        tst.w   (a2)
+        bne.w   ov_n
+        andi.l  #$ffff,d0
+        ori.l   #$ff0000,d0
+        movea.l d0,a3
+        cmpi.b  #10,1(a3)
+        bcc.w   ov_n
+        tst.b   3(a3)
+        beq.w   ov_n
+        move.b  2(a3),d0
+        andi.b  #6,d0
+        bne.w   ov_n
+        moveq   #0,d0
+        move.b  (a3),d0
+        lea     ${a_t:x}.l,a4
+        moveq   #0,d5
+        move.b  0(a4,d0.w),d5
+        beq.w   ov_n                    ; not a hero class
+        mulu.w  #10,d5
+        moveq   #0,d6
+        move.b  8(a3),d6
+        add.w   d6,d5
+        cmpi.w  #9,d6
+        bcs.w   ov_g
+        lsl.w   #2,d0
+        lea     ${a_chg:x}.l,a4
+        cmpi.l  #-1,0(a4,d0.w)
+        beq.w   ov_n                    ; at the limit himself
+ov_g:   cmp.w   d3,d5
+        bcc.w   ov_n
+        move.w  d5,d3
+        movea.l a3,a5
+ov_n:   lea     64(a0),a0
+        addq.l  #2,a2
+        dbra    d4,ov_l
+        move.l  a5,d0
+        beq.w   ov_p
+        addq.w  #1,d2
+        lsr.w   #1,d2
+        moveq   #0,d0
+        move.b  7(a5),d0
+        add.w   d2,d0
+        cmpi.w  #255,d0
+        bls.w   ov_s
+        move.w  #255,d0
+ov_s:   move.b  d0,7(a5)
+        bra.w   ov_x
+ov_p:   add.w   d2,$ffffaeae.w          ; the purse
+        bcc.w   ov_x
+        move.w  #$ffff,$ffffaeae.w
+ov_x:   movem.l (sp)+,d0-d7/a0-a5
+        jmp     $4878.l
 '''
     code, L = assemble(src, a)
     assert len(code) <= SIZE, len(code)
@@ -177,4 +258,6 @@ sx_2:   move.b  d0,7(a1)
             bytes.fromhex('720032280066d353'), 'catch-up kill experience')
     r.patch(0xD430, bytes.fromhex('4eb9') + L['SXP'].to_bytes(4, 'big') + bytes.fromhex('4e714e71'),
             bytes.fromhex('3239ffffe36ed3290007'), 'catch-up spell experience, healing experience')
+    r.patch(0xD46C, bytes.fromhex('4eb9') + L['OVER'].to_bytes(4, 'big') + bytes.fromhex('4e714e71'),
+            bytes.fromhex('134100074eb900004878'), 'experience over the limit is shared')
     b.XP_TIERS = t

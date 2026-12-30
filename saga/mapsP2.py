@@ -143,4 +143,6 @@ def build(rom, n, seed=0):
         if n in (5, 22, 35):                     # relief pieces mend left cut off: redrawn by a local search (2026-12-19)
             from vanguard import settle, unit_cells
             settle(R, grid, keep=set(sk.fixed) | unit_cells(n))
+    import roadmend
+    if roadmend.on(n): print('roads S%d:' % n, roadmend.mend(R, grid, n, fixed=frozenset(sk.fixed)))
     return ts, grid, seams(R, grid)

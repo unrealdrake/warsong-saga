@@ -6,6 +6,8 @@ Speakers: G = Garett (group 0), H(c) = portrait of character c, E(k) = k-th enem
 Events: (condition, [actions])
   conditions: ('turn', n) ('dead', char) ('alldead', [first_turn, exclusive_end]) ('herodead', char) ('rect', x0, y0, x1, y1)
               ('charrect', char, x0, y0, x1, y1) ('left', n)
+  among the actions: ('alive', char) / ('fallen', char) - the event happens only if he lives / has fallen;
+              ('once', key) - of the events with the same key only the first one happens
   actions:    ('say', [...lines]) ('reinf', name) ('win',) ('lose',) ('remove', char) ('item', n) ('setclass', char, cls) ('sethp', char, hp)
 """
 G = 0x000
@@ -138,6 +140,11 @@ S(n=22, title='Riders in the Rain', map=1, music=(6, 8), cfg=1, money=1600, maxd
     ]), ('win',)]),
     (('dead', VESNA), [('say', [(H(VESNA), "Father... I'm sorry...")]), ('lose',)]),
     (('dead', HADRIAN), [('say', [(H(HADRIAN), "My master will mend me. He mends everything.")])]),
+    # 2026-12-30: nobody left to fight and nothing happened - Vesna only follows Garett, so he is told to lead on
+    (('alldead', 5), [('say', [
+        (H(VESNA), "The road is clear! Lead us north, knight. We follow you!"),
+        (G, "To the north end of the road! Vesna, stay close to me!"),
+    ])]),
   ])
 
 # ====================================================================== 23
@@ -793,17 +800,34 @@ S(n=39, title='The Dead Wood', map=3, music=(2, 8), cfg=1, money=3000, maxdep=7,
         (H(MINA), "The ghouls... their bodies are dissolving into the fog..."),
         (H(LANCE), "Wraiths! This wood turns the dead into ghosts. Aim for the commanders!"),
     ])]),
-    (('turn', 5), [('reinf', 'last'), ('sound', 0x39), ('say', [
+    (('turn', 5), [('once', 'last'), ('reinf', 'last'), ('sound', 0x39), ('say', [
         (H(LANCE), "They're surrounding the rear! Garett, go ahead! I'll hold them!"),
-        (G, "Lance, not again!"),
+        (GS(LANCE), "Lance, not again!"),
         (H(LANCE), "Last time it worked, didn't it? Go!"),
+        (H(MINA), "The dead wood is not finished with us!"),
     ])]),
     (('dead', GRAVEK), [('say', [
         (E(0), "Lance... can you hear me?"),
         (H(LANCE), "Even the empty armor calls my name."),
     ])]),
     (('herodead', LANCE), [('say', [(H(LANCE), "Not like this... Garett... our duel..."), (G, "LANCE!")])]),
-    (('alldead',), [('music', 2), ('say', [      # p5 A8: the farewell under track 02, no fanfare after it (mechanics VJ)
+    # 2026-12-30: everybody beaten before turn 5 - the last wave comes at once, there is no victory without it
+    (('alldead', 0, 5), [('once', 'last'), ('reinf', 'last'), ('sound', 0x39), ('say', [
+        (HS(LANCE), "Too quiet... They're surrounding the rear! Garett, go ahead! I'll hold them!"),
+        (GS(LANCE), "Lance, not again!"),
+        (HS(LANCE), "Last time it worked, didn't it? Go!"),
+        (HS(MINA), "The dead wood is not finished with us!"),
+    ])]),
+    # Lance fell in the battle: no farewell with a dead man
+    (('alldead',), [('fallen', LANCE), ('music', 2), ('say', [
+        (HS(MINA), "The lights in the trees... all going out."),
+        (G, "Lance... You left without our duel."),
+        (HS(VESNA), "He saved my people. Three times. I saved him only once."),
+        (G, "I'll buy the wine anyway. Two cups."),
+        (G, "...Rest, Black Knight. You were the best of us."),
+        (HS(VESNA), "I will hold the Dead Wood behind you. Dalsis and Baltia, together."),
+    ]), ('remove', LANCE), ('win',)]),
+    (('alldead',), [('alive', LANCE), ('music', 2), ('say', [      # p5 A8: the farewell under track 02, no fanfare after it (mechanics VJ)
         (G, "Their armor is filling up again! We'll never get through!"),
         (H(LANCE), "Vesna saved my life once. Tell her what I did with it."),
         (G, "Lance, don't answer him!"),

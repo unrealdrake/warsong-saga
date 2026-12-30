@@ -88,8 +88,8 @@ S(n=2, music=(6, 8), cfg=1, money=500, maxdep=2,
     ])]),
     (('charrect', MINA, 6, 0, 26, 6), [('script', 0x33FD4), ('win',)]),
     (('dead', MINA), [('script', 0x341D8), ('lose',)]),
-    (('dead', CARLEON), [('say', [(H(CARLEON), "Garett... Sulras... keep it safe..."),
-                                  (0x5B, "The Duke has fallen! Sulras will never forgive us...")])]),
+    (('dead', CARLEON), [('say', [(H(CARLEON), "I'm hit... Go on, Garett! Sulras is close!"),
+                                  (0x5B, "The Duke is wounded! Get him behind our lines!")])]),
     (('alldead', 5), [('script', 0x33FD4), ('win',)]),
   ])
 
@@ -122,8 +122,8 @@ S(n=3, music=(6, 8), cfg=3, money=750, maxdep=2,
         (H(MINA), "...As you wish, Prince."),
     ]), ('item', 1 << 1), ('win',)]),
     (('dead', MINA), [('script', 0x397B4), ('lose',)]),
-    (('dead', THORNE), [('say', [(H(THORNE), "Tell Sulras... I held..."),
-                                 (0x5B, "Thorne has fallen! The guard is breaking!")])]),
+    (('dead', THORNE), [('say', [(H(THORNE), "I can't stand... Hold the gate without me..."),
+                                 (0x5B, "Captain Thorne is wounded! Carry him to the church!")])]),
   ])
 
 # ====================================================================== 4  Wood of Dead Souls
@@ -206,7 +206,7 @@ S(n=6, music=(6, 12), cfg=1, money=1000, maxdep=4,
         (0x5C, "Cavalry behind us, from the east bank!"),
         (G, "Hold the bridge from both sides!"),
     ])]),
-    (('dead', TIBERON), [('say', [(H(TIBERON), "The tide... recedes...")])]),
+    (('dead', TIBERON), [('say', [(H(TIBERON), "I'm bleeding... I'll hide in the cellars, Prince!")])]),
     (('dead', GERYON), [('script', 0x35144), ('item', 1 << 4), ('win',)]),
   ])
 
@@ -229,7 +229,18 @@ S(n=7, music=(6, 8), cfg=2, money=1000, maxdep=6,
     ])]),
     (('turn', 8), [('reinf', 'lance'), ('script', 0x35862)]),
     (('dead', BAYARD), [('script', 0x35A8E)]),
-    (('dead', MOMUS), [('script', 0x3592A), ('win',)]),
+    # 2026-12-30: Bayard may fall and the battle still be won - then his soldier tells what he saw
+    (('dead', MOMUS), [('fallen', BAYARD), ('say', [
+        (0x100 + LANCE_E, "Retreat. We lost this one honestly."),
+        (G, "Bayard! Where are you?"),
+        (0x5B, "He held the gate to the last, Highness. He never doubted you would come."),
+        (G, "I came too late. Forgive me, Lion of Anzel."),
+        (0x5B, "From the tower he saw Pythion's mage with a prisoner. One rider carried their orders."),
+        (G, "My father! Where?"),
+        (0x5B, "Toward Dalsis. They are in no hurry. As if they want you to follow."),
+        (G, "Cut off that courier! We need those orders."),
+    ]), ('win',)]),
+    (('dead', MOMUS), [('alive', BAYARD), ('script', 0x3592A), ('win',)]),
     (('dead', LANCE_E), [('say', [(H(LANCE_E), "Hngh... fall back! This isn't over, Garett!")])]),
     (('dead', KORD), [('say', [(E(0), "Kord! You hacked through a hundred men, and fall to a boy?!")])]),
   ])

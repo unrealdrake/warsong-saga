@@ -5,6 +5,7 @@ For new events we emit tiny stubs   pea desc.l / jsr GENERIC / addq.l #4,sp / rt
 that call one generic condition routine and one generic action routine (68000 code below).
 
 Condition descriptor: dc.w type, flagbit, p1..p5   (flagbit: bit of $E8D4 that makes it fire once)
+  high byte of type: 0, or char+1 = only while that character lives, $80+char+1 = only when he has fallen (gate())
 Action descriptor:    list of ops, 0-terminated (see ACT_*)
 """
 from asm68k import assemble
@@ -29,7 +30,33 @@ GCOND:  movem.l d1-d7/a0-a6,-(sp)
 c_fl:   move.w  (a4),d6
         btst    d7,d6
         bne.w   c_false
-        move.w  (a0),d0
+        moveq   #0,d1
+        move.b  (a0),d1             ; gate: a character who must be alive / fallen (2026-12-30)
+        beq.w   c_gok
+        moveq   #0,d5               ; d5: 1 = he has to be fallen
+        bclr    #7,d1
+        beq.w   c_g1
+        moveq   #1,d5
+c_g1:   subq.w  #1,d1
+        moveq   #1,d4               ; d4: 1 = fallen
+        bsr.w   findchar
+        beq.w   c_gp
+        btst    #1,2(a3)
+        bne.w   c_gc
+        moveq   #0,d4
+        bra.w   c_gc
+c_gp:   cmpi.w  #10,d1              ; a hero who is not on the field: alive if he is in the party
+        bcc.w   c_gc
+        move.w  d1,d0
+        add.w   d0,d0
+        lea     $ff3004.l,a1
+        tst.w   (a1,d0.w)
+        bmi.w   c_gc
+        moveq   #0,d4
+c_gc:   cmp.w   d4,d5
+        bne.w   c_false
+c_gok:  moveq   #0,d0
+        move.b  1(a0),d0
         cmpi.w  #0,d0
         beq.w   c_turn
         cmpi.w  #1,d0
@@ -509,12 +536,19 @@ MUSJ:   jmp     $0.l
 '''
 
 
+def gate(char, fallen):
+    """to be added to a condition type: it holds only while `char` lives / only when he has fallen"""
+    assert 0 <= char < 127
+    return (char + 1 | (0x80 if fallen else 0)) << 8
+
+
 class EventBuilder:
     def __init__(self, rom):
         self.rom = rom
-        a = rom.alloc(0x800)
+        SIZE = 0x900
+        a = rom.alloc(SIZE)
         code, self.labels = assemble(GENERIC_SRC, a)
-        assert len(code) <= 0x800, len(code)
+        assert len(code) <= SIZE, len(code)
         rom.put(a, code)
         self.gcond, self.gact = self.labels['GCOND'], self.labels['GACT']
 

@@ -15,22 +15,56 @@ NARROW = (
 )
 
 
+OUTLINE = 14                                  # black in both team palettes
+
+
+def outlined(pixels):
+    """2026-12-30: a dark rim around the digit (the originals only have a shadow below: unreadable on snow and marble)"""
+    face = {(x, y) for y in range(8) for x in range(8) if pixels[y][x] not in (0, OUTLINE)}
+    return [[OUTLINE if not pixels[y][x] and any((x + dx, y + dy) in face for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+             else pixels[y][x] for x in range(8)] for y in range(8)]
+
+
+def pack(pixels):
+    return bytes(row[x] * 16 + row[x + 1] for row in pixels for x in range(0, 8, 2))
+
+
+def number(hp, colours=(15,) * 5):
+    """the digits of `hp` as 8 rows of 8 pixels; colours: of the five rows"""
+    digits = [int(c) for c in str(hp)]
+    if len(digits) == 2: shapes = [(NARROW, 2) if d == 1 and k == 0 else (DIGITS, 3) for k, d in enumerate(digits)]
+    else: shapes = [(NARROW, 2)] * len(digits)
+    width = sum(w for _, w in shapes) + len(shapes) - 1
+    x0 = min(1, 8 - width)                    # a free column on the left for the rim
+    pixels = [[0] * 8 for _ in range(8)]
+    for d, (font, w) in zip(digits, shapes):
+        for y, row in enumerate(font[d]):
+            for bit in range(w):
+                if row & (1 << (w - 1 - bit)): pixels[y + 1][x0 + bit] = colours[y]
+        x0 += w + 1
+    return outlined(pixels)
+
+
 def map_digits():
-    data = bytearray()
-    for hp in range(11, 256):
-        digits = str(hp)
-        shapes, width = (DIGITS, 3) if len(digits) == 2 else (NARROW, 2)
-        face = {(i * (width + 1) + bit, y) for i, digit in enumerate(digits)
-                for y, row in enumerate(shapes[int(digit)], start=1)
-                for bit in range(width) if row & (1 << (width - 1 - bit))}
-        pixels = [[0] * 8 for _ in range(8)]
-        for x, y in face:
-            pixels[y + 1][min(x + 1, 7)] = 14
-        for x, y in face:
-            pixels[y][x] = 15
-        for row in pixels:
-            data.extend(row[x] * 16 + row[x + 1] for x in range(0, 8, 2))
-    return data
+    return b''.join(pack(number(hp)) for hp in range(11, 256))
+
+
+def outline_labels(b):
+    """the original digits 1..10 of the map: resource 3, tiles 0-9 (player) and 16-25 (enemy)"""
+    from gfxenc import encode2, gfx
+    data = bytearray(gfx.decode_res(3))
+    assert b.RES.ptr[3] == gfx.res_ptr(3), 'resource 3 was already replaced'
+    for first, ten in ((0, (7, 15, 15, 7, 3)), (16, (5, 15, 15, 15, 5))):
+        for hp in range(1, 11):
+            at = 32 * (first + hp - 1)
+            old = [[data[at + 4 * y + x // 2] >> (0 if x & 1 else 4) & 15 for x in range(8)] for y in range(8)]
+            if hp == 10: new = number(10, ten)                       # eight pixels wide: no room for the rim
+            else:                                                    # one pixel right and down, away from the edge
+                face = [[0 if v == OUTLINE else v for v in row] for row in old]
+                assert not any(row[7] for row in face) and not any(face[7]), hp
+                new = outlined([[0] * 8] + [[0] + row[:7] for row in face[:7]])
+            data[at:at + 32] = pack(new)
+    b.RES.ptr[3] = b.rom.add(encode2(bytes(data)))
 
 
 def apply(rom):

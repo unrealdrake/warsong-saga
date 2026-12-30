@@ -8,7 +8,7 @@ import content
 import story1
 import story2
 from events import (C_TURN, C_CHAR_DEAD, C_ALL_ENEMIES_DEAD, C_HERO_DEAD, C_HERO_IN_RECT, C_CHAR_IN_RECT, C_ENEMIES_LEFT, C_ENEMY_IN_RECT, C_TURN_GE,
-                    C_TURN_ALIVE, SPK_PRESENT)
+                    C_TURN_ALIVE, SPK_PRESENT, gate)
 
 ORIG_N = 20
 SCRIPT_LINES = {}
@@ -178,9 +178,18 @@ def present(cond, acts):
 def build_events(b, events, groups, new_script, scripts, tr=None, part2=False):
     pairs = []
     assert len(events) <= 16
+    once = {}
     for bit, (cond, acts) in enumerate(events):
         if part2: cond, acts = present(cond, acts)
-        c = b.ev.cond(COND[cond[0]], bit, *cond[1:])
+        # pseudo-actions (2026-12-30): ('alive', char) / ('fallen', char) - the event needs him so;
+        # ('once', key) - of the events with the same key only the first one happens
+        who = [a for a in acts if a[0] in ('alive', 'fallen')]
+        keys = [a[1] for a in acts if a[0] == 'once']
+        acts = [a for a in acts if a[0] not in ('alive', 'fallen', 'once')]
+        assert len(who) <= 1 and len(keys) <= 1
+        if keys: bit = once.setdefault(keys[0], bit)
+        ctype = COND[cond[0]] + (gate(who[0][1], who[0][0] == 'fallen') if who else 0)
+        c = b.ev.cond(ctype, bit, *cond[1:])
         ops, said = [], []
         for a in acts:
             if a[0] == 'say': said += a[1]

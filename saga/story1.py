@@ -245,7 +245,7 @@ SCRIPTS = {
 ],
 0x35A8E: [
     (0x57, "They're on the walls! Highness, forgive me!"),
-    (0x5B, "Anzel has fallen!"),
+    (0x5B, "The Lion has fallen! Hold the walls!"),
     (G, "Bayard..."),
 ],
 0x35B14: [(0x57, "Surrounded... we can't hold!")],

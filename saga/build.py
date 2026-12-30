@@ -121,6 +121,8 @@ def main():
     import veteran
     veteran.apply(b)
     unitwin.stats(b)                              # AT / DF of the windows with the hidden bonuses
+    import map_hp
+    map_hp.outline_labels(b)                      # map HP digits with a dark rim
     b.RES.finish()
     import lint
     b.LINT = lint.check(b) + lint.check_reach(b) + lint.check_deploy(b) + lint.check_text(b) + lint.check_enemy_terrain(b)

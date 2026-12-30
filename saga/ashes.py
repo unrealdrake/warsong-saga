@@ -13,10 +13,8 @@ Passport:
   5 the east ridge            - a rocky ridge with the last survivors' barricades, the way down to the south lane
   6 the west fields           - burned orchards and farmsteads; the second wave's corners (2,2), (2,28)"""
 import copy
-import os
 import random
 from mapgen import Sketch
-from pursuit import cottage
 from vanguard import scrub, massif, settle
 
 W = H = 32
@@ -24,7 +22,6 @@ UNITS = {(30, 16), (30, 21), (30, 25), (29, 29), (25, 30), (21, 30), (17, 30), (
          (24, 21), (23, 23), (2, 2), (2, 28)}
 BAN = {19, 23, 24, 33, 34, 38, 39, 40, 41, 43, 45, 46}
 
-DRAFT = '27' in os.environ.get('SAGA_DRAFT', '').split(',')      # waits for the user's word (2026-12-30)
 
 
 def design(R0):
@@ -69,24 +66,18 @@ def design(R0):
     m.fill('road', 17, 18, 25, 25)
     fx(19, 20, 38, 'rubble'); fx(22, 22, 39, 'rubble')                       # the fallen standard, the well's stones
     # 2 the house shells
-    if DRAFT:                                     # each house has its own size, gap and fallen wall
-        box(13, 4, 17, 7, gaps={(16, 7)}, rubble={(14, 4), (17, 5)}); box(20, 4, 24, 6, gaps={(22, 6)}, rubble={(24, 4)})
-        box(12, 10, 14, 14, gaps={(14, 12)}, rubble={(12, 11), (12, 12)}); box(18, 9, 23, 13, gaps={(20, 13)}, rubble={(22, 9), (23, 11), (23, 12)})
-        box(5, 12, 8, 15, gaps={(8, 14)}, rubble={(5, 13)}); box(5, 20, 9, 23, gaps={(9, 21)}, rubble={(6, 23), (7, 23)})
-        box(11, 27, 14, 30, gaps={(14, 28)}, rubble={(11, 28)}); box(22, 27, 24, 29, gaps={(22, 28)}, rubble={(24, 28)})
-    for (x, y) in () if DRAFT else ((13, 4), (19, 4), (13, 11), (19, 11), (6, 12), (6, 19), (12, 26), (19, 27), (24, 13)):
-        cottage(fx, x, y, burned=True)
+    # each house has its own size, gap and fallen wall (2026-12-30)
+    box(13, 4, 17, 7, gaps={(16, 7)}, rubble={(14, 4), (17, 5)}); box(20, 4, 24, 6, gaps={(22, 6)}, rubble={(24, 4)})
+    box(12, 10, 14, 14, gaps={(14, 12)}, rubble={(12, 11), (12, 12)}); box(18, 9, 23, 13, gaps={(20, 13)}, rubble={(22, 9), (23, 11), (23, 12)})
+    box(5, 12, 8, 15, gaps={(8, 14)}, rubble={(5, 13)}); box(5, 20, 9, 23, gaps={(9, 21)}, rubble={(6, 23), (7, 23)})
+    box(11, 27, 14, 30, gaps={(14, 28)}, rubble={(11, 28)}); box(22, 27, 24, 29, gaps={(22, 28)}, rubble={(24, 28)})
     box(12, 18, 15, 23, gaps={(15, 20)}, rubble={(12, 21)})
     # streets
-    if DRAFT:
-        road([(15, 0), (15, 3)]); road([(16, 8), (16, 17)]); road([(15, 3), (18, 3), (18, 8)]); road([(16, 8), (25, 8), (25, 17)])
-        road([(22, 7), (22, 8)]); road([(20, 14), (20, 17)]); road([(15, 12), (16, 12)]); road([(9, 14), (9, 17)]); road([(8, 10), (10, 10), (10, 17)])
-        road([(10, 21), (11, 21), (11, 24), (11, 25), (17, 25)]); road([(11, 17), (11, 21)]); road([(15, 28), (21, 28)]); road([(21, 28), (22, 28)])
-    else: road([(15, 0), (15, 17)])
+    road([(15, 0), (15, 3)]); road([(16, 8), (16, 17)]); road([(15, 3), (18, 3), (18, 8)]); road([(16, 8), (25, 8), (25, 17)])
+    road([(22, 7), (22, 8)]); road([(20, 14), (20, 17)]); road([(15, 12), (16, 12)]); road([(9, 14), (9, 17)]); road([(8, 10), (10, 10), (10, 17)])
+    road([(10, 21), (11, 21), (11, 24), (11, 25), (17, 25)]); road([(11, 17), (11, 21)]); road([(15, 28), (21, 28)]); road([(21, 28), (22, 28)])
     road([(0, 17), (17, 17)]); road([(17, 17), (26, 17), (26, 26)]); road([(21, 25), (21, 31)])
-    road([(26, 26), (31, 26)] if DRAFT else [(26, 26), (30, 26)])
-    if not DRAFT:
-        road([(16, 7), (24, 7)]); road([(10, 15), (24, 15)]); road([(9, 10), (9, 15)]); road([(14, 25), (25, 25)])
+    road([(26, 26), (31, 26)])
     # 6 the west fields: burned orchards
     for (x0, y0, x1, y1) in ((0, 27, 9, 31), (0, 0, 2, 14)):
         for y in range(y0, y1 + 1, 2):

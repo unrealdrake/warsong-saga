@@ -1,7 +1,6 @@
 """Roads that broke off in a field (2026-12-30): each loose end is led on to the nearest other road, bridge, door or map
 edge; a loose end with nothing near is taken back to its junction.  Only open ground (meadow, plain, trees) turns into
-road and the other way round, so no wall, water or hill changes.  Draft: SAGA_DRAFT=14,22,... until the user's word."""
-import os
+road and the other way round, so no wall, water or hill changes."""
 from collections import deque
 
 ROAD, OPEN, JOIN = 3, (1, 2, 4), (0, 11, 12, 10)
@@ -13,7 +12,7 @@ N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
 def on(n):
-    return n in MAPS and str(n) in os.environ.get('SAGA_DRAFT', '').split(',')
+    return n in MAPS
 
 
 def mend(R, grid, n=0, fixed=(), keep=(), road=14, plain=13, reach=10):

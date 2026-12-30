@@ -17,8 +17,11 @@ Passport:
   4 the south-west quarter    - Vesna's old gardens (15,44), lindens, a fountain; the heroes (18,46)
   5 the east quarters         - the canal with three bridges, the guild halls and the cathedral (NE); the heroes
                                 (42,18), (47,22), (47,45), (51,43)
-  6 the barracks (S)          - the city guard's yard and stables by the south gate, a burned block"""
-import os
+  6 the barracks (S)          - the city guard's yard and stables by the south gate, a burned block
+  7 the houses (2026-12-30)   - NW the merchant's house round its garden, the great inn (U) round its yard, the pond of
+                                the north gate; W a long terrace, a burned plot, the tanners' pond and L-shaped yard;
+                                the guild hall (T) and the lime square north of the ring; S the bath house, the
+                                weavers' hall, the granary on pillars; E the canal quays and the boat basin"""
 import random
 from mapgen import Sketch
 from castlekit import Kit, post_ts1, YARD, HALL, CARPET, TORCH, WELL, PILLAR, RUB1, RUB2, STONE, BR_NS, BR_EW, \
@@ -28,11 +31,10 @@ W = H = 64
 UNITS = {(17, 19), (18, 46), (14, 23), (47, 45), (42, 18), (51, 43), (47, 22), (15, 44), (31, 32), (22, 25),
          (37, 24), (39, 40), (20, 38), (31, 29), (31, 2), (2, 30)}
 
-DRAFT = '34' in os.environ.get('SAGA_DRAFT', '').split(',')      # waits for the user's word (2026-12-30)
 
 
 def quarters(m, k, wet):
-    """the draft: every quarter has its own buildings instead of rows of the same small house"""
+    """every quarter has its own buildings (2026-12-30; there were rows of one small house)"""
     def green(x0, y0, x1, y1, tree=lambda x, y: (x + y) % 2 == 0):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
@@ -129,8 +131,7 @@ def design(R):
     k.put(17, 47, WELL)
     # 5 the cathedral (NE) and the guild halls
     k.hall(44, 2, 54, 10)
-    if DRAFT: quarters(m, k, wet)
-    else: k.house(44, 15, 51, 19); k.house(44, 24, 50, 28)
+    quarters(m, k, wet)
     # 6 the barracks by the south gate, a burned block
     k.yard(34, 54, 50, 61, gaps={(34, 57), (42, 54)})
     k.house(36, 56, 42, 60); k.house(44, 56, 49, 60)
@@ -141,35 +142,12 @@ def design(R):
             r = rnd.random()
             if r < 0.25: k.put(x, y, RUB1)
             elif r < 0.4: k.put(x, y, RUB2)
-    # the houses of the quarters: rows of small houses along the streets, skipping units and squares
-    taken = set(m.fixed)
-    for (x0, y0, x1, y1) in ((1, 1, 11, 11), (13, 1, 30, 11), (33, 1, 43, 11), (1, 13, 11, 29), (22, 13, 30, 20),
-                             (33, 13, 40, 20), (1, 32, 11, 51), (22, 44, 30, 51), (33, 44, 51, 51), (13, 53, 30, 62),
-                             (43, 33, 51, 43), (58, 1, 62, 62), (13, 25, 20, 29), (13, 32, 20, 39),
-                             (52, 13, 55, 30), (53, 33, 55, 51), (1, 62, 11, 62), (43, 13, 55, 23)) if not DRAFT else ():
-        y = y0 + 1
-        while y + 3 <= y1:
-            x = x0 + 1
-            while x + 4 <= x1:
-                w = min(rnd.choice((4, 5, 6)), x1 - x)
-                cells = {(a, b) for a in range(x - 1, x + w + 2) for b in range(y - 1, y + 5)}
-                if not (cells & UNITS) and not any((a, b) in taken or m.cls[b][a] == 'road'
-                                                   for a in range(x, x + w + 1) for b in range(y, y + 4)) \
-                        and rnd.random() < 0.85:
-                    k.house(x, y, x + w, y + 3)
-                    taken |= {(a, b) for a in range(x, x + w + 1) for b in range(y, y + 4)}
-                    dx = x + w // 2
-                    if (dx, y + 4) not in taken and m.cls[y + 4][dx] != 'water': m.fill('road', dx, y + 4, dx, y + 4)
-                x += w + 2
-            y += 6
-    for (x, y) in ((6, 37), (26, 15), (36, 47), (47, 38), (8, 20), (27, 47), (6, 8)) if not DRAFT else ():
-        if (x, y) not in taken and m.cls[y][x] != 'road': k.put(x, y, WELL if (x + y) % 2 else TORCH)
     for y in range(2, 62):                                                   # the lindens beyond the canal
         for x in range(59, 63):
             if (x, y) not in m.fixed and m.cls[y][x] == 'grass' and (x * 3 + y) % 4 == 0: m.cls[y][x] = 'trees'
     for y in range(1, 63):
         for x in range(1, 63):
-            if (x, y) not in m.fixed and m.cls[y][x] == 'grass' and rnd.random() < (0.12 if DRAFT else 0.06): m.cls[y][x] = 'trees'
+            if (x, y) not in m.fixed and m.cls[y][x] == 'grass' and rnd.random() < 0.12: m.cls[y][x] = 'trees'
     for (x, y) in UNITS:
         if (x, y) not in m.fixed and m.cls[y][x] not in ('road',): m.cls[y][x] = 'grass'
         elif (x, y) in m.fixed and m.fixed[(x, y)] not in (YARD, HALL, CARPET, STAIR, RSTAIR, 34, 43, 14):
